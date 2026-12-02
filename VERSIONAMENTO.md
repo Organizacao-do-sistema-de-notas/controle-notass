@@ -46,5 +46,13 @@ ficha sempre visível no rodapé. Ela está publicada e identificada pela tag
 O arrasto dos clientes no Excel é uma funcionalidade nova, classificada como
 minor. A implementação da branch `minor/0-1-0-ordem-excel` teve a publicação
 autorizada pelo usuário como **0.1.0**, na branch `teste/controle-basico-linux`.
-VERSION e manifests indicam a versão 0.1.0.
+Essa entrega foi identificada pela tag `v0.1.0`; a versão do checkout atual está em `VERSION`.
 O patch do botão não depende dessa funcionalidade e já foi distribuído na 0.0.1.
+
+## Backend de anotações — preparação da minor 0.2.0
+
+O usuário autorizou preparar somente o backend das anotações. A branch
+`minor/0-2-0-backend-anotacoes` prepara a versão 0.2.0; a distribuição permanece
+em 0.1.3 até autorização de publicação. Os manifests de frontend/backend e
+os lockfiles refletem 0.2.0, sem alterar dependências. HTML/CSS e componentes
+da interface foram preservados. Contrato em [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md).

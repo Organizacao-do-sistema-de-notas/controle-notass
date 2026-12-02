@@ -7,6 +7,7 @@ import { contabilidadesRouter } from "./routes/contabilidades.routes.ts";
 import { painelRouter } from "./routes/painel.routes.ts";
 import { pendenciasRouter } from "./routes/pendencias.routes.ts";
 import { excelRouter } from "./routes/excel.routes.ts";
+import { conhecimentoRouter, erroConhecimento } from "./routes/conhecimento.routes.ts";
 
 export const app = express();
 
@@ -16,6 +17,7 @@ const erroExcel: ErrorRequestHandler = (erro, _req, res, _next) => {
   res.status(status).json({ erro: status === 413 ? "Os dados locais excedem o limite desta importação. Os originais continuam preservados." : status === 400 ? "JSON inválido." : "Não foi possível concluir a operação do controle compartilhado." });
 };
 app.use("/excel", express.json({ limit: "6mb" }), excelRouter, erroExcel);
+app.use("/conhecimento", express.json({ limit: "512kb" }), conhecimentoRouter, erroConhecimento);
 app.use(express.json());
 
 app.get("/", (_req, res) => {

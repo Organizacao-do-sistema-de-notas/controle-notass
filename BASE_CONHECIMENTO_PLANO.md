@@ -1,7 +1,17 @@
 # Próxima etapa: base de conhecimento
 
-Este documento organiza a implementação seguinte ao controle básico. A base
-de conhecimento e o assistente de IA ainda não são funcionalidades disponíveis.
+Este documento organiza a implementação seguinte ao controle básico. O usuário
+autorizou em 02/12/2026 preparar apenas o backend das anotações, preservando
+HTML/CSS e deixando o layout e AnyDesk para depois.
+
+A minor **0.2.0** está preparada na branch `minor/0-2-0-backend-anotacoes`,
+ainda sem publicação na distribuição. Inclui anotações textuais, procedimentos,
+erros/soluções, contexto, revisões e apoio à identificação de origem. O contrato
+está em [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md).
+
+A página, anexos, AnyDesk, importação efetiva e assistente de IA continuam futuros.
+O usuário vai fornecer os registros de outro banco; esta entrega não acessa
+essa origem nem decide seu mapeamento automaticamente.
 
 ## Primeira entrega
 

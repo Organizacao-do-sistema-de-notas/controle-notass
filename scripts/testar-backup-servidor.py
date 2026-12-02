@@ -57,6 +57,10 @@ INSERT INTO "HistoricoPendencia"("pendenciaId", tipo, "valorNovo") VALUES (1, 'O
 INSERT INTO "ClienteConfere"(codigo, "clienteId", "dadosOrigem", "hashOrigem") VALUES ('ficticio', 1, '{}', 'hash-ficticio');
 INSERT INTO "ContabilidadeConfere"(codigo, grupo, "nomeOrigem", "contabilidadeId") VALUES ('ficticio', 'teste', 'Contabilidade fictícia', 1);
 INSERT INTO "ExcelCompartilhado"(id, instancia, dados) VALUES ('principal', 'instancia-ficticia', '{"clientesExtras":["Empresa fictícia"],"nomesAlterados":{},"nomesBusca":{"Empresa fictícia":["Apelido"]},"informacoesClientes":{"Empresa fictícia":"Texto adicional"},"avisosExtras":[],"registros":{"2026-11":{"Empresa fictícia":{"status":"OK","observacao":"Texto mensal"}}}}');
+INSERT INTO "AnotacaoConhecimento"("clienteId", tipo, titulo, descricao, etapas, sistema, "versaoSistema", estado, origem, "referenciaOrigem", "textoBusca", "atualizadoEm") VALUES
+  (1, 'PROCEDIMENTO', 'Procedimento fictício', 'Conferir a configuração', ARRAY['Abrir a tela', 'Conferir o resultado'], 'Sistema fictício', '1.0', 'REVISADO', 'origem fictícia', 'nota-1', 'procedimento ficticio', NOW());
+INSERT INTO "RevisaoAnotacaoConhecimento"("anotacaoId", numero, acao, autor, conteudo) VALUES
+  (1, 1, 'CRIACAO', 'Autor fictício', '{"titulo":"Procedimento fictício","etapas":["Abrir a tela","Conferir o resultado"]}');
 ''')
         cls.original = cls.snapshot()
 
@@ -105,7 +109,7 @@ INSERT INTO "ExcelCompartilhado"(id, instancia, dados) VALUES ('principal', 'ins
         subprocess.run(self.cli + ['exec', self.container, 'createdb', '-U', 'controle_notas', database], check=True, capture_output=True)
         with dump.open('rb') as stream:
             subprocess.run(self.cli + ['exec', '-i', self.container, 'pg_restore', '-U', 'controle_notas', '-d', database, '--exit-on-error', '--single-transaction', '--no-owner', '--no-privileges'], stdin=stream, check=True, capture_output=True)
-        self.assertEqual(len(self.original), 11)
+        self.assertEqual(len(self.original), 13)
         self.assertEqual(self.snapshot(database), self.original)
         self.assertEqual(self.backup().returncode, 0)
         self.assertEqual(len(list((self.root / 'backups').iterdir())), 2)
@@ -155,6 +159,22 @@ INSERT INTO "ExcelCompartilhado"(id, instancia, dados) VALUES ('principal', 'ins
         self.assertEqual(sorted((self.root / 'backups').glob('*/backup.json')), completed)
         self.assertTrue(list((self.root / 'backups').glob('*.incompleto')))
         self.assertEqual(self.snapshot(), self.original)
+
+    def test_01d_verificacao_legada_e_modulo_incompleto(self):
+        database = 'legado_teste_' + secrets.token_hex(6)
+        subprocess.run(self.cli + ['exec', self.container, 'createdb', '-U', 'controle_notas', database], check=True, capture_output=True)
+        migrations = sorted((ROOT / 'backend/prisma/migrations').glob('*/migration.sql'))
+        self.sql('\n'.join(p.read_text() for p in migrations if p.parent.name < '20261202120000_anotacoes_conhecimento') + '''
+CREATE TABLE "_prisma_migrations" (id text PRIMARY KEY);
+INSERT INTO "Cliente"(nome) VALUES ('Legado fictício preservado');
+''', database)
+        legacy = self.snapshot(database)
+        self.assertEqual(len(legacy), 11)
+        self.assertEqual(legacy['Cliente']['quantidade'], 1)
+        # A partial module must fail verification rather than omit its history.
+        self.sql('CREATE TABLE "AnotacaoConhecimento" (id integer PRIMARY KEY);', database)
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.snapshot(database)
 
     def test_03_destino_no_codigo_recusado(self):
         for name in ['frontend', 'Backups']:
@@ -206,6 +226,32 @@ INSERT INTO "ExcelCompartilhado"(id, instancia, dados) VALUES ('principal', 'ins
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Arquivo privado ou gerado inesperado', result.stderr)
         self.assertFalse((self.workspace / 'nao-gerar.zip').exists())
+
+    def test_08_empacotador_aceita_tabelas_legadas_e_conhecimento_com_revisoes(self):
+        package = self.workspace / 'empacotador-conhecimento'
+        (package / 'scripts').mkdir(parents=True)
+        shutil.copyfile(ROOT / 'scripts/preparar-pacote-windows.py', package / 'scripts/preparar-pacote-windows.py')
+        for name in ['compose.yaml', 'INICIAR-WINDOWS.bat', 'scripts/windows/Configurar-Windows.ps1', 'scripts/windows/validar-dados.sql', 'LEIA-ME-WINDOWS.md']:
+            target = package / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text('Conteudo ficticio de empacotamento\n')
+        subprocess.run(['git', 'init', '--quiet', str(package)], check=True, capture_output=True)
+        subprocess.run(['git', '-c', 'user.name=Teste', '-c', 'user.email=teste@example.invalid', 'commit', '--allow-empty', '-m', 'Base ficticia'], cwd=package, check=True, capture_output=True)
+        dump = self.workspace / 'somente-cabecalho-ficticio.dump'
+        dump.write_bytes(b'PGDMP-ficticio-para-validar-metadados')
+        knowledge = {'AnotacaoConhecimento', 'RevisaoAnotacaoConhecimento'}
+        cases = [set(self.original) - knowledge - {'ExcelCompartilhado'}, set(self.original) - knowledge, set(self.original), set(self.original) - {'RevisaoAnotacaoConhecimento'}]
+        for i, tables in enumerate(cases):
+            verification = self.workspace / ('verificacao-pacote-' + str(i) + '.json')
+            verification.write_text(json.dumps({'banco': 'controle_notas', 'tabelas': {name: self.original[name] for name in tables}}))
+            output = self.workspace / ('pacote-ficticio-' + str(i) + '.zip')
+            result = subprocess.run(['python3', str(package / 'scripts/preparar-pacote-windows.py'), '--backup', str(dump), '--verificacao', str(verification), '--saida', str(output)], cwd=package, text=True, capture_output=True)
+            if knowledge - tables and knowledge & tables:
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(output.exists())
+            else:
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout)['tabelas'], len(tables))
 
 
 if __name__ == '__main__':

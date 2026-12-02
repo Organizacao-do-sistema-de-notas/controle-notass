@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## 0.2.0 — minor preparada, não publicada
+
+- Prepara o backend textual de anotações, procedimentos e erros/soluções gerais
+  ou vinculados ao mesmo ID de cliente, com busca e paginação.
+- Adiciona rascunhos/revisados, revisões imutáveis com autor, conflitos de edição
+  e arquivamento com confirmação do título/revisão, preservando o conteúdo.
+- Consulta contextual retorna apenas revisados do cliente/sistema/versão
+  selecionados; sem versão conhecida, pede a informação e evita escolher outra.
+- Origem/referência opcionais ajudam a identificar registros na futura importação.
+- Migração aditiva e recuperação/empacotamento das 13 tabelas, com compatibilidade
+  dos backups antigos. Interface HTML/CSS e componentes do frontend preservados.
+- Página, anexos, AnyDesk e importação efetiva aguardam as próximas definições do usuário.
+
 ## 0.1.3 — patch em desenvolvimento
 
 - Melhora a seleção de clientes na inclusão mensal do Painel com barra de pesquisa

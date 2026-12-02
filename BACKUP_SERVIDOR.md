@@ -60,7 +60,10 @@ os arquivos com 600. No Windows, valem as permissões de acesso da pasta escolhi
 
 O `pg_dump` captura um estado consistente do banco, mesmo com a aplicação ativa.
 Inclui cadastros, contabilidades, fichas, nomes alternativos, procedimentos,
-históricos, migrações e os dados do Excel compartilhado. Alterações posteriores
+históricos, migrações e os dados do Excel compartilhado. Na minor 0.2.0 preparada,
+inclui também as anotações de conhecimento e suas revisões. O verificador de
+recuperação reconhece as duas tabelas novas juntas e mantém compatibilidade
+com backups anteriores. Alterações posteriores
 ao início da cópia entram no próximo backup.
 
 Registros antigos ainda presentes somente no navegador precisam ser importados
@@ -98,7 +101,7 @@ python3 scripts/testar-backup-servidor.py
 ```
 
 O teste cria um projeto Docker novo com dados fictícios, verifica a cópia e a
-restauração das 11 tabelas, simula falha de transferência e confere as recusas
+restauração das 13 tabelas da versão preparada (incluindo anotações e revisões), simula falha de transferência e confere as recusas
 para URL externa, destino dentro do código, configuração ausente e banco parado.
 O projeto de trabalho e seus dados não são usados. Os containers de teste são
 encerrados; o volume e os diagnósticos fictícios são preservados para inspeção.

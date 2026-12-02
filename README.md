@@ -1,6 +1,10 @@
 # Controle de Notas
 
-**Versão atual: 0.1.3 · Em desenvolvimento · Versão preliminar/beta.**
+**Versão desta branch: 0.2.0 · Minor preparada, aguardando autorização de publicação.**
+
+A distribuição permanece na **0.1.3**. Esta branch prepara apenas o backend de
+anotações da base de conhecimento, preservando a interface atual. Contrato e
+exemplos em [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md).
 
 O patch **0.1.3** melhora a seleção de clientes na inclusão mensal do Painel,
 com resultados filtrados durante a digitação.
@@ -16,7 +20,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.1.3**.
+atualmente **0.2.0 nesta branch preparada**.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -73,8 +77,11 @@ própria para todos os meses e computadores, preservando filtros e rascunhos.
 Essa minor teve a publicação autorizada pelo usuário. Detalhes e validação em
 [SALVAR_FIXO_E_ORDEM_EXCEL.md](SALVAR_FIXO_E_ORDEM_EXCEL.md).
 
-Base de conhecimento, assistente de IA e automação de instalações são etapas
-futuras. O plano está em [BASE_CONHECIMENTO_PLANO.md](BASE_CONHECIMENTO_PLANO.md).
+O backend textual da base de conhecimento está preparado nesta minor: anotações
+gerais ou por cliente, procedimentos, erros/soluções, revisões e busca contextual.
+A página, o layout, anexos, AnyDesk, importação dos dados que o usuário vai fornecer
+e assistente de IA ficam para próximas entregas. O plano está em
+[BASE_CONHECIMENTO_PLANO.md](BASE_CONHECIMENTO_PLANO.md).
 
 ## Atualizar uma instalação existente
 

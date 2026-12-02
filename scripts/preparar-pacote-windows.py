@@ -32,8 +32,10 @@ def main():
                        'HistoricoContabilidadeCliente', 'Pendencia', 'HistoricoPendencia',
                        'ClienteConfere', 'ContabilidadeConfere', '_prisma_migrations'}
     tables = set(verification.get('tabelas', {}))
-    if verification.get('banco') != 'controle_notas' or not required_tables <= tables <= required_tables | {'ExcelCompartilhado'}:
-        raise SystemExit('Verificacao deve descrever as tabelas do controle_notas, incluindo ExcelCompartilhado quando presente.')
+    knowledge_tables = {'AnotacaoConhecimento', 'RevisaoAnotacaoConhecimento'}
+    if (verification.get('banco') != 'controle_notas' or not required_tables <= tables <= required_tables | {'ExcelCompartilhado'} | knowledge_tables
+            or (tables & knowledge_tables and not knowledge_tables <= tables)):
+        raise SystemExit('Verificacao deve descrever as tabelas do controle_notas, incluindo os modulos presentes e suas revisoes.')
     for item in verification['tabelas'].values():
         if not isinstance(item['quantidade'], int) or item['quantidade'] < 0 or len(item['sha256']) != 64:
             raise SystemExit('Verificacao invalida.')

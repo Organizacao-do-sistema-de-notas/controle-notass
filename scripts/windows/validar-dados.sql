@@ -1,5 +1,5 @@
 -- This function exists only in the validation session. Older backups have ten
--- tables; shared Excel is included whenever its table is present.
+-- tables; newer modules are included when their tables are present.
 CREATE OR REPLACE FUNCTION pg_temp.resumo_controle_notas(tabela text, coluna text, ordenar_texto boolean DEFAULT false)
 RETURNS jsonb LANGUAGE plpgsql AS $func$
 DECLARE resultado jsonb;
@@ -25,4 +25,9 @@ SELECT jsonb_build_object('versao', 1, 'banco', current_database(), 'tabelas',
     '_prisma_migrations', pg_temp.resumo_controle_notas('_prisma_migrations', 'id', true)
   ) || CASE WHEN to_regclass('public."ExcelCompartilhado"') IS NULL THEN '{}'::jsonb ELSE
     jsonb_build_object('ExcelCompartilhado', pg_temp.resumo_controle_notas('ExcelCompartilhado', 'id', true)) END
+  || CASE WHEN to_regclass('public."AnotacaoConhecimento"') IS NULL
+    AND to_regclass('public."RevisaoAnotacaoConhecimento"') IS NULL THEN '{}'::jsonb ELSE
+    jsonb_build_object(
+      'AnotacaoConhecimento', pg_temp.resumo_controle_notas('AnotacaoConhecimento', 'id'),
+      'RevisaoAnotacaoConhecimento', pg_temp.resumo_controle_notas('RevisaoAnotacaoConhecimento', 'id')) END
 );

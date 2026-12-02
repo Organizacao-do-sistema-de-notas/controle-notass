@@ -1,10 +1,18 @@
 # Fechamento da versão básica do controle-notass
 
-**Versão atual: 0.1.3, em desenvolvimento.** A regra atual do usuário autoriza
+**Versão desta branch: 0.2.0, minor preparada; distribuição: 0.1.3.** A regra atual do usuário autoriza
 publicar patches após validação, sem nova pergunta, fornecendo os comandos de
 atualização. Minors acrescentam funcionalidades e exigem autorização antes de
 publicar. Ver [VERSIONAMENTO.md](VERSIONAMENTO.md). Essa regra substitui as
 anotações históricas abaixo que pediam aprovação para qualquer publicação.
+
+Em 02/12/2026, o usuário autorizou preparar apenas o backend da base de
+anotações. A minor 0.2.0 está em `minor/0-2-0-backend-anotacoes`, aguardando
+autorização de publicação. O frontend e o layout foram preservados; AnyDesk,
+anexos e importação dos registros que o usuário vai fornecer ficam para depois.
+Escopo e contrato: [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md). A preparação
+passou em 88 testes do backend, 76 cenários de navegador e 11 testes de
+backup/empacotamento, incluindo restauração das 13 tabelas em banco separado.
 
 A revisão completa da aplicação na versão **0.1.3** foi retomada em
 **02/12/2026**, usando registros fictícios. Resultados e uma conferência curta

@@ -29,6 +29,25 @@ enum TipoHistoricoPendencia {
   MENSAGEM_CONTADOR
 }
 
+enum TipoAnotacao {
+  ANOTACAO
+  PROCEDIMENTO
+  ERRO_SOLUCAO
+  INSTALACAO
+  DUVIDA
+}
+
+enum EstadoAnotacao {
+  RASCUNHO
+  REVISADO
+}
+
+enum AcaoRevisaoAnotacao {
+  CRIACAO
+  EDICAO
+  ARQUIVAMENTO
+}
+
 model Contabilidade {
   id       Int       @id @default(autoincrement())
   nome     String
@@ -56,6 +75,7 @@ model Cliente {
   procedimentos             ProcedimentoCliente[]
   historicoContabilidades   HistoricoContabilidadeCliente[]
   confere                  ClienteConfere?
+  anotacoesConhecimento    AnotacaoConhecimento[]
 
   criadoEm        DateTime       @default(now())
 }
@@ -163,4 +183,47 @@ model ExcelCompartilhado {
   dados        Json
   revisao      Int      @default(0)
   atualizadoEm DateTime @default(now()) @updatedAt
+}
+
+// Text knowledge is independent of monthly invoices and existing client notes.
+// Null clienteId means general content; client identities are never copied.
+model AnotacaoConhecimento {
+  id                   Int             @id @default(autoincrement())
+  clienteId            Int?
+  cliente              Cliente?        @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  tipo                 TipoAnotacao    @default(ANOTACAO)
+  titulo               String          @db.VarChar(200)
+  descricao            String          @db.Text
+  etapas               String[]        @default([])
+  erro                 String?         @db.Text
+  solucao              String?         @db.Text
+  sistema              String?         @db.VarChar(100)
+  versaoSistema        String?         @db.VarChar(100)
+  independenteVersao   Boolean         @default(false)
+  estado               EstadoAnotacao  @default(RASCUNHO)
+  origem               String?         @db.VarChar(150)
+  referenciaOrigem     String?         @db.VarChar(200)
+  textoBusca           String          @db.Text
+  revisao              Int             @default(1)
+  arquivadaEm          DateTime?
+  criadoEm             DateTime        @default(now())
+  atualizadoEm         DateTime        @updatedAt
+  revisoes             RevisaoAnotacaoConhecimento[]
+
+  @@unique([origem, referenciaOrigem])
+  @@index([clienteId, estado, arquivadaEm])
+  @@index([sistema, versaoSistema])
+}
+
+model RevisaoAnotacaoConhecimento {
+  id          Int                  @id @default(autoincrement())
+  anotacaoId  Int
+  anotacao    AnotacaoConhecimento  @relation(fields: [anotacaoId], references: [id], onDelete: Restrict)
+  numero      Int
+  acao        AcaoRevisaoAnotacao
+  autor       String               @db.VarChar(150)
+  conteudo    Json
+  criadoEm    DateTime             @default(now())
+
+  @@unique([anotacaoId, numero])
 }
