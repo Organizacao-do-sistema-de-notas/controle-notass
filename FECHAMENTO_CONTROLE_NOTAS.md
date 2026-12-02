@@ -6,6 +6,12 @@ atualização. Minors acrescentam funcionalidades e exigem autorização antes d
 publicar. Ver [VERSIONAMENTO.md](VERSIONAMENTO.md). Essa regra substitui as
 anotações históricas abaixo que pediam aprovação para qualquer publicação.
 
+A revisão completa da aplicação na versão **0.1.3** foi retomada em
+**02/12/2026**, usando registros fictícios. Resultados e uma conferência curta
+para Windows/Linux estão em [REVISAO_CONTROLE_BASICO_0_1_3.md](REVISAO_CONTROLE_BASICO_0_1_3.md).
+A conferência de uso nos computadores continua separada da validação automatizada;
+a versão publicada permanece 0.1.3.
+
 O patch **0.1.3** melhora a usabilidade da inclusão mensal do Painel: pesquisa
 por nome, apelido e número do cadastro com resultados atualizados ao digitar,
 sem diferenciar acentos/maiúsculas. A tabela mostra ID, cliente e contabilidade;
@@ -93,7 +99,7 @@ Relatórios de implementação: [cadastro único](VALIDACAO_CADASTRO_UNICO.md),
 | Excel por mês | Pesquisar por nome/apelido, alterar status e observação; cada mês conserva seus registros |
 | Informações adicionais | Consultar no botão ?, editar, salvar e reler em outro navegador |
 | Avisos e prioridades | Xaxim Gás permanente; Bom dia filial, Bom dia Matriz e Compre bem preservados |
-| Painel | Criar pendência, alterar status, consultar histórico e salvar/copiar mensagem |
+| Painel | Incluir cliente existente com pesquisa, alterar status, consultar histórico e salvar/copiar mensagem |
 | Compartilhamento | Dois computadores acessam a mesma API e recebem os dados salvos, com revisão de conflitos |
 | Persistência e backup | Reiniciar serviços conserva o banco; gerar cópia em pasta privada e guardar em outro dispositivo |
 
@@ -133,7 +139,8 @@ no notebook e no computador principal ainda depende do retorno do usuário.
 8. No computador principal, acessar o mesmo servidor pelo túnel já configurado.
    Conferir o texto salvo e alterá-lo. O notebook deve receber a atualização.
    Uma edição concorrente do mesmo campo deve pedir revisão e preservar o rascunho.
-9. No Painel, criar uma pendência fictícia, mudar seu status, conferir o histórico
+9. No Painel, usar **Incluir cliente +** para escolher um cliente fictício existente,
+   mudar seu status, conferir o histórico
    e salvar uma mensagem. Repetir o mesmo valor não deve duplicar eventos no histórico.
    Alterações feitas pelos dois computadores devem registrar o valor anterior
    efetivo. Confirmar que abrir/fechar cadastros mantém o fluxo.
@@ -146,10 +153,11 @@ no notebook e no computador principal ainda depende do retorno do usuário.
     nome antes de confirmar. Cancelar deve mantê-lo. Confirmar deve retirá-lo das
     listas e totais nas duas visualizações. Testar também uma falha de conexão
     e uma observação pendente no outro computador, conforme o relatório da exclusão.
-13. No Painel, digitar nos formulários de novo cliente, contabilidade, pendência
-    e mensagem. Recusar o descarte pelo X, Escape ou recarga deve preservar o
-    texto. Durante gravação, conferir bloqueio de fechamento e de troca para o
-    Excel. Falha deve mostrar o erro na janela e permitir uma nova tentativa.
+13. No Painel, testar os formulários de **Incluir cliente +** e mensagem. Testar
+    novos clientes e contabilidades em **⋯ → Clientes / Contabilidades**. Recusar
+    o descarte pelo X, Escape ou recarga deve preservar o texto. Durante gravação,
+    conferir bloqueio de fechamento e de troca para o Excel. Falha deve mostrar o
+    erro na janela e permitir uma nova tentativa.
 14. No Excel e no Painel, conferir as 13 opções da seleção rápida e usar −1/+1
     para voltar/avançar um mês, inclusive na virada do ano. Nos extremos, o botão
     correspondente deve ficar desabilitado. Registros antigos permanecem salvos.
@@ -162,6 +170,15 @@ no notebook e no computador principal ainda depende do retorno do usuário.
 17. Reordenar os cards do Painel, trocar o estado no topo e alternar entre meses:
     a ordem manual deve permanecer. Conferir Histórico à esquerda e mensagem à
     direita. No controle dos mercados, testar apenas Pendente e Concluído.
+
+18. Na inclusão do Painel, pesquisar por nome, apelido e número, inclusive sem
+    acentos. A tabela deve filtrar enquanto digita; selecionar pelo ID correto e
+    incluir deve manter os outros campos. Outra pesquisa limpa a seleção anterior.
+19. No Painel, alterar estados depois de rolar a página. Os cartões devem
+    permanecer visíveis durante a atualização do mesmo mês. Ao trocar o mês,
+    os cartões e totais do anterior devem sair da tela, inclusive se a leitura falhar.
+20. Arrastar as linhas do Excel, recarregar e conferir a ordem em outro mês. Na
+    ficha, rolar até o fim e conferir Salvar ficha e o retorno da gravação no rodapé.
 
 Se um navegador ainda tiver registros antigos, seguir a importação explícita em
 [COMPARTILHAMENTO_EXCEL.md](COMPARTILHAMENTO_EXCEL.md), guardando os originais e

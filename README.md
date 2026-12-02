@@ -118,7 +118,9 @@ Para instalar no **Xubuntu por comandos**, clonando a branch de instalação com
 um banco local vazio, siga [LEIA-ME-LINUX.md](LEIA-ME-LINUX.md).
 
 O escopo atual e o roteiro para concluir a versão básica estão em
-[FECHAMENTO_CONTROLE_NOTAS.md](FECHAMENTO_CONTROLE_NOTAS.md).
+[FECHAMENTO_CONTROLE_NOTAS.md](FECHAMENTO_CONTROLE_NOTAS.md). A revisão de
+02/12/2026 e a conferência curta nos computadores estão em
+[REVISAO_CONTROLE_BASICO_0_1_3.md](REVISAO_CONTROLE_BASICO_0_1_3.md).
 
 A etapa com publicação autorizada unifica o estado mensal de Excel e Painel e acrescenta
 **⋯ → Consultar meses antigos**, mantendo a seleção rápida com 13 meses.
