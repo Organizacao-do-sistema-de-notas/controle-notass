@@ -1,7 +1,8 @@
-# Backend de anotações — minor 0.2.0 preparada
+# Backend de anotações — minor 0.2.0
 
-Branch: `minor/0-2-0-backend-anotacoes`. A distribuição permanece na 0.1.3.
-Publicar a minor depende da autorização do usuário, conforme [AGENTS.md](AGENTS.md).
+Implementado em `minor/0-2-0-backend-anotacoes`. O usuário autorizou em
+03/12/2026 publicar a versão 0.2.0 na distribuição `teste/controle-basico-linux`,
+conforme [AGENTS.md](AGENTS.md).
 
 O usuário pediu em 02/12/2026 preparar o backend das anotações antes de definir
 a página. HTML, CSS e componentes do frontend foram preservados. Anexos, AnyDesk
@@ -165,7 +166,7 @@ em JSON privado; os 46 acessos remotos continuam reservados para depois.
 O comando `importar:anotacoes` e o PowerShell `scripts/Importar-Anotacoes.ps1`
 estão preparados para simular e aplicar rascunhos gerais com preservação de
 origem, edições manuais e notas arquivadas. A importação real aguarda a
-publicação/atualização e a execução no Windows. Guia e verificações em
+atualização e a execução no Windows. Guia e verificações em
 [IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md). Nenhuma
 conexão ao banco anterior é feita por esta preparação.
 
@@ -178,8 +179,9 @@ um módulo incompleto falha na verificação. Metadados antigos de 10/11 tabelas
 continuam aceitos e o empacotador também aceita os 13 completos.
 
 A migração e a API foram verificadas somente em bancos novos de dados fictícios.
-Nenhuma migração foi executada nas instalações do usuário. A publicação e os
-comandos de atualização serão fornecidos depois da autorização da minor.
+Nenhuma migração foi executada nas instalações do usuário pelo assistente.
+A atualização usa os scripts existentes, com backup antes das migrações.
+O guia de importação contém os comandos para o Windows escolhido pelo usuário.
 
 ## Validação
 
@@ -212,7 +214,7 @@ foram preservados.
 ### Continuação de 03/12/2026 — importador
 
 Depois da preparação do backend acima, o importador foi acrescentado à mesma
-minor ainda não publicada. Passaram 99 testes do backend e seis testes de
+minor, cuja publicação foi autorizada em seguida. Passaram 99 testes do backend e seis testes de
 orquestração PowerShell com dados fictícios. A suíte anterior de 76 cenários
 de navegador e os 11 testes de backup ficam registrados na preparação inicial;
 esta continuação preservou o frontend e o schema. Detalhes no guia de importação.

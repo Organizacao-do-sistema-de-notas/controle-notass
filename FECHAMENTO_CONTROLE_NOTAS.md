@@ -1,21 +1,21 @@
 # Fechamento da versão básica do controle-notass
 
-**Versão desta branch: 0.2.0, minor preparada; distribuição: 0.1.3.** A regra atual do usuário autoriza
+**Versão: 0.2.0, publicação autorizada em 03/12/2026.** A regra atual do usuário autoriza
 publicar patches após validação, sem nova pergunta, fornecendo os comandos de
 atualização. Minors acrescentam funcionalidades e exigem autorização antes de
 publicar. Ver [VERSIONAMENTO.md](VERSIONAMENTO.md). Essa regra substitui as
 anotações históricas abaixo que pediam aprovação para qualquer publicação.
 
 Em 02/12/2026, o usuário autorizou preparar apenas o backend da base de
-anotações. A minor 0.2.0 está em `minor/0-2-0-backend-anotacoes`, aguardando
-autorização de publicação. O frontend e o layout foram preservados; AnyDesk
+anotações. A minor 0.2.0 foi implementada em `minor/0-2-0-backend-anotacoes` e
+teve a publicação autorizada em 03/12/2026. O frontend e o layout foram preservados; AnyDesk
 e anexos ficam para depois.
 
 Em 03/12/2026, o usuário forneceu as planilhas e escolheu Windows local para
 receber as anotações. O importador e os comandos dessa instalação estão preparados
 em [IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md), com 99 testes
 do backend e seis de orquestração PowerShell aprovados. A importação real aguarda
-a publicação/atualização e a execução no Windows.
+a atualização e a execução no Windows.
 
 Escopo e contrato: [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md). A preparação inicial
 passou em 88 testes do backend, 76 cenários de navegador e 11 testes de
@@ -25,7 +25,7 @@ A revisão completa da aplicação na versão **0.1.3** foi retomada em
 **02/12/2026**, usando registros fictícios. Resultados e uma conferência curta
 para Windows/Linux estão em [REVISAO_CONTROLE_BASICO_0_1_3.md](REVISAO_CONTROLE_BASICO_0_1_3.md).
 A conferência de uso nos computadores continua separada da validação automatizada;
-a versão publicada permanece 0.1.3.
+essa revisão registrava a versão 0.1.3 antes da preparação da minor atual.
 
 O patch **0.1.3** melhora a usabilidade da inclusão mensal do Painel: pesquisa
 por nome, apelido e número do cadastro com resultados atualizados ao digitar,

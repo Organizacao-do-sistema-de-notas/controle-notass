@@ -1,9 +1,9 @@
-# Importação de anotações no Windows — minor 0.2.0 preparada
+# Importação de anotações no Windows — minor 0.2.0
 
 O usuário escolheu **Windows local** como destino em 03/12/2026. O importador
-está preparado na branch `minor/0-2-0-backend-anotacoes`, aguardando publicação.
-A distribuição continua em 0.1.3. HTML/CSS e os componentes da interface foram
-preservados.
+foi implementado em `minor/0-2-0-backend-anotacoes`, com publicação da 0.2.0
+autorizada em seguida na distribuição `teste/controle-basico-linux`.
+HTML/CSS e os componentes da interface foram preservados.
 
 O material de Problemas.xlsx foi organizado em um JSON privado com **14 rascunhos**,
 textos e categorias preservados. Remote ID.xlsx permanece reservado para a etapa
@@ -66,25 +66,32 @@ os identificadores da planilha ficam em `referenciaOrigem`.
 
 ## Comandos para a instalação Windows
 
-Executar **depois da publicação e atualização para 0.2.0**, com Docker Desktop
+Executar **depois da atualização para 0.2.0**, com Docker Desktop
 e os serviços existentes em execução. O script usa o projeto definido no
 `.env.docker` da pasta instalada e seleciona apenas Docker Desktop local com
 Linux containers. Ele não inicia/paralisa serviços, executa migrações nem altera
 a configuração.
 
-1. Salvar o arquivo privado `Problemas.rascunhos.json` em Downloads ou ajustar
+1. Atualizar a instalação existente, com Docker Desktop iniciado em Linux containers:
+
+```powershell
+Set-Location "D:\Projetos\controle-notass"
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\ATUALIZAR-WINDOWS.ps1
+```
+
+2. Salvar o arquivo privado `Problemas.rascunhos.json` em Downloads ou ajustar
    o caminho de `-Arquivo` abaixo.
-2. Abrir o PowerShell e executar a prévia:
+3. No PowerShell, executar a prévia:
 
 ```powershell
 Set-Location "D:\Projetos\controle-notass"
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\scripts\Importar-Anotacoes.ps1 -Arquivo "$env:USERPROFILE\Downloads\Problemas.rascunhos.json"
 ```
 
-3. Conferir o relatório. Na primeira execução sobre um destino sem essas notas,
+4. Conferir o relatório. Na primeira execução sobre um destino sem essas notas,
    a prévia será **14 para criar e zero conflitos**. Se o arquivo já tiver sido
    aplicado, os registros correspondentes aparecem como preservados.
-4. Para gravar após conferir, informar o nome de quem está fazendo a importação:
+5. Para gravar após conferir, informar o nome de quem está fazendo a importação:
 
 ```powershell
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\scripts\Importar-Anotacoes.ps1 -Arquivo "$env:USERPROFILE\Downloads\Problemas.rascunhos.json" -Aplicar -Autor "Guilherme"
@@ -119,7 +126,7 @@ hash e destino sem credenciais.
 
 O JSON das 14 anotações foi conferido localmente pelo leitor do importador, sem
 conectar à API ou ao banco. Os dados reais continuam fora do Git. A aplicação no
-Windows aguarda a publicação/atualização da minor e a execução dos comandos no
+Windows aguarda a atualização para a minor e a execução dos comandos no
 computador escolhido pelo usuário. Nenhum acesso remoto foi iniciado.
 
 ## Verificações

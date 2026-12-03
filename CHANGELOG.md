@@ -1,6 +1,8 @@
 # Histórico de versões
 
-## 0.2.0 — minor preparada, não publicada
+## 0.2.0 — 03/12/2026
+
+Publicação autorizada pelo usuário na branch `teste/controle-basico-linux`.
 
 - Prepara o backend textual de anotações, procedimentos e erros/soluções gerais
   ou vinculados ao mesmo ID de cliente, com busca e paginação.

@@ -4,14 +4,14 @@ Este documento organiza a implementação seguinte ao controle básico. O usuár
 autorizou em 02/12/2026 preparar apenas o backend das anotações, preservando
 HTML/CSS e deixando o layout e AnyDesk para depois.
 
-A minor **0.2.0** está preparada na branch `minor/0-2-0-backend-anotacoes`,
-ainda sem publicação na distribuição. Inclui anotações textuais, procedimentos,
+A minor **0.2.0**, implementada em `minor/0-2-0-backend-anotacoes`, teve a
+publicação autorizada em 03/12/2026. Inclui anotações textuais, procedimentos,
 erros/soluções, contexto, revisões e apoio à identificação de origem. O contrato
 está em [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md).
 
 Em 03/12/2026 o usuário forneceu duas planilhas e definiu Windows local como
 destino. O importador das 14 orientações está preparado, com aplicação real
-pendente da publicação/atualização e execução no Windows. Os 46 acessos remotos
+pendente da atualização e execução no Windows. Os 46 acessos remotos
 seguem reservados para a etapa futura. Guia: [IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md).
 
 Página, anexos, AnyDesk e assistente de IA continuam futuros. Esta preparação

@@ -1,9 +1,9 @@
 # Controle de Notas
 
-**Versão desta branch: 0.2.0 · Minor preparada, aguardando autorização de publicação.**
+**Versão 0.2.0 · Em desenvolvimento.**
 
-A distribuição permanece na **0.1.3**. Esta branch prepara apenas o backend de
-anotações da base de conhecimento, preservando a interface atual. Contrato e
+A minor **0.2.0** foi autorizada para publicação em 03/12/2026. Ela acrescenta
+o backend de anotações e o importador, preservando a interface atual. Contrato e
 exemplos em [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md).
 
 O patch **0.1.3** melhora a seleção de clientes na inclusão mensal do Painel,
@@ -20,7 +20,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.2.0 nesta branch preparada**.
+atualmente **0.2.0**.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -77,11 +77,11 @@ própria para todos os meses e computadores, preservando filtros e rascunhos.
 Essa minor teve a publicação autorizada pelo usuário. Detalhes e validação em
 [SALVAR_FIXO_E_ORDEM_EXCEL.md](SALVAR_FIXO_E_ORDEM_EXCEL.md).
 
-O backend textual da base de conhecimento está preparado nesta minor: anotações
+O backend textual da base de conhecimento está incluído nesta minor: anotações
 gerais ou por cliente, procedimentos, erros/soluções, revisões e busca contextual.
-O importador de rascunhos e o comando para Windows local estão preparados em
+O importador de rascunhos e o comando para Windows local estão documentados em
 [IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md). A aplicação
-dos dados aguarda a publicação/atualização e execução no Windows. Página, layout,
+dos dados depende da atualização e execução no Windows. Página, layout,
 anexos, AnyDesk e assistente de IA ficam para próximas entregas. O plano está em
 [BASE_CONHECIMENTO_PLANO.md](BASE_CONHECIMENTO_PLANO.md).
 
