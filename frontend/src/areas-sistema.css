@@ -1,0 +1,41 @@
+.mode-switcher .mode-switcher-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.mode-switcher .mode-switcher-actions { justify-self: end; justify-content: flex-end; }
+.area-switcher {
+  display: inline-flex;
+  align-self: start;
+  padding: 3px;
+  border: 1px solid #c4d5ef;
+  border-radius: 11px;
+  background: #f3f7ff;
+  gap: 3px;
+}
+.area-button {
+  min-height: 36px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #52647b;
+  font-weight: 750;
+}
+.area-button:hover:not(:disabled) { background: #e2ecff; color: #244ec2; }
+.area-button[aria-current="page"],
+.area-button[aria-current="page"]:hover {
+  background: #366cff;
+  border-color: #285be5;
+  color: #fff;
+  box-shadow: 0 2px 6px #245bd72b;
+}
+
+@media (max-width: 1100px) {
+  .mode-switcher .mode-switcher-inner { grid-template-columns: minmax(0, 1fr) auto; }
+  .area-switcher { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+}
+@media (max-width: 760px) {
+  .mode-switcher .mode-switcher-inner { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .mode-switcher .mode-switcher-actions { justify-self: stretch; }
+}

@@ -121,12 +121,17 @@ test('arrasto por toque funciona em tela pequena sem rolagem horizontal', async 
   try {
     const page = await contexto.newPage(); await abrirExcel(page);
     await page.getByRole('group', { name: 'Avisos em ordem personalizada' }).scrollIntoViewIfNeeded();
+    // Keep both cards visible after the responsive header changes the page height.
+    await card(page, `aviso:${b.id}`).scrollIntoViewIfNeeded();
+    await page.getByRole('heading', { name: a.titulo, exact: true }).scrollIntoViewIfNeeded();
     const origem = await page.getByRole('heading', { name: a.titulo, exact: true }).boundingBox();
     const alvo = await card(page, `aviso:${b.id}`).boundingBox();
     const cdp = await contexto.newCDPSession(page);
     const x = origem!.x + origem!.width / 2, y = origem!.y + origem!.height / 2;
-    const fimX = alvo!.x + alvo!.width / 2, fimY = alvo!.y + alvo!.height - 5;
+    const fimX = alvo!.x + alvo!.width / 2, fimY = alvo!.y + alvo!.height * .65;
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + 10 }] });
+    await expect(card(page, `aviso:${a.id}`)).toHaveAttribute('data-em-arrasto', 'true');
     for (let i = 1; i <= 12; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (fimX - x) * i / 12, y: y + (fimY - y) * i / 12 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(() => ordem(request)).toEqual(['fixo:xaxim-gas', `aviso:${b.id}`, `aviso:${a.id}`]);

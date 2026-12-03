@@ -57,3 +57,10 @@ com a tag `v0.2.0`. Inclui o backend das anotações e o importador para Windows
 Os manifests de frontend/backend e os lockfiles refletem 0.2.0, sem alterar
 dependências. HTML/CSS e componentes da interface foram preservados. Contrato
 em [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md).
+
+## Navegação e consulta no Suporte — minor 0.3.0 preparada
+
+O usuário definiu em 03/12/2026 a navegação Suporte/Controle no topo da página.
+A branch `minor/0-3-0-area-suporte` prepara a versão 0.3.0 com essa navegação e
+a leitura/pesquisa das anotações. A distribuição permanece na 0.2.0 enquanto
+aguarda autorização de publicação. Não há mudança de dependências ou schema.

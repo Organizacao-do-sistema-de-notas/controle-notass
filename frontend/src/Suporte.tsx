@@ -1,0 +1,121 @@
+import { useEffect, useRef, useState } from "react";
+import { listarAnotacoes, obterAnotacao, tiposAnotacao, type Anotacao, type CatalogoAnotacoes, type ResumoAnotacao } from "./conhecimento-api";
+import "./suporte.css";
+
+function Situacao({ nota }: { nota: ResumoAnotacao }) {
+  return <span className={`suporte-situacao ${nota.estado === "REVISADO" ? "revisada" : "rascunho"}`}>{nota.estado === "REVISADO" ? "Revisada" : "Rascunho"}</span>;
+}
+function DetalheAnotacao({ id, atualizacao }: { id: number; atualizacao: number }) {
+  const [resposta, setResposta] = useState<{ id: number; nota: Anotacao } | null>(null);
+  const [erro, setErro] = useState<{ id: number; mensagem: string } | null>(null);
+  const [tentativa, setTentativa] = useState(0);
+  useEffect(() => {
+    const controle = new AbortController();
+    setResposta(null); setErro(null);
+    void obterAnotacao(id, controle.signal).then(nota => {
+      if (!controle.signal.aborted) setResposta({ id, nota });
+    }).catch(e => {
+      if (!controle.signal.aborted) setErro({ id, mensagem: e instanceof Error ? e.message : "Não foi possível abrir esta anotação." });
+    });
+    return () => controle.abort();
+  }, [id, atualizacao, tentativa]);
+  const nota = resposta?.id === id ? resposta.nota : null;
+  if (erro?.id === id) return <div role="alert" className="suporte-vazio">
+    <p>{erro.mensagem}</p><button type="button" className="button secondary" onClick={() => setTentativa(v => v + 1)}>Recarregar anotação</button>
+  </div>;
+  if (!nota) return <p className="suporte-vazio" role="status">Abrindo anotação...</p>;
+  return <article className="suporte-leitura" aria-label={nota.titulo}>
+    <div className="suporte-marcadores"><span>{tiposAnotacao[nota.tipo]}</span><Situacao nota={nota} /></div>
+    <h2>{nota.titulo}</h2>
+    {nota.estado === "RASCUNHO" && <p className="suporte-rascunho-aviso">Rascunho: confira as informações antes de utilizá-las no atendimento.</p>}
+    <dl className="suporte-contexto">
+      <div><dt>Sistema</dt><dd>{nota.sistema || "Não informado"}</dd></div>
+      <div><dt>Versão aplicável</dt><dd>{nota.independenteVersao ? "Todas as versões" : nota.versaoSistema || "Não informada"}</dd></div>
+      <div><dt>Contexto</dt><dd>{nota.clienteId === null ? "Orientação geral" : `Cliente #${nota.clienteId}`}</dd></div>
+      <div><dt>Revisão</dt><dd>{nota.revisao}</dd></div>
+    </dl>
+    <div className="suporte-texto">{nota.descricao}</div>
+    {nota.etapas.length > 0 && <section><h3>Etapas</h3><ol>{nota.etapas.map((etapa, i) => <li key={i} className="suporte-texto">{etapa}</li>)}</ol></section>}
+    {nota.erro && <section><h3>Erro</h3><div className="suporte-texto">{nota.erro}</div></section>}
+    {nota.solucao && <section><h3>Solução</h3><div className="suporte-texto">{nota.solucao}</div></section>}
+    <p className="suporte-origem">Atualizada em {new Date(nota.atualizadoEm).toLocaleString("pt-BR")}
+      {nota.origem && ` · Origem: ${nota.origem}${nota.referenciaOrigem ? ` #${nota.referenciaOrigem}` : ""}`}</p>
+  </article>;
+}
+
+export function Suporte() {
+  const leitura = useRef<HTMLElement>(null);
+  const [busca, setBusca] = useState("");
+  const [tipo, setTipo] = useState("");
+  const [estado, setEstado] = useState("");
+  const [pagina, setPagina] = useState(1);
+  const [atualizacao, setAtualizacao] = useState(0);
+  const [selecionada, setSelecionada] = useState<number | null>(null);
+  const [lista, setLista] = useState<{ chave: string; dados: CatalogoAnotacoes } | null>(null);
+  const [erro, setErro] = useState<{ chave: string; mensagem: string } | null>(null);
+  const [carregando, setCarregando] = useState(true);
+  const chave = JSON.stringify([busca.trim(), tipo, estado, pagina]);
+  useEffect(() => {
+    const controle = new AbortController();
+    setCarregando(true); setErro(null);
+    const temporizador = window.setTimeout(() => {
+      void listarAnotacoes({ busca, tipo, estado, pagina }, controle.signal).then(dados => {
+        if (!controle.signal.aborted) setLista({ chave, dados });
+      }).catch(e => {
+        if (!controle.signal.aborted) setErro({ chave, mensagem: e instanceof Error ? e.message : "Não foi possível consultar as anotações." });
+      }).finally(() => { if (!controle.signal.aborted) setCarregando(false); });
+    }, busca.trim() ? 250 : 0);
+    return () => { window.clearTimeout(temporizador); controle.abort(); };
+  }, [busca, tipo, estado, pagina, chave, atualizacao]);
+  const catalogo = lista?.chave === chave ? lista.dados : null;
+  const erroAtual = erro?.chave === chave ? erro.mensagem : null;
+  function filtrar(alterar: () => void) { alterar(); setPagina(1); setSelecionada(null); }
+  function selecionar(id: number) {
+    setSelecionada(id);
+    if (window.matchMedia("(max-width: 850px)").matches) requestAnimationFrame(() => {
+      leitura.current?.focus({ preventScroll: true });
+      leitura.current?.scrollIntoView({ block: "start" });
+    });
+  }
+  const paginas = Math.max(1, Math.ceil((catalogo?.total ?? 0) / 12));
+  return <main className="app-shell suporte-page">
+    <header className="topbar"><div><span className="eyebrow">Pedroso Automação</span><h1>Suporte</h1>
+      <p>Anotações e orientações para o dia a dia do atendimento.</p></div></header>
+    <section className="panel suporte-filtros" aria-label="Pesquisar anotações">
+      <label>Pesquisar anotações<input type="search" value={busca} maxLength={200}
+        placeholder="Digite o problema, a orientação ou uma palavra-chave..."
+        onChange={e => filtrar(() => setBusca(e.target.value))} /></label>
+      <label>Tipo<select value={tipo} onChange={e => filtrar(() => setTipo(e.target.value))}>
+        <option value="">Todos os tipos</option>{Object.entries(tiposAnotacao).map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}
+      </select></label>
+      <label>Revisão<select value={estado} onChange={e => filtrar(() => setEstado(e.target.value))}>
+        <option value="">Rascunhos e revisadas</option><option value="RASCUNHO">Rascunhos</option><option value="REVISADO">Revisadas</option>
+      </select></label>
+      <button type="button" className="button secondary" disabled={carregando} onClick={() => setAtualizacao(v => v + 1)}>Atualizar anotações</button>
+    </section>
+    {erroAtual && <p role="alert" className="alert error">{erroAtual}</p>}
+    <div className="suporte-conteudo">
+      <section className="panel suporte-catalogo" aria-label="Anotações de suporte" aria-busy={carregando}>
+        <div className="suporte-lista-titulo"><h2>Anotações</h2><span role="status">{carregando ? "Buscando..." : catalogo ? `${catalogo.total} encontrada(s)` : "Consulta indisponível"}</span></div>
+        <div className="suporte-itens">{catalogo?.itens.map(nota => <button type="button" key={nota.id} className="suporte-anotacao" id={`suporte-anotacao-${nota.id}`}
+          aria-controls="suporte-leitura" aria-pressed={selecionada === nota.id} onClick={() => selecionar(nota.id)}>
+          <strong>{nota.titulo}</strong><div className="suporte-marcadores"><span>{tiposAnotacao[nota.tipo]}</span><Situacao nota={nota} /></div>
+          {nota.sistema && <small>{nota.sistema}{nota.versaoSistema && ` · ${nota.versaoSistema}`}</small>}
+        </button>)}</div>
+        {catalogo?.itens.length === 0 && <p className="suporte-vazio">{busca || tipo || estado ? "Nenhuma anotação encontrada com esses filtros." : "Ainda não há anotações cadastradas. As anotações importadas aparecerão aqui após a importação."}</p>}
+        {catalogo && catalogo.total > 12 && <div className="suporte-paginacao">
+          <button type="button" className="button secondary" disabled={pagina <= 1 || carregando} onClick={() => { setPagina(p => p - 1); setSelecionada(null); }}>Anterior</button>
+          <span>Página {pagina} de {paginas}</span>
+          <button type="button" className="button secondary" disabled={pagina >= paginas || carregando} onClick={() => { setPagina(p => p + 1); setSelecionada(null); }}>Próxima</button>
+        </div>}
+      </section>
+      <section className="panel suporte-detalhe" aria-label="Leitura da anotação" id="suporte-leitura" ref={leitura} tabIndex={-1}>
+        {selecionada !== null && <button type="button" className="button secondary suporte-voltar" onClick={() => document.getElementById(`suporte-anotacao-${selecionada}`)?.focus()}>Voltar às anotações</button>}
+        {selecionada === null ? <div className="suporte-vazio"><h2>Consulte uma anotação</h2><p>Selecione um título para ler a orientação completa e conferir seu contexto.</p></div>
+          : <DetalheAnotacao id={selecionada} atualizacao={atualizacao} />}
+      </section>
+    </div>
+    <aside className="panel suporte-proximas"><span className="eyebrow">Próxima etapa</span><h2>Assistente de IA e ferramentas de suporte</h2>
+      <p>Esta área também reunirá o assistente de IA e as ferramentas usadas nos atendimentos.</p></aside>
+  </main>;
+}

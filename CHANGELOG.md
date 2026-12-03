@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## 0.3.0 — minor preparada, não publicada
+
+- Navegação Suporte/Controle centralizada no topo, com a página aberta destacada
+  e lembrada ao recarregar. Painel e Excel ficam dentro de Controle.
+- Pesquisa progressiva, filtros de tipo/revisão, paginação e leitura das anotações
+  na nova página Suporte, usando o backend já publicado na 0.2.0.
+- Rascunhos importados aparecem identificados. Leitura exibe contexto, versão,
+  etapas, erro/solução e origem, preservando quebras de linha e tratando tudo como texto.
+- Troca de área protege rascunhos do controle e fica bloqueada durante gravações.
+- Layout adaptado a telas menores. IA e ferramentas futuras são indicadas como
+  próximas etapas; não há integração ativa com provedores nesta entrega.
+- Sem mudanças de schema, dependências ou processo de importação.
+
 ## 0.2.0 — 03/12/2026
 
 Publicação autorizada pelo usuário na branch `teste/controle-basico-linux`.

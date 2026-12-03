@@ -1,10 +1,12 @@
 # Controle de Notas
 
-**Versão 0.2.0 · Em desenvolvimento.**
+**Versão desta branch: 0.3.0 · Minor preparada, aguardando autorização de publicação.**
 
-A minor **0.2.0** foi autorizada para publicação em 03/12/2026. Ela acrescenta
-o backend de anotações e o importador, preservando a interface atual. Contrato e
-exemplos em [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md).
+A distribuição permanece na **0.2.0**. Esta branch acrescenta a navegação entre
+Suporte e Controle no topo e a consulta das anotações na página Suporte.
+A minor 0.2.0 já publicada contém o backend de anotações e o importador.
+Detalhes da interface em [SUPORTE_E_NAVEGACAO.md](SUPORTE_E_NAVEGACAO.md) e do
+backend em [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md).
 
 O patch **0.1.3** melhora a seleção de clientes na inclusão mensal do Painel,
 com resultados filtrados durante a digitação.
@@ -20,7 +22,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.2.0**.
+atualmente **0.3.0 nesta branch preparada**.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -39,6 +41,12 @@ executa o comando em seu computador.
 
 ## Funcionalidades atuais
 
+- **Áreas do sistema (0.3.0 preparada):** Suporte e Controle no topo, com a área
+  aberta destacada e lembrada ao recarregar. Painel e Excel ficam em Controle.
+  Sair do controle protege rascunhos e bloqueia a troca durante gravações.
+- **Suporte (0.3.0 preparada):** pesquisa progressiva, filtros de tipo/revisão,
+  paginação e leitura integral das anotações salvas, incluindo rascunhos importados.
+  Textos e etapas aparecem como conteúdo; rascunhos permanecem identificados.
 - **Cadastro único:** Excel, Painel, fichas e menu Clientes usam o mesmo ID.
   Nome, apelidos e informações adicionais são compartilhados.
 - **Lista mensal do Excel:** clientes mensais aparecem todos os meses. Os demais
@@ -77,12 +85,13 @@ própria para todos os meses e computadores, preservando filtros e rascunhos.
 Essa minor teve a publicação autorizada pelo usuário. Detalhes e validação em
 [SALVAR_FIXO_E_ORDEM_EXCEL.md](SALVAR_FIXO_E_ORDEM_EXCEL.md).
 
-O backend textual da base de conhecimento está incluído nesta minor: anotações
+O backend textual da base de conhecimento foi incluído na 0.2.0: anotações
 gerais ou por cliente, procedimentos, erros/soluções, revisões e busca contextual.
 O importador de rascunhos e o comando para Windows local estão documentados em
 [IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md). A aplicação
-dos dados depende da atualização e execução no Windows. Página, layout,
-anexos, AnyDesk e assistente de IA ficam para próximas entregas. O plano está em
+dos dados depende da atualização e execução no Windows. A consulta na página
+Suporte está preparada na 0.3.0; cadastro/edição pela página, anexos, AnyDesk e
+assistente de IA ficam para próximas entregas. O plano está em
 [BASE_CONHECIMENTO_PLANO.md](BASE_CONHECIMENTO_PLANO.md).
 
 ## Atualizar uma instalação existente

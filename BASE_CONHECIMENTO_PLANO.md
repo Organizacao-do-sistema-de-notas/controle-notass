@@ -14,8 +14,13 @@ destino. O importador das 14 orientações está preparado, com aplicação real
 pendente da atualização e execução no Windows. Os 46 acessos remotos
 seguem reservados para a etapa futura. Guia: [IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md).
 
-Página, anexos, AnyDesk e assistente de IA continuam futuros. Esta preparação
-não se conecta ao banco anterior nem atribui vínculos de cliente automaticamente.
+Depois, em 03/12/2026, o usuário definiu a navegação no topo entre Suporte e
+Controle, com destaque da página selecionada. A minor 0.3.0 prepara essa navegação
+e a primeira consulta das anotações em Suporte, aguardando publicação.
+Detalhes em [SUPORTE_E_NAVEGACAO.md](SUPORTE_E_NAVEGACAO.md).
+
+Cadastro/edição pela página, anexos, AnyDesk e assistente de IA continuam futuros.
+Esta preparação não se conecta ao banco anterior nem atribui vínculos de cliente automaticamente.
 
 ## Primeira entrega
 

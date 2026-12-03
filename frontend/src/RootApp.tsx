@@ -7,10 +7,14 @@ import { MenuCadastros } from "./MenuCadastros";
 import { SeletorMes } from "./SeletorMes";
 import { competenciaRapida } from "./meses";
 import { ConsultaMeses } from "./ConsultaMeses";
+import { Suporte } from "./Suporte";
+import "./areas-sistema.css";
 
 type ModoTela = "painel" | "excel";
+type AreaSistema = "controle" | "suporte";
 
 export function RootApp() {
+  const [area, setArea] = useState<AreaSistema>(() => localStorage.getItem("controle-notas-area") === "suporte" ? "suporte" : "controle");
   const [cadastroAberto, setCadastroAberto] = useState<AbaCadastro | null>(null);
   const [consultaAberta, setConsultaAberta] = useState(false);
   const [revisaoCadastros, setRevisaoCadastros] = useState(0);
@@ -24,13 +28,20 @@ export function RootApp() {
     return competenciaRapida(localStorage.getItem("controle-notas-excel-mes"));
   });
 
+  function podeSairDoControle() {
+    const pendencias = modo === "excel" ? pendenciasExcel : pendenciasPainel;
+    const nome = modo === "excel" ? "Excel" : "Painel";
+    return !pendencias.gravando && (!pendencias.rascunhos || window.confirm(`Há alterações ainda não salvas no ${nome}. Deseja sair e descartar os rascunhos?`));
+  }
+
+  function trocarArea(novaArea: AreaSistema) {
+    if (novaArea === area || (area === "controle" && !podeSairDoControle())) return;
+    setArea(novaArea);
+    localStorage.setItem("controle-notas-area", novaArea);
+  }
+
   function trocarModo(novoModo: ModoTela) {
-    if (novoModo !== modo) {
-      const pendencias = modo === "excel" ? pendenciasExcel : pendenciasPainel;
-      const nome = modo === "excel" ? "Excel" : "Painel";
-      if (pendencias.gravando) return;
-      if (pendencias.rascunhos && !window.confirm(`Há alterações ainda não salvas no ${nome}. Deseja sair e descartar os rascunhos?`)) return;
-    }
+    if (novoModo !== modo && !podeSairDoControle()) return;
     setModo(novoModo);
     localStorage.setItem("controle-notas-modo", novoModo);
   }
@@ -46,18 +57,26 @@ export function RootApp() {
         <div className="mode-switcher-inner">
           <div className="mode-switcher-left">
             <div className="mode-switcher-copy">
-              <strong>Visualização</strong>
-              <span>Escolha como acompanhar o mês</span>
+              <strong>{area === "controle" ? "Visualização" : "Suporte"}</strong>
+              <span>{area === "controle" ? "Escolha como acompanhar o mês" : "Anotações para o atendimento"}</span>
             </div>
 
-            {modo === "excel" && (
+            {area === "controle" && modo === "excel" && (
               <SeletorMes valor={competenciaExcel} aoAlterar={trocarCompetencia} rotulo="Mês"
                 contexto="Excel" nomeAcessivel="Selecionar mês da visão Excel" />
             )}
           </div>
 
+          <nav className="area-switcher" aria-label="Áreas do sistema">
+            <button type="button" className="area-button" aria-current={area === "suporte" ? "page" : undefined}
+              disabled={area === "controle" && (modo === "excel" ? pendenciasExcel.gravando : pendenciasPainel.gravando)}
+              onClick={() => trocarArea("suporte")}>Suporte</button>
+            <button type="button" className="area-button" aria-current={area === "controle" ? "page" : undefined}
+              onClick={() => trocarArea("controle")}>Controle</button>
+          </nav>
+
           <div className="mode-switcher-actions">
-            <div className="mode-switcher-segmented">
+            {area === "controle" && <div className="mode-switcher-segmented">
               <button
                 type="button"
                 className={modo === "painel" ? "mode-button active" : "mode-button"}
@@ -74,13 +93,13 @@ export function RootApp() {
               >
                 Excel
               </button>
-            </div>
+            </div>}
             <MenuCadastros aoAbrir={setCadastroAberto} aoConsultarMeses={() => setConsultaAberta(true)} refBotao={botaoCadastros} />
           </div>
         </div>
       </nav>
 
-      {modo === "painel" ? <App revisaoCadastros={revisaoCadastros} aoPendenciasAlteradas={setPendenciasPainel} /> : <ExcelViewV2 competencia={competenciaExcel} aoPendenciasAlteradas={setPendenciasExcel} />}
+      {area === "suporte" ? <Suporte /> : modo === "painel" ? <App revisaoCadastros={revisaoCadastros} aoPendenciasAlteradas={setPendenciasPainel} /> : <ExcelViewV2 competencia={competenciaExcel} aoPendenciasAlteradas={setPendenciasExcel} />}
       {consultaAberta && <ConsultaMeses aoFechar={() => {
         setConsultaAberta(false);
         requestAnimationFrame(() => botaoCadastros.current?.focus());
