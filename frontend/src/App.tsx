@@ -612,7 +612,16 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas }: {
                   onKeyDown={evento => { if (evento.target === evento.currentTarget) arrastoPainel.teclado(evento, String(item.cliente.id)); }}>
                   <div className="card-heading">
                     <div>
-                      <h3 data-drag-handle>{item.cliente.nome}</h3>
+                      <div className="card-cliente-titulo">
+                        <h3 data-drag-handle>{item.cliente.nome}</h3>
+                        <button type="button" className="card-historico" aria-label="Histórico" title="Histórico"
+                          onClick={() => void abrirHistorico(item)}>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M3 11a9 9 0 1 1 2.5 7.3M3 4v7h7" />
+                            <path d="M12 7v5l3 2" />
+                          </svg>
+                        </button>
+                      </div>
                       <p>{item.contabilidade?.nome ?? "Sem contabilidade vinculada"}</p>
                     </div>
                     <div className="card-status-controle">
@@ -645,8 +654,8 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas }: {
                   </div>
 
                   <div className="card-actions">
-                    <button className="button secondary" onClick={() => void abrirHistorico(item)}>
-                      Histórico
+                    <button className="button primary card-criar-mensagem" onClick={() => void abrirEditorMensagem(item)} disabled={aberturaBloqueada}>
+                      {item.temMensagemContador ? "Editar mensagem" : "Criar mensagem"}
                     </button>
 
                     {item.mensagemContador && (
@@ -658,9 +667,15 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas }: {
                       </button>
                     )}
 
-                    <button className="button primary card-criar-mensagem" onClick={() => void abrirEditorMensagem(item)} disabled={aberturaBloqueada}>
-                      {item.temMensagemContador ? "Editar mensagem" : "Criar mensagem"}
+                    <button type="button" className="button card-acessar" aria-disabled="true"
+                      title="Acessos remotos em preparação: os IDs precisam ser cadastrados e vinculados ao cliente."
+                      aria-describedby={`acesso-remoto-futuro-${item.id}`}>
+                      Acessar
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M6 18 18 6M6 6h12v12" />
+                      </svg>
                     </button>
+                    <span id={`acesso-remoto-futuro-${item.id}`} className="visualmente-oculto">Acessos por AnyDesk e RustDesk disponíveis após o cadastro e vínculo dos IDs deste cliente.</span>
                   </div>
                 </article>
               ))}

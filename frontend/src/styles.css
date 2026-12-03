@@ -307,6 +307,16 @@ textarea:focus {
   font-size: 0.86rem;
 }
 
+.card-cliente-titulo { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+.card-cliente-titulo h3 { min-width: 0; margin: 0; line-height: 1.5; }
+.card-historico {
+  display: inline-grid; place-items: center; flex: 0 0 26px;
+  width: 26px; height: 26px; padding: 3px; border: 0; border-radius: 6px;
+  background: transparent; color: #657a94;
+}
+.card-historico svg { width: 19px; height: 19px; }
+.card-historico:hover { color: #285be5; background: #edf3ff; }
+
 .status-badge {
   flex: 0 0 auto;
   border-radius: 999px;
@@ -408,7 +418,12 @@ textarea:focus {
 .card-actions .button {
   flex: 0 0 auto;
 }
-.card-actions .card-criar-mensagem { margin-left: auto; }
+.card-actions .card-acessar {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  margin-left: auto; background: #f45132; color: #291712; cursor: not-allowed;
+}
+.card-acessar svg { width: 17px; height: 17px; }
+.card-actions .card-acessar:hover { transform: none; }
 .card-heading > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .card-status-controle { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; max-width: 55%; }
 .card-status-select { min-height: 38px; width: 240px; min-width: 0; max-width: 100%; flex: 1 1 auto; padding: 6px 10px; font-size: 13px; font-weight: 800; border: 1px solid #b9ccdf; }
@@ -741,7 +756,6 @@ textarea:focus {
     flex-direction: column;
   }
 
-  .card-actions .button,
   .card-actions select,
   .modal-actions .button {
     width: 100%;

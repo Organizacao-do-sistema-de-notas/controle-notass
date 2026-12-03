@@ -1,6 +1,10 @@
 # Controle de Notas
 
-**Versão 0.3.0 · Em desenvolvimento.**
+**Versão 0.3.1 · Em desenvolvimento.**
+
+O patch **0.3.1** reorganiza as ações dos cartões do Painel: histórico em ícone
+ao lado do nome, Criar/Editar mensagem à esquerda e Acessar ↗ laranja à direita.
+Acessar fica indisponível até o cadastro e vínculo dos IDs remotos.
 
 A minor **0.3.0** teve a publicação autorizada em 03/12/2026. Ela acrescenta
 a navegação entre Suporte e Controle no topo e a consulta das anotações em Suporte.
@@ -22,7 +26,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.3.0**.
+atualmente **0.3.1**.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -59,6 +63,9 @@ executa o comando em seu computador.
   da gravação ficam sempre visíveis no canto inferior direito do rodapé.
 - **Painel:** estados, mensagens e históricos, indicadores ocultáveis pelo olho
   ao lado de Atualizar e cartões arrastáveis com ordem salva para todos os meses.
+  O histórico abre pelo ícone ao lado do nome, identificado ao passar o mouse.
+  Criar/Editar mensagem fica à esquerda; Acessar ↗ fica reservado à direita
+  para a futura escolha de acesso por AnyDesk ou RustDesk.
   Incluir cliente + filtra cadastros existentes enquanto digita por nome, apelido
   ou número, sem diferenciar acentos ou maiúsculas. Escolha o cliente na tabela
   antes de incluir; uma nova pesquisa limpa a seleção anterior e mantém os outros

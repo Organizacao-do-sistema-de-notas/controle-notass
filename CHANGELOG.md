@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 0.3.1 — 03/12/2026
+
+- Histórico do cartão do Painel passa a um ícone de relógio com seta ao lado do
+  nome, com identificação ao passar o mouse e nome acessível pelo teclado.
+- Criar/Editar mensagem passa para a esquerda; Copiar continua disponível quando
+  há mensagem salva. Acessar ↗ laranja ocupa a direita.
+- Acessar permanece indisponível, com a dependência de cadastro/vínculo dos IDs
+  indicada na ajuda. A tela de opções AnyDesk/RustDesk será uma entrega futura.
+- Sem novos acessos, conexões remotas, dependências ou alterações de backend/schema.
+
 ## 0.3.0 — 03/12/2026
 
 Publicação autorizada pelo usuário na branch `teste/controle-basico-linux`.

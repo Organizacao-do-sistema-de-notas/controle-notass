@@ -1,10 +1,25 @@
 # Fechamento da versão básica do controle-notass
 
-**Versão: 0.3.0, publicação autorizada em 03/12/2026.** A regra atual do usuário autoriza
+**Versão: 0.3.1, patch autorizado pela política de publicação.** A regra atual do usuário autoriza
 publicar patches após validação, sem nova pergunta, fornecendo os comandos de
 atualização. Minors acrescentam funcionalidades e exigem autorização antes de
 publicar. Ver [VERSIONAMENTO.md](VERSIONAMENTO.md). Essa regra substitui as
 anotações históricas abaixo que pediam aprovação para qualquer publicação.
+
+Em 03/12/2026 o usuário pediu reorganizar os cartões do Painel. O patch 0.3.1
+move o histórico para um ícone de relógio/seta ao lado do nome, com ajuda
+“Histórico” ao passar o mouse, e coloca Criar/Editar mensagem à esquerda.
+Acessar ↗ laranja fica à direita, indisponível até que os IDs remotos sejam
+cadastrados e vinculados aos clientes. A tela futura reunirá as opções AnyDesk
+e RustDesk. Copiar mensagem e a consulta do histórico preservam o comportamento.
+
+Validação da 0.3.1: build TypeScript/Vite e 25 cenários do navegador aprovados,
+incluindo dois casos novos em 1440 e 390 px. Cobrem o histórico do cliente correto,
+a posição das ações, Criar/Editar/Copiar, ausência de conexão pelo botão reservado,
+rascunhos, gravações, ordenação e atualização de estados sem piscada. Os testes
+usaram dados fictícios em banco novo `controle_notas_pr1_test_cartoes031`.
+Não há mudança de schema, dependências, importação ou código do backend; os
+manifests e lockfiles de frontend/backend refletem a versão 0.3.1.
 
 Em 03/12/2026, após a publicação da 0.2.0, o usuário definiu a divisão da página
 entre Suporte e Controle. A minor 0.3.0 acrescenta a navegação destacada no topo e

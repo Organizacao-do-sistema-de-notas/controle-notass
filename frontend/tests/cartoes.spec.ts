@@ -194,8 +194,9 @@ test('Painel mantém cadastro e ordem manual global ao mudar status; seletor fic
   await expect(card.locator('.card-actions select')).toHaveCount(0);
   expect((await status.boundingBox())!.y).toBeLessThan((await card.locator('.card-info-grid').boundingBox())!.y);
   expect(await status.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(241, 63, 54)');
-  expect((await card.getByRole('button', { name: 'Histórico', exact: true }).boundingBox())!.x)
-    .toBeLessThan((await card.getByRole('button', { name: 'Criar mensagem', exact: true }).boundingBox())!.x);
+  await expect(card.locator('.card-cliente-titulo').getByRole('button', { name: 'Histórico', exact: true })).toBeVisible();
+  expect((await card.getByRole('button', { name: 'Criar mensagem', exact: true }).boundingBox())!.x)
+    .toBeLessThan((await card.getByRole('button', { name: 'Acessar', exact: true }).boundingBox())!.x);
   await page.getByRole('combobox', { name: 'Competência', exact: true }).selectOption('2026-12');
   await expect.poll(ordemVisivel).toEqual([ids[2], ids[0], ids[1]]);
   await page.reload(); await expect.poll(ordemVisivel).toEqual([ids[2], ids[0], ids[1]]);

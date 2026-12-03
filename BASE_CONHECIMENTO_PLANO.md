@@ -63,6 +63,17 @@ O provedor, modelo e forma de acesso à IA ainda precisam ser definidos. Chaves
 devem existir somente no backend, fornecidas fora do Git e da interface pública.
 Nenhuma configuração de IA ativa ou envio de dados externos é criado pelo plano.
 
+## Acessos remotos — próxima definição
+
+Em 03/12/2026 o usuário definiu o botão Acessar ↗ laranja no canto inferior
+direito dos cartões do Painel. O patch visual 0.3.1 reserva esse botão e o mantém
+indisponível. Quando os cadastros e vínculos estiverem prontos, ele deverá abrir
+uma tela com as opções de acesso do cliente por AnyDesk e RustDesk.
+
+Essa ativação continua futura. Não atribuir os IDs da planilha pelo nome, pela
+posição ou pelo código de origem como se fosse o ID interno do cliente.
+Os acessos reais permanecem no material privado até definir e conferir seus vínculos.
+
 ## Validação prevista
 
 - Cadastrar e revisar conteúdo fictício; recarregar e consultar em outro navegador.
