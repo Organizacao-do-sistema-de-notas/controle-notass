@@ -1,15 +1,15 @@
 # Fechamento da versão básica do controle-notass
 
-**Branch atual: 0.3.0 preparada; distribuição: 0.2.0.** A regra atual do usuário autoriza
+**Versão: 0.3.0, publicação autorizada em 03/12/2026.** A regra atual do usuário autoriza
 publicar patches após validação, sem nova pergunta, fornecendo os comandos de
 atualização. Minors acrescentam funcionalidades e exigem autorização antes de
 publicar. Ver [VERSIONAMENTO.md](VERSIONAMENTO.md). Essa regra substitui as
 anotações históricas abaixo que pediam aprovação para qualquer publicação.
 
 Em 03/12/2026, após a publicação da 0.2.0, o usuário definiu a divisão da página
-entre Suporte e Controle. A minor 0.3.0 prepara a navegação destacada no topo e
-a primeira consulta das anotações salvas em Suporte. Ela está na branch
-`minor/0-3-0-area-suporte`, aguardando autorização de publicação. Detalhes em
+entre Suporte e Controle. A minor 0.3.0 acrescenta a navegação destacada no topo e
+a primeira consulta das anotações salvas em Suporte. Ela foi implementada na branch
+`minor/0-3-0-area-suporte`, com publicação autorizada em seguida. Detalhes em
 [SUPORTE_E_NAVEGACAO.md](SUPORTE_E_NAVEGACAO.md). IA e ferramentas diárias adicionais
 continuam para as próximas etapas.
 

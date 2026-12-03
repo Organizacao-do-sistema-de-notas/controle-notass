@@ -1,9 +1,9 @@
-# Suporte e navegação — minor 0.3.0 preparada
+# Suporte e navegação — minor 0.3.0
 
 Em 03/12/2026 o usuário definiu, por desenho, a navegação no topo entre Suporte
-e Controle, com a página aberta destacada. Esta entrega está preparada em
-`minor/0-3-0-area-suporte`; a distribuição continua na 0.2.0. A publicação desta
-funcionalidade depende da autorização de minor combinada em [AGENTS.md](AGENTS.md).
+e Controle, com a página aberta destacada. A entrega foi implementada em
+`minor/0-3-0-area-suporte` e teve a publicação autorizada em seguida, na distribuição
+`teste/controle-basico-linux`, conforme [AGENTS.md](AGENTS.md).
 
 ## Comportamento
 
@@ -84,4 +84,4 @@ concluir o gesto. O código de arrasto do produto permaneceu o mesmo.
 
 Os servidores usados nos testes foram encerrados. Os bancos e logs fictícios
 foram preservados para diagnóstico. A execução da interface na instalação do
-usuário depende da publicação e atualização da minor.
+usuário depende da atualização para a minor 0.3.0.

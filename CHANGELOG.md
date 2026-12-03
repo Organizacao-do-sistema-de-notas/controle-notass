@@ -1,6 +1,8 @@
 # Histórico de versões
 
-## 0.3.0 — minor preparada, não publicada
+## 0.3.0 — 03/12/2026
+
+Publicação autorizada pelo usuário na branch `teste/controle-basico-linux`.
 
 - Navegação Suporte/Controle centralizada no topo, com a página aberta destacada
   e lembrada ao recarregar. Painel e Excel ficam dentro de Controle.
