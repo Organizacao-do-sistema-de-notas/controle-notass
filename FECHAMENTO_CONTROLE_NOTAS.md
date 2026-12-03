@@ -8,9 +8,16 @@ anotações históricas abaixo que pediam aprovação para qualquer publicação
 
 Em 02/12/2026, o usuário autorizou preparar apenas o backend da base de
 anotações. A minor 0.2.0 está em `minor/0-2-0-backend-anotacoes`, aguardando
-autorização de publicação. O frontend e o layout foram preservados; AnyDesk,
-anexos e importação dos registros que o usuário vai fornecer ficam para depois.
-Escopo e contrato: [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md). A preparação
+autorização de publicação. O frontend e o layout foram preservados; AnyDesk
+e anexos ficam para depois.
+
+Em 03/12/2026, o usuário forneceu as planilhas e escolheu Windows local para
+receber as anotações. O importador e os comandos dessa instalação estão preparados
+em [IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md), com 99 testes
+do backend e seis de orquestração PowerShell aprovados. A importação real aguarda
+a publicação/atualização e a execução no Windows.
+
+Escopo e contrato: [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md). A preparação inicial
 passou em 88 testes do backend, 76 cenários de navegador e 11 testes de
 backup/empacotamento, incluindo restauração das 13 tabelas em banco separado.
 

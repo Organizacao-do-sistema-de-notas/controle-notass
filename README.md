@@ -79,8 +79,10 @@ Essa minor teve a publicação autorizada pelo usuário. Detalhes e validação 
 
 O backend textual da base de conhecimento está preparado nesta minor: anotações
 gerais ou por cliente, procedimentos, erros/soluções, revisões e busca contextual.
-A página, o layout, anexos, AnyDesk, importação dos dados que o usuário vai fornecer
-e assistente de IA ficam para próximas entregas. O plano está em
+O importador de rascunhos e o comando para Windows local estão preparados em
+[IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md). A aplicação
+dos dados aguarda a publicação/atualização e execução no Windows. Página, layout,
+anexos, AnyDesk e assistente de IA ficam para próximas entregas. O plano está em
 [BASE_CONHECIMENTO_PLANO.md](BASE_CONHECIMENTO_PLANO.md).
 
 ## Atualizar uma instalação existente

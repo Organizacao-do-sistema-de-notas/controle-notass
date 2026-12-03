@@ -4,8 +4,9 @@ Branch: `minor/0-2-0-backend-anotacoes`. A distribuição permanece na 0.1.3.
 Publicar a minor depende da autorização do usuário, conforme [AGENTS.md](AGENTS.md).
 
 O usuário pediu em 02/12/2026 preparar o backend das anotações antes de definir
-a página. HTML, CSS e componentes do frontend foram preservados. Anexos, AnyDesk,
-importação efetiva e IA ficam para entregas posteriores.
+a página. HTML, CSS e componentes do frontend foram preservados. Anexos, AnyDesk
+e IA ficam para entregas posteriores. O importador de rascunhos foi preparado
+nesta continuação, com destino Windows local.
 
 ## Dados
 
@@ -150,17 +151,23 @@ As anotações e revisões existentes permanecem acessíveis por ID para consult
 histórica. A referência de banco impede exclusão física acidental do cliente
 ou anotação que apagaria esse histórico.
 
-## Preparação da futura importação
+## Preparação da importação
 
 `origem` e `referenciaOrigem` identificam o registro no banco anterior sem usar
 seu código como ID interno do sistema. A combinação é única, inclusive após
 arquivamento. Repetir a origem/referência na criação recebe 409 e não substitui
 conteúdo ou mescla clientes pelo nome. O catálogo permite localizar a combinação.
 
-O usuário vai fornecer os dados e sua estrutura. O mapeamento, a revisão dos
-vínculos de cliente e o importador serão preparados a partir desse material.
-Esta entrega não se conecta ao outro banco nem importa seus registros. Textos
-sem contexto conhecido podem ser cadastrados como rascunho para revisão posterior.
+Em 03/12/2026 o usuário forneceu Problemas.xlsx e Remote ID.xlsx e confirmou
+Windows local como destino. As 14 orientações foram preparadas como rascunhos
+em JSON privado; os 46 acessos remotos continuam reservados para depois.
+
+O comando `importar:anotacoes` e o PowerShell `scripts/Importar-Anotacoes.ps1`
+estão preparados para simular e aplicar rascunhos gerais com preservação de
+origem, edições manuais e notas arquivadas. A importação real aguarda a
+publicação/atualização e a execução no Windows. Guia e verificações em
+[IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md). Nenhuma
+conexão ao banco anterior é feita por esta preparação.
 
 ## Atualização e backup
 
@@ -201,3 +208,11 @@ outro banco novo, evitando reutilizar os estados alterados pelos testes existent
 Os testes não acessaram dados do usuário, do Confere ou do banco de origem das
 anotações. Os serviços de teste foram encerrados e os diagnósticos fictícios
 foram preservados.
+
+### Continuação de 03/12/2026 — importador
+
+Depois da preparação do backend acima, o importador foi acrescentado à mesma
+minor ainda não publicada. Passaram 99 testes do backend e seis testes de
+orquestração PowerShell com dados fictícios. A suíte anterior de 76 cenários
+de navegador e os 11 testes de backup ficam registrados na preparação inicial;
+esta continuação preservou o frontend e o schema. Detalhes no guia de importação.

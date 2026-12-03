@@ -8,10 +8,14 @@
   e arquivamento com confirmação do título/revisão, preservando o conteúdo.
 - Consulta contextual retorna apenas revisados do cliente/sistema/versão
   selecionados; sem versão conhecida, pede a informação e evita escolher outra.
-- Origem/referência opcionais ajudam a identificar registros na futura importação.
+- Origem/referência opcionais identificam os registros na importação.
 - Migração aditiva e recuperação/empacotamento das 13 tabelas, com compatibilidade
   dos backups antigos. Interface HTML/CSS e componentes do frontend preservados.
-- Página, anexos, AnyDesk e importação efetiva aguardam as próximas definições do usuário.
+- Importador de rascunhos com prévia somente leitura, lote atômico, preservação
+  de edições/arquivamentos e identificação da origem no cadastro/histórico.
+- Comando PowerShell preparado para Windows local, com relatórios privados e
+  limpeza dos arquivos temporários. Dados reais aguardam execução nessa instalação.
+- Página, anexos e AnyDesk aguardam as próximas definições do usuário.
 
 ## 0.1.3 — patch em desenvolvimento
 

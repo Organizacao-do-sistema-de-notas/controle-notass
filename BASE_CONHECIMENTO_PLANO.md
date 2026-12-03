@@ -9,9 +9,13 @@ ainda sem publicação na distribuição. Inclui anotações textuais, procedime
 erros/soluções, contexto, revisões e apoio à identificação de origem. O contrato
 está em [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md).
 
-A página, anexos, AnyDesk, importação efetiva e assistente de IA continuam futuros.
-O usuário vai fornecer os registros de outro banco; esta entrega não acessa
-essa origem nem decide seu mapeamento automaticamente.
+Em 03/12/2026 o usuário forneceu duas planilhas e definiu Windows local como
+destino. O importador das 14 orientações está preparado, com aplicação real
+pendente da publicação/atualização e execução no Windows. Os 46 acessos remotos
+seguem reservados para a etapa futura. Guia: [IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md).
+
+Página, anexos, AnyDesk e assistente de IA continuam futuros. Esta preparação
+não se conecta ao banco anterior nem atribui vínculos de cliente automaticamente.
 
 ## Primeira entrega
 

@@ -1,26 +1,17 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { AnotacaoConhecimento, Prisma } from '../../generated/prisma/client.ts';
+import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../lib/prisma.ts';
 import { bloquearCliente } from '../services/historico-contabilidade.service.ts';
 import { idValido } from '../utils/validacao-cliente.ts';
 import { campos, ErroAnotacao, estados, inteiroQuery, normalizar, objeto, paginacao, texto, tipos, validarDados } from './validacao.ts';
 import type { DadosAnotacao } from './validacao.ts';
+import { dadosDa, dto, indice, registrar, clienteValido, criarNaTransacao } from './persistencia.ts';
 
-const dadosDa = (nota: AnotacaoConhecimento): DadosAnotacao => Object.fromEntries(campos.map(campo => [campo, nota[campo]])) as DadosAnotacao;
-const dto = ({ textoBusca: _busca, ...nota }: AnotacaoConhecimento) => nota;
-const indice = (dados: DadosAnotacao) => normalizar([dados.titulo, dados.descricao, ...dados.etapas, dados.erro ?? '', dados.solucao ?? '', dados.sistema ?? '', dados.versaoSistema ?? ''].join(' '));
 const visivel = { OR: [{ clienteId: null }, { cliente: { excluidoEm: null } }] } satisfies Prisma.AnotacaoConhecimentoWhereInput;
 const metadados = { id: true, titulo: true, tipo: true, clienteId: true, sistema: true, versaoSistema: true,
   independenteVersao: true, estado: true, revisao: true, origem: true, referenciaOrigem: true,
   arquivadaEm: true, criadoEm: true, atualizadoEm: true } as const;
 
-async function registrar(tx: Prisma.TransactionClient, nota: AnotacaoConhecimento, acao: 'CRIACAO' | 'EDICAO' | 'ARQUIVAMENTO', autor: string) {
-  const conteudo = JSON.parse(JSON.stringify(dto(nota))) as Prisma.InputJsonValue;
-  await tx.revisaoAnotacaoConhecimento.create({ data: { anotacaoId: nota.id, numero: nota.revisao, acao, autor, conteudo, criadoEm: new Date() } });
-}
-async function clienteValido(tx: Prisma.TransactionClient, id: number | null) {
-  if (id !== null && !await tx.cliente.findUnique({ where: { id, excluidoEm: null } })) throw new ErroAnotacao(404, 'Cliente não encontrado.');
-}
 async function bloquearNota(tx: Prisma.TransactionClient, id: number, novoCliente?: number | null) {
   const previa = await tx.anotacaoConhecimento.findUnique({ where: { id } });
   if (!previa) throw new ErroAnotacao(404, 'Anotação não encontrada.');
@@ -33,13 +24,7 @@ async function bloquearNota(tx: Prisma.TransactionClient, id: number, novoClient
   return atual;
 }
 export async function criar(dados: DadosAnotacao, autor: string) {
-  return prisma.$transaction(async tx => {
-    if (dados.clienteId !== null) await bloquearCliente(tx, dados.clienteId);
-    await clienteValido(tx, dados.clienteId);
-    const nota = await tx.anotacaoConhecimento.create({ data: { ...dados, textoBusca: indice(dados) } });
-    await registrar(tx, nota, 'CRIACAO', autor);
-    return dto(nota);
-  });
+  return prisma.$transaction(tx => criarNaTransacao(tx, dados, autor));
 }
 export async function obter(id: number) {
   const nota = await prisma.anotacaoConhecimento.findUnique({ where: { id } });

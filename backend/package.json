@@ -6,7 +6,8 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "test": "tsx --test --test-concurrency=1 test/*.test.ts",
-    "importar:confere": "tsx src/importacao/cli-confere.ts"
+    "importar:confere": "tsx src/importacao/cli-confere.ts",
+    "importar:anotacoes": "tsx src/conhecimento/cli-importacao.ts"
   },
   "keywords": [],
   "author": "",
