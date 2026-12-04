@@ -1,10 +1,26 @@
 # Fechamento da versão básica do controle-notass
 
-**Versão: 0.3.1, patch autorizado pela política de publicação.** A regra atual do usuário autoriza
+**Versão: 0.3.2, patch autorizado pela política de publicação.** A regra atual do usuário autoriza
 publicar patches após validação, sem nova pergunta, fornecendo os comandos de
 atualização. Minors acrescentam funcionalidades e exigem autorização antes de
 publicar. Ver [VERSIONAMENTO.md](VERSIONAMENTO.md). Essa regra substitui as
 anotações históricas abaixo que pediam aprovação para qualquer publicação.
+
+Em 03/12/2026 o usuário relatou marcas `_x000D_` nos textos de suporte e pediu
+Acessar arredondado, sem as linhas da moldura. O patch 0.3.2 interpreta as marcas
+de CR/LF na leitura das anotações cuja origem é `planilha:Problemas`, incluindo
+títulos, descrição, etapas e erro/solução. A substituição em uma passagem conserva
+exemplos literais escapados por `_x005F_`. Outras origens não são reinterpretadas.
+Os dados originais e as revisões permanecem no banco; não há reimportação ou
+migração. Acessar mantém o laranja e fica arredondado, sem a moldura ornamental.
+
+Validação da 0.3.2: build TypeScript/Vite e 13 cenários de navegador aprovados.
+Os casos verificam a leitura de uma anotação fictícia já gravada, parágrafos,
+escapes literais, conservação do retorno da API e as ações do Painel em 1440/390 px.
+O arquivo privado das 14 anotações foi conferido somente em memória: 46 marcas
+de CR em seis descrições, com todas as quebras de linha e o arquivo original
+preservados. Os testes com banco usaram apenas registros fictícios em
+`controle_notas_pr1_test_formatacao032`. Backend, schema e dependências não mudaram.
 
 Em 03/12/2026 o usuário pediu reorganizar os cartões do Painel. O patch 0.3.1
 move o histórico para um ícone de relógio/seta ao lado do nome, com ajuda

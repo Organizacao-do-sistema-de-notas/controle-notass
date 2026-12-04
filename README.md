@@ -1,6 +1,10 @@
 # Controle de Notas
 
-**Versão 0.3.1 · Em desenvolvimento.**
+**Versão 0.3.2 · Em desenvolvimento.**
+
+O patch **0.3.2** corrige a leitura das quebras de linha do Excel nas anotações
+de Problemas.xlsx, incluindo as já importadas. Não é preciso reimportar os dados.
+Também deixa Acessar ↗ arredondado e sem moldura, mantendo a cor laranja.
 
 O patch **0.3.1** reorganiza as ações dos cartões do Painel: histórico em ícone
 ao lado do nome, Criar/Editar mensagem à esquerda e Acessar ↗ laranja à direita.
@@ -26,7 +30,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.3.1**.
+atualmente **0.3.2**.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -51,6 +55,8 @@ executa o comando em seu computador.
 - **Suporte:** pesquisa progressiva, filtros de tipo/revisão,
   paginação e leitura integral das anotações salvas, incluindo rascunhos importados.
   Textos e etapas aparecem como conteúdo; rascunhos permanecem identificados.
+  A leitura das anotações de Problemas.xlsx interpreta as marcas de quebra de
+  linha do Excel, preservando parágrafos e os dados originais no banco.
 - **Cadastro único:** Excel, Painel, fichas e menu Clientes usam o mesmo ID.
   Nome, apelidos e informações adicionais são compartilhados.
 - **Lista mensal do Excel:** clientes mensais aparecem todos os meses. Os demais

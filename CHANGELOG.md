@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 0.3.2 — 03/12/2026
+
+- Leitura das anotações de Problemas.xlsx interpreta `_x000D_`/`_x000A_` como
+  quebras de linha, incluindo os registros já importados. CR seguido de LF mantém
+  apenas uma quebra; parágrafos e exemplos escapados literalmente são preservados.
+- Correção limitada à origem `planilha:Problemas`, nos títulos, descrições,
+  etapas e campos de erro/solução. Outras origens e os dados gravados continuam intactos.
+- Acessar ↗ fica arredondado e sem a moldura ornamental, mantendo a cor laranja
+  e a indicação de que depende do cadastro e vínculo dos acessos remotos.
+- Sem reimportação, migração, mudança de backend ou dependências.
+
 ## 0.3.1 — 03/12/2026
 
 - Histórico do cartão do Painel passa a um ícone de relógio com seta ao lado do

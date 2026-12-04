@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { listarAnotacoes, obterAnotacao, tiposAnotacao, type Anotacao, type CatalogoAnotacoes, type ResumoAnotacao } from "./conhecimento-api";
 import "./suporte.css";
+import { textoAnotacao } from "./texto-anotacao";
 
 function Situacao({ nota }: { nota: ResumoAnotacao }) {
   return <span className={`suporte-situacao ${nota.estado === "REVISADO" ? "revisada" : "rascunho"}`}>{nota.estado === "REVISADO" ? "Revisada" : "Rascunho"}</span>;
@@ -24,9 +25,10 @@ function DetalheAnotacao({ id, atualizacao }: { id: number; atualizacao: number 
     <p>{erro.mensagem}</p><button type="button" className="button secondary" onClick={() => setTentativa(v => v + 1)}>Recarregar anotação</button>
   </div>;
   if (!nota) return <p className="suporte-vazio" role="status">Abrindo anotação...</p>;
-  return <article className="suporte-leitura" aria-label={nota.titulo}>
+  const texto = (valor: string) => textoAnotacao(valor, nota.origem);
+  return <article className="suporte-leitura" aria-label={texto(nota.titulo)}>
     <div className="suporte-marcadores"><span>{tiposAnotacao[nota.tipo]}</span><Situacao nota={nota} /></div>
-    <h2>{nota.titulo}</h2>
+    <h2>{texto(nota.titulo)}</h2>
     {nota.estado === "RASCUNHO" && <p className="suporte-rascunho-aviso">Rascunho: confira as informações antes de utilizá-las no atendimento.</p>}
     <dl className="suporte-contexto">
       <div><dt>Sistema</dt><dd>{nota.sistema || "Não informado"}</dd></div>
@@ -34,10 +36,10 @@ function DetalheAnotacao({ id, atualizacao }: { id: number; atualizacao: number 
       <div><dt>Contexto</dt><dd>{nota.clienteId === null ? "Orientação geral" : `Cliente #${nota.clienteId}`}</dd></div>
       <div><dt>Revisão</dt><dd>{nota.revisao}</dd></div>
     </dl>
-    <div className="suporte-texto">{nota.descricao}</div>
-    {nota.etapas.length > 0 && <section><h3>Etapas</h3><ol>{nota.etapas.map((etapa, i) => <li key={i} className="suporte-texto">{etapa}</li>)}</ol></section>}
-    {nota.erro && <section><h3>Erro</h3><div className="suporte-texto">{nota.erro}</div></section>}
-    {nota.solucao && <section><h3>Solução</h3><div className="suporte-texto">{nota.solucao}</div></section>}
+    <div className="suporte-texto">{texto(nota.descricao)}</div>
+    {nota.etapas.length > 0 && <section><h3>Etapas</h3><ol>{nota.etapas.map((etapa, i) => <li key={i} className="suporte-texto">{texto(etapa)}</li>)}</ol></section>}
+    {nota.erro && <section><h3>Erro</h3><div className="suporte-texto">{texto(nota.erro)}</div></section>}
+    {nota.solucao && <section><h3>Solução</h3><div className="suporte-texto">{texto(nota.solucao)}</div></section>}
     <p className="suporte-origem">Atualizada em {new Date(nota.atualizadoEm).toLocaleString("pt-BR")}
       {nota.origem && ` · Origem: ${nota.origem}${nota.referenciaOrigem ? ` #${nota.referenciaOrigem}` : ""}`}</p>
   </article>;
@@ -99,7 +101,7 @@ export function Suporte() {
         <div className="suporte-lista-titulo"><h2>Anotações</h2><span role="status">{carregando ? "Buscando..." : catalogo ? `${catalogo.total} encontrada(s)` : "Consulta indisponível"}</span></div>
         <div className="suporte-itens">{catalogo?.itens.map(nota => <button type="button" key={nota.id} className="suporte-anotacao" id={`suporte-anotacao-${nota.id}`}
           aria-controls="suporte-leitura" aria-pressed={selecionada === nota.id} onClick={() => selecionar(nota.id)}>
-          <strong>{nota.titulo}</strong><div className="suporte-marcadores"><span>{tiposAnotacao[nota.tipo]}</span><Situacao nota={nota} /></div>
+          <strong>{textoAnotacao(nota.titulo, nota.origem)}</strong><div className="suporte-marcadores"><span>{tiposAnotacao[nota.tipo]}</span><Situacao nota={nota} /></div>
           {nota.sistema && <small>{nota.sistema}{nota.versaoSistema && ` · ${nota.versaoSistema}`}</small>}
         </button>)}</div>
         {catalogo?.itens.length === 0 && <p className="suporte-vazio">{busca || tipo || estado ? "Nenhuma anotação encontrada com esses filtros." : "Ainda não há anotações cadastradas. As anotações importadas aparecerão aqui após a importação."}</p>}

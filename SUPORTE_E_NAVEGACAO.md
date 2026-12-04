@@ -30,6 +30,12 @@ e Controle, com a página aberta destacada. A entrega foi implementada em
 
 ## Escopo desta entrega
 
+O patch 0.3.2 acrescentou ao leitor a interpretação das marcas de CR/LF do Excel
+nas anotações de origem `planilha:Problemas`, inclusive as já importadas. Ele
+preserva parágrafos e sequências marcadas como literais no Excel. A conversão
+ocorre apenas para exibir o texto; os dados da API, a planilha original e as
+revisões gravadas não são reescritos. Outras origens não passam por essa conversão.
+
 A página começa com pesquisa e leitura. O cadastro, a edição e as revisões pela
 interface ficam para a próxima etapa; o contrato de backend dessas operações já
 existe. O espaço de IA e ferramentas diárias está identificado como próximo passo.

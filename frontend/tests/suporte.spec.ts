@@ -1,4 +1,5 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
+import { textoAnotacao } from '../src/texto-anotacao';
 
 const api = 'http://127.0.0.1:3010';
 const data = '2026-11-27T18:00:00Z';
@@ -223,6 +224,35 @@ test('consulta uma anotação fictícia persistida pela API, com acentos e sem m
   const leitura = page.getByRole('region', { name: 'Leitura da anotação' });
   await expect(leitura.getByRole('heading', { name: titulo, exact: true })).toBeVisible();
   await expect(leitura.locator('.suporte-texto').first()).toHaveText('Linha fictícia 1\nLinha fictícia 2');
+  const depois = await (await request.get(`${api}/conhecimento/anotacoes/${antes.id}`)).json();
+  expect(depois).toEqual(antes);
+});
+
+test('leitura da planilha interpreta CR/LF uma vez e conserva exemplos literais de outras origens', () => {
+  const origem = 'planilha:Problemas';
+  expect(textoAnotacao('A_x000D_\nB_x000d_C_x000A_D\r\nE\rF', origem)).toBe('A\nB\nC\nD\nE\nF');
+  expect(textoAnotacao('A_x000D_\n_x000D_\nB', origem)).toBe('A\n\nB');
+  expect(textoAnotacao('Literal: _x005F_x000D_ e _x005f_x000A_', origem)).toBe('Literal: _x000D_ e _x000A_');
+  for (const outra of [null, 'manual', 'planilha:ficticia']) expect(textoAnotacao('Exemplo _x000D_\r\n_x0041_', outra)).toBe('Exemplo _x000D_\r\n_x0041_');
+  expect(textoAnotacao('Instruções com acentos, <img> e C:\\pasta\\arquivo', origem)).toBe('Instruções com acentos, <img> e C:\\pasta\\arquivo');
+});
+
+test('anotação já importada fica legível sem reimportar ou alterar os dados do servidor', async ({ page, request }) => {
+  await preparar(page, true);
+  const titulo = `Codex formatação fictícia ${Date.now()}`;
+  const descricao = 'Categoria fictícia\n\nPrimeira linha_x000D_\nSegunda linha_x000D_\n_x000D_\nÚltima linha com acentuação';
+  const criado = await request.post(`${api}/conhecimento/anotacoes`, { data: { titulo, descricao, autor: 'Operador fictício', origem: 'planilha:Problemas', referenciaOrigem: titulo,
+    etapas: ['Etapa A_x000D_Etapa B'], erro: 'Erro A_x000D_\nErro B', solucao: 'Solução A_x000D_\nSolução B' } });
+  expect(criado.status()).toBe(201);
+  const antes = await criado.json();
+  await page.goto('/');
+  await page.getByRole('searchbox', { name: 'Pesquisar anotações', exact: true }).fill(titulo);
+  await page.locator(`#suporte-anotacao-${antes.id}`).click();
+  const leitura = page.getByRole('region', { name: 'Leitura da anotação' });
+  await expect(leitura.locator('.suporte-texto').first()).toBeVisible();
+  expect(await leitura.locator('.suporte-texto').first().textContent()).toBe('Categoria fictícia\n\nPrimeira linha\nSegunda linha\n\nÚltima linha com acentuação');
+  await expect(leitura).not.toContainText('_x000D_');
+  expect(await leitura.locator('li').first().textContent()).toBe('Etapa A\nEtapa B');
   const depois = await (await request.get(`${api}/conhecimento/anotacoes/${antes.id}`)).json();
   expect(depois).toEqual(antes);
 });
