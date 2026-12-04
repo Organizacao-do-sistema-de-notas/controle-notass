@@ -1,6 +1,6 @@
 # Base de conhecimento e ferramentas de suporte
 
-**Situação atual:** a minor 0.4.0 está preparada em branch própria, com IA persistente (OpenAI/Gemini/Claude), cadastro e vínculo de acessos, XML pela SEFAZ e Kanban. Publicação pendente. Guia: [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). As anotações importadas permanecem rascunhos até revisão. Cadastro/edição/revisão das notas pela interface e anexos continuam futuros. As definições históricas abaixo registram as entregas anteriores.
+**Situação atual:** a minor 0.4.0 teve a publicação autorizada em 04/12/2026, com IA persistente (OpenAI/Gemini/Claude), cadastro e vínculo de acessos, XML pela SEFAZ e Kanban. Distribuição: `teste/controle-basico-linux`, tag `v0.4.0`. Guia: [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). As anotações importadas permanecem rascunhos até revisão. Cadastro/edição/revisão das notas pela interface e anexos continuam futuros. As definições históricas abaixo registram as entregas anteriores.
 
 
 Este documento organiza a implementação seguinte ao controle básico. O usuário
@@ -72,7 +72,7 @@ direito dos cartões do Painel. O patch visual 0.3.1 reserva esse botão e o man
 indisponível. Quando os cadastros e vínculos estiverem prontos, ele deverá abrir
 uma tela com as opções de acesso do cliente por AnyDesk e RustDesk.
 
-A minor 0.4.0 preparada implementa essa ativação para IDs cadastrados e vinculados. Não atribuir os IDs da planilha pelo nome, pela
+A minor 0.4.0 implementa essa ativação para IDs cadastrados e vinculados. Não atribuir os IDs da planilha pelo nome, pela
 posição ou pelo código de origem como se fosse o ID interno do cliente.
 Os acessos reais permanecem no material privado até definir e conferir seus vínculos.
 

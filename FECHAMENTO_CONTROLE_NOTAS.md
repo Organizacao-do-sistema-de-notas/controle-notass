@@ -1,6 +1,6 @@
 # Fechamento do controle-notass
 
-**Minor 0.4.0 preparada, publicação pendente.** A entrega reúne o assistente que acompanha a navegação, os três provedores de IA, acessos remotos com vínculo manual, consulta de XML pela SEFAZ e quadro de ideias. Guia completo em [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). A distribuição permanece na 0.3.2 até a aprovação do usuário. Nenhuma credencial ou dado real foi adicionado ao código.
+**Minor 0.4.0, publicação autorizada em 04/12/2026.** A entrega reúne o assistente que acompanha a navegação, os três provedores de IA, acessos remotos com vínculo manual, consulta de XML pela SEFAZ e quadro de ideias. Guia completo em [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). A distribuição `teste/controle-basico-linux` recebe a versão 0.4.0, com a tag `v0.4.0`. Nenhuma credencial ou dado real foi adicionado ao código.
 
 ## Registro das versões anteriores
 
@@ -365,4 +365,4 @@ consistência da versão 0.1.0, dependências preservadas, quatro cenários de r
 e arrasto aprovados e TypeScript/Vite aprovados. A entrega usa a mesma branch
 de distribuição e os atualizadores existentes com backup.
 
-Validação da 0.4.0 preparada: [113 testes do backend, 98 cenários do navegador e 11 testes de backup aprovados](VALIDACAO_FERRAMENTAS_SUPORTE_0_4_0.md).
+Validação da 0.4.0: [113 testes do backend, 98 cenários do navegador e 11 testes de backup aprovados](VALIDACAO_FERRAMENTAS_SUPORTE_0_4_0.md).

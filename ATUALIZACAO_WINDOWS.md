@@ -45,7 +45,7 @@ local e o volume, cria uma cópia com índice e checksum e só então permite
 iniciar o backend com as migrações existentes. Não cria configuração, importa
 clientes ou remove o volume.
 
-Ao final, conferir **Backup concluido**, schema atualizado com **nove migrações**
+Ao final, conferir **Backup concluido**, schema atualizado com **11 migrações**
 e os três serviços `healthy`. Abrir o endereço que já era usado no Windows;
 as portas são preservadas. O backup fica na pasta privada `backups/`, ignorada
 pelo Git. Se houver erro, conservar a saída para diagnóstico.
@@ -67,3 +67,5 @@ acima para buscar a correção e refazer o backup, usando o mesmo banco e volume
 Se a recusa persistir, a mensagem agora informa banco, versão principal do
 PostgreSQL e tabelas ausentes, sem mostrar credenciais. Preserve essa saída para
 diagnóstico antes de qualquer migração; não recrie o banco nem remova volumes.
+
+A versão 0.4.0 inclui IA, acessos remotos, XML e ideias. O atualizador preserva `.env.docker`; as credenciais opcionais são configuradas nesse arquivo, no backend. As novas telas ficam disponíveis após atualizar. Configuração e limites: [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md).

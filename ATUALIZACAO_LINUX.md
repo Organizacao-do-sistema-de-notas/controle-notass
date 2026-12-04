@@ -46,7 +46,7 @@ projeto, o container, o volume e o PostgreSQL `controle_notas`. A mensagem
 interrompe a sequência antes da inicialização do backend novo.
 
 O comando do backend aplica as migrações no banco local configurado, usando
-`migrate deploy`. Ao final, são esperadas **nove migrações aplicadas**, schema
+`migrate deploy`. Ao final, são esperadas **11 migrações aplicadas**, schema
 atualizado e serviços `healthy`. Nenhum reset, db push ou remoção de volume é
 necessário. As imagens do backend e frontend são atualizadas juntas.
 
@@ -79,3 +79,5 @@ Um backup PostgreSQL não inclui dados ainda guardados somente no navegador.
 O roteiro completo e as verificações anteriores ficam em
 [FECHAMENTO_CONTROLE_NOTAS.md](FECHAMENTO_CONTROLE_NOTAS.md). A confirmação da
 atualização física no servidor do usuário depende da saída dos comandos acima.
+
+A versão 0.4.0 inclui IA, acessos remotos, XML e ideias. O atualizador preserva `.env.docker`; as credenciais opcionais são configuradas nesse arquivo, no backend. As novas telas ficam disponíveis após atualizar. Configuração e limites: [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md).

@@ -1,7 +1,8 @@
-# Ferramentas de suporte — minor 0.4.0 preparada
+# Ferramentas de suporte — minor 0.4.0
 
-Implementada em `minor/0-4-0-ferramentas-suporte`. A distribuição permanece na
-0.3.2 até a autorização do usuário para publicar esta minor.
+Implementada em `minor/0-4-0-ferramentas-suporte`. Publicação autorizada pelo
+usuário em 04/12/2026 na distribuição `teste/controle-basico-linux`, com a tag
+`v0.4.0`. A instalação é atualizada pelos scripts existentes com backup.
 
 A navegação Suporte/Controle continua no topo. Suporte passa a ter menu lateral
 com Anotações de suporte, Acessos remotos, Download XML e Ideias. Cada ferramenta

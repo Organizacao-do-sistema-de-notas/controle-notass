@@ -1,6 +1,7 @@
-# Validação da minor 0.4.0 preparada
+# Validação da minor 0.4.0
 
-Distribuição mantida na 0.3.2 até aprovação do usuário. Implementação em
+Publicação autorizada pelo usuário em 04/12/2026 na distribuição
+`teste/controle-basico-linux`, com a tag `v0.4.0`. Implementação validada em
 `minor/0-4-0-ferramentas-suporte`; escopo e configuração em
 [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md).
 

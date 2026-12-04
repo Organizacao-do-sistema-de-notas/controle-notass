@@ -1,6 +1,6 @@
 # Suporte e navegação
 
-**Atualização preparada 0.4.0:** menu lateral com as ferramentas e painel de IA persistente entre áreas. Implementação e configuração em [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). A descrição abaixo registra a entrega inicial 0.3.0/0.3.2.
+**Atualização 0.4.0, publicação autorizada em 04/12/2026:** menu lateral com as ferramentas e painel de IA persistente entre áreas. Implementação e configuração em [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). A descrição abaixo registra a entrega inicial 0.3.0/0.3.2.
 
 Em 03/12/2026 o usuário definiu, por desenho, a navegação no topo entre Suporte
 e Controle, com a página aberta destacada. A entrega foi implementada em

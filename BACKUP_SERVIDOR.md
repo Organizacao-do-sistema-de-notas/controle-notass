@@ -106,6 +106,6 @@ para URL externa, destino dentro do código, configuração ausente e banco para
 O projeto de trabalho e seus dados não são usados. Os containers de teste são
 encerrados; o volume e os diagnósticos fictícios são preservados para inspeção.
 
-## Ferramentas de suporte — 0.4.0 preparada
+## Ferramentas de suporte — 0.4.0
 
 A verificação inclui AcessoRemoto, IdeiaSistema, ConversaAssistente e ConsultaXmlSefaz como módulo completo. São 17 tabelas com os módulos anteriores. Pacotes legados continuam aceitos sem as tabelas dos módulos posteriores; um módulo parcialmente presente é recusado. Conversas e revisões de acessos/ideias entram no backup. Certificados, chaves de IA, senha do certificado e credenciais FTP não são tabelas nem conteúdo do pacote de código; preservar a configuração privada da instalação. O teste de recuperação inclui registros fictícios nas quatro novas tabelas e compara quantidades e hashes depois de restaurar em outro banco.

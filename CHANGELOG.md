@@ -1,6 +1,8 @@
 # Histórico de versões
 
-## 0.4.0 — preparada; publicação pendente
+## 0.4.0 — 04/12/2026
+
+Publicação autorizada pelo usuário na branch `teste/controle-basico-linux`.
 
 - Menu lateral de suporte inspirado no modelo enviado, com Anotações, Acessos remotos, Download XML e Ideias.
 - Assistente persistente durante a navegação, com OpenAI como principal e opções Gemini/Claude; contexto da próxima pergunta acompanha a tela. Histórico no banco, fontes revisadas e chaves somente no backend.
