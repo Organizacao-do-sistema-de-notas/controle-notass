@@ -1,5 +1,10 @@
 # Fechamento do controle-notass
 
+**Patch 0.4.2:** Gemini 3.5 Flash Lite como padrão; o usuário confirmou que a
+mudança no .env.docker resolveu a chamada real. O modelo `gemini-2.5-flash-lite` retornava HTTP 404
+para novos usuários. O painel passa a mostrar/atualizar o modelo do backend e os
+erros indicam os dados públicos necessários ao diagnóstico, sem credenciais.
+
 **Patch 0.4.1:** ajuste visual do XML e da identidade do menu. Seleção nativa do
 computador como padrão, CNPJ identificado automaticamente, senha padrão mantida
 no backend, resultados e cota ao lado. Menu azul de cantos retos, leão provisório,
@@ -374,3 +379,5 @@ de distribuição e os atualizadores existentes com backup.
 Validação da 0.4.0: [113 testes do backend, 98 cenários do navegador e 11 testes de backup aprovados](VALIDACAO_FERRAMENTAS_SUPORTE_0_4_0.md).
 
 Validação da 0.4.1: [build e 30 cenários de navegador aprovados](VALIDACAO_XML_IDENTIDADE_0_4_1.md).
+
+Validação da 0.4.2: [122 testes do backend, 11 cenários do navegador e builds aprovados](VALIDACAO_GEMINI_0_4_2.md). O usuário confirmou IA e identificação do CNPJ; o teste real de baixar XML ficou para quando houver uma chave disponível.

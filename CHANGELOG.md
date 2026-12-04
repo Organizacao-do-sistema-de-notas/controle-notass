@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 0.4.2 — 04/12/2026
+
+- Padrão do Gemini passa a `gemini-3.5-flash-lite`, conforme indicação do Google após recusar `gemini-2.5-flash-lite` para novos usuários. Funcionamento confirmado pelo usuário em sua instalação.
+- Nomes copiados como `models/...` são normalizados antes de montar o endpoint, evitando caminho de recurso duplicado.
+- Erros mostram modelo efetivo e HTTP/status público. Aposentadoria para novos usuários inclui a indicação de modelo enviada pelo Google, sem reproduzir corpos arbitrários ou credenciais.
+- Chave inválida em HTTP 400, cota em HTTP 429 e indisponibilidade são diferenciadas. Não há fallback para outro provedor/modelo ou repetição automática.
+- Painel de IA exibe o modelo do backend e permite atualizar a configuração sem perder conversa/rascunho; reabrir também atualiza o modelo.
+- Configurações explícitas do .env.docker são preservadas. Sem migração ou novas dependências.
+
 ## 0.4.1 — 04/12/2026
 
 - Download XML com formulário próximo à referência: certificado no topo, senha e CNPJ lado a lado, área ampla de chaves, botão de largura total e status à direita.

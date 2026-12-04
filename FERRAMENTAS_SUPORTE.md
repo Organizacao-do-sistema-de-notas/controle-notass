@@ -106,7 +106,7 @@ chat nem os coloque em código, Git, variáveis `VITE_` ou no campo de perguntas
 | Recurso | Variáveis do backend |
 | --- | --- |
 | OpenAI | `OPENAI_API_KEY`, `OPENAI_MODEL` (inicial: `gpt-4.1-mini`) |
-| Gemini | `GEMINI_API_KEY`, `GEMINI_MODEL` (inicial: `gemini-2.5-flash`) |
+| Gemini | `GEMINI_API_KEY`, `GEMINI_MODEL` (inicial: `gemini-3.5-flash-lite`) |
 | Claude | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (inicial: `claude-sonnet-4-5`) |
 | Pasta FTP de certificados | `CERTIFICADOS_FTP_URL`, `CERTIFICADOS_FTP_USUARIO`, `CERTIFICADOS_FTP_SENHA` |
 | FTPS | `CERTIFICADOS_FTP_TLS`: `explicit` (padrão), `implicit` ou `off` se o servidor aceitar somente FTP simples |
@@ -177,3 +177,27 @@ cota local do CNPJ, sem enviar outra solicitação fiscal nem reler o certificad
 A senha padrão é `CERTIFICADO_SENHA_PADRAO` no `.env.docker`; configurar o valor
 na instalação e recriar o backend. A senha não é devolvida à página, armazenada no
 localStorage ou registrada no código. O campo indica quando o padrão está disponível.
+
+## Gemini — correção 0.4.2
+
+Em 04/12/2026, o teste na instalação retornou HTTP 404 com a mensagem do Google
+informando que `gemini-2.5-flash-lite` não estava mais disponível para novos
+usuários, apesar de aparecer em ListModels. A indicação recebida foi
+`gemini-3.5-flash-lite`, e o usuário confirmou que funcionou após configurar esse
+nome e recriar o backend. A existência no catálogo não garante acesso à geração
+nem cota disponível; os limites são definidos pelo Google.
+
+O padrão foi atualizado no backend, Compose e exemplo. Caso a instalação tenha
+um modelo explícito antigo, ajustar somente `GEMINI_MODEL=gemini-3.5-flash-lite`
+no .env.docker e recriar o backend; o atualizador não sobrescreve o arquivo privado.
+Também são aceitos nomes no formato `models/gemini-3.5-flash-lite`.
+
+O painel mostra Modelo e oferece Atualizar configuração da IA, sem apagar o
+histórico ou o texto em digitação. Essa atualização consulta apenas a configuração
+pública do backend. Reabrir o painel também atualiza o modelo; não gera pergunta.
+
+O diagnóstico de erro inclui somente modelo, código HTTP/status e recomendações
+estruturadas reconhecidas. Não devolve chaves nem mensagens arbitrárias recebidas
+do provedor. Cota, permissões, modelo indisponível e aposentadoria são diferenciados.
+Não há troca automática para OpenAI/Claude nem tentativa automática com outro
+modelo; a preferência do usuário e a configuração existente são preservadas.

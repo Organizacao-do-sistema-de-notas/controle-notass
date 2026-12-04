@@ -1,6 +1,12 @@
 # Controle de Notas
 
-**Versão 0.4.1 · Em desenvolvimento.**
+**Versão 0.4.2 · Em desenvolvimento.**
+
+O patch **0.4.2** atualiza o modelo padrão do Gemini para `gemini-3.5-flash-lite`.
+O Google recusou `gemini-2.5-flash-lite` para novos usuários, embora ele ainda aparecesse
+no catálogo. O usuário confirmou o funcionamento do 3.5 Flash Lite na instalação.
+O assistente mostra o modelo efetivo e permite atualizar essa informação sem
+apagar a conversa. Os erros distinguem modelo indisponível, credencial e cota.
 
 O patch **0.4.1** aproxima o Download XML da referência visual: seleção nativa
 no computador como padrão, CNPJ identificado automaticamente após escolher o
@@ -45,7 +51,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.4.1**, publicada na branch de distribuição.
+atualmente **0.4.2**, publicada na branch de distribuição.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -432,3 +438,5 @@ A minor 0.4.0 inclui também a migração aditiva `20261204010000_ferramentas_su
 Validação da 0.4.0: [113 testes do backend, 98 cenários do navegador e 11 testes de backup aprovados](VALIDACAO_FERRAMENTAS_SUPORTE_0_4_0.md).
 
 Validação da 0.4.1: [build e 30 cenários de navegador aprovados](VALIDACAO_XML_IDENTIDADE_0_4_1.md).
+
+Validação da 0.4.2: [122 testes do backend, 11 cenários do navegador e builds aprovados](VALIDACAO_GEMINI_0_4_2.md). O usuário confirmou IA e identificação do CNPJ; o teste real de baixar XML ficou para quando houver uma chave disponível.

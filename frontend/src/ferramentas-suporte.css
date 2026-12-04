@@ -29,3 +29,5 @@
 @media(max-width:700px) { .suporte-form-duplo { grid-template-columns:1fr; }.remoto-acoes { grid-column:1/-1; } }
 
 .suporte-menu-button svg { flex:0 0 20px; }.kanban-coluna { max-height:70vh; overflow-y:auto; }
+
+.assistente-configuracao { display:flex; align-items:center; gap:8px; padding:0 18px 8px; color:#6b7f9b; }.assistente-configuracao small { flex:1; min-width:0; font-size:10px; overflow-wrap:anywhere; }.assistente-configuracao .assistente-icone { font-size:18px; padding:2px 6px; }.assistente-erro-config { margin:0 18px 8px; font-size:11px; }

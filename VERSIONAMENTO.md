@@ -73,3 +73,7 @@ O usuário autorizou em 04/12/2026 publicar a entrega validada da branch `minor/
 ## Identidade e seleção de certificado — patch 0.4.1
 
 O pedido de layout e seleção local ajusta funções existentes da 0.4.0. O patch 0.4.1 segue a autorização permanente para patches, após validação, na distribuição `teste/controle-basico-linux` e tag `v0.4.1`. Sem novas migrações ou dependências.
+
+## Modelo e diagnóstico Gemini — patch 0.4.2
+
+Correção do modelo padrão indisponível para novos usuários e do diagnóstico da integração, com manutenção da preferência explícita. A distribuição segue a autorização permanente para patches, com tag v0.4.2. Sem migração ou alteração de dependências.

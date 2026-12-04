@@ -13,12 +13,21 @@ export function AssistenteIA({ aberto, contexto, aoFechar }: { aberto: boolean; 
   const [pergunta, setPergunta] = useState(''), [erro, setErro] = useState(''), [ocupado, setOcupado] = useState(false), [limpar, setLimpar] = useState(false);
   const [sistema, setSistema] = useState(''), [versao, setVersao] = useState(''), [clienteId, setClienteId] = useState('');
   const [clientes, setClientes] = useState<Cliente[]>([]), [contextoAberto, setContextoAberto] = useState(false);
-  const carregado = useRef(false), enviando = useRef(false), fim = useRef<HTMLDivElement>(null);
+  const [atualizandoConfig, setAtualizandoConfig] = useState(false), [erroConfig, setErroConfig] = useState('');
+  const carregado = useRef(false), enviando = useRef(false), buscandoConfig = useRef(false), fim = useRef<HTMLDivElement>(null);
   const pedido = useRef<{ id: string; texto: string; contexto: ContextoIA; provedor: ProvedorIA } | null>(null);
+  async function atualizarConfiguracao() {
+    if (buscandoConfig.current) return;
+    buscandoConfig.current = true; setAtualizandoConfig(true); setErroConfig('');
+    try { setConfig(await suporteApi<ConfigIA>('/assistente/config')); }
+    catch (e) { setErroConfig(erroDa(e)); }
+    finally { buscandoConfig.current = false; setAtualizandoConfig(false); }
+  }
   useEffect(() => {
-    if (!aberto || carregado.current) return;
+    if (!aberto) return;
+    void atualizarConfiguracao();
+    if (carregado.current) return;
     carregado.current = true;
-    void suporteApi<ConfigIA>('/assistente/config').then(setConfig).catch(e => { setErro(erroDa(e)); carregado.current = false; });
     const id = localStorage.getItem('controle-notas-ia-conversa');
     if (id) void suporteApi<ConversaIA>(`/assistente/conversas/${encodeURIComponent(id)}`).then(setConversa).catch(e => {
       if (e instanceof ErroSuporteApi && e.status === 404) localStorage.removeItem('controle-notas-ia-conversa'); else setErro(erroDa(e));
@@ -32,9 +41,10 @@ export function AssistenteIA({ aberto, contexto, aoFechar }: { aberto: boolean; 
   }, [conversa?.id, conversa?.pendente]);
   useEffect(() => { if (aberto) fim.current?.scrollIntoView({ block: 'nearest' }); }, [conversa?.mensagens.length, ocupado, aberto]);
   useEffect(() => { if (contextoAberto && !clientes.length) void listarClientes().then(setClientes).catch(e => setErro(erroDa(e))); }, [contextoAberto, clientes.length]);
-  const conectado = config?.provedores.find(p => p.id === provedor)?.configurado;
+  const configuracaoAtual = config?.provedores.find(p => p.id === provedor);
+  const conectado = configuracaoAtual?.configurado;
   async function enviar() {
-    if (enviando.current || conversa?.pendente || !pergunta.trim() || !conectado) return;
+    if (enviando.current || conversa?.pendente || !pergunta.trim() || !conectado || atualizandoConfig) return;
     enviando.current = true; setOcupado(true); setErro('');
     try {
       let atual = conversa;
@@ -54,6 +64,8 @@ export function AssistenteIA({ aberto, contexto, aoFechar }: { aberto: boolean; 
     <label className="assistente-provedor">Provedor<select value={provedor} disabled={ocupado || Boolean(conversa?.pendente)} onChange={e => { setProvedor(e.target.value as ProvedorIA); localStorage.setItem('controle-notas-ia-provedor', e.target.value); }}>
       {(['OPENAI', 'GEMINI', 'CLAUDE'] as const).map(p => <option key={p} value={p}>{p === 'OPENAI' ? 'OpenAI — principal' : p === 'GEMINI' ? 'Gemini' : 'Claude'}{config && !config.provedores.find(c => c.id === p)?.configurado ? ' · não configurado' : ''}</option>)}
     </select></label>
+    <div className="assistente-configuracao"><small>Modelo: <span>{configuracaoAtual?.modelo || 'Carregando...'}</span></small><button type="button" className="assistente-icone" aria-label="Atualizar configuração da IA" title="Atualizar modelo do servidor" disabled={atualizandoConfig} onClick={() => void atualizarConfiguracao()}>↻</button></div>
+    {erroConfig && <p role="alert" className="alert error assistente-erro-config">{erroConfig}</p>}
     <div className="assistente-conversa" aria-live="polite" aria-relevant="additions text">
       {!conversa?.mensagens.length && <div className="assistente-apresentacao"><h2>Ajuda enquanto você trabalha</h2><p>Pergunte sobre o sistema ou consulte orientações revisadas. A conversa acompanha você ao trocar de tela.</p></div>}
       {config && !conectado && <p className="assistente-config-aviso">Este provedor ainda não foi conectado. Configure sua chave no servidor para começar a conversar.</p>}
@@ -73,7 +85,7 @@ export function AssistenteIA({ aberto, contexto, aoFechar }: { aberto: boolean; 
     <form className="assistente-compositor" onSubmit={e => { e.preventDefault(); void enviar(); }}>
       <label className="visualmente-oculto" htmlFor="pergunta-assistente">Pergunta ao assistente</label>
       <textarea id="pergunta-assistente" rows={3} maxLength={6000} value={pergunta} disabled={ocupado || Boolean(conversa?.pendente)} onChange={e => setPergunta(e.target.value)} placeholder="Como posso ajudar nesta tela?" />
-      <button type="submit" className="button primary" disabled={ocupado || Boolean(conversa?.pendente) || !pergunta.trim() || !conectado}>Enviar pergunta ↑</button>
+      <button type="submit" className="button primary" disabled={ocupado || Boolean(conversa?.pendente) || !pergunta.trim() || !conectado || atualizandoConfig}>Enviar pergunta ↑</button>
     </form>
     {limpar && conversa && <ConfirmarExclusao descricao="Excluir esta conversa da sua lista e começar outra? O histórico permanece preservado no sistema." aoCancelar={() => setLimpar(false)} aoConfirmar={async () => {
       await suporteApi(`/assistente/conversas/${conversa.id}`, 'DELETE', {}); setConversa(null); setLimpar(false); setErro(''); pedido.current = null; localStorage.removeItem('controle-notas-ia-conversa');
