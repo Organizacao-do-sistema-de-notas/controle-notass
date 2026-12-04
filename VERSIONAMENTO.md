@@ -69,3 +69,7 @@ Não há mudança de dependências ou schema.
 ## Ferramentas de suporte — minor 0.4.0
 
 O usuário autorizou em 04/12/2026 publicar a entrega validada da branch `minor/0-4-0-ferramentas-suporte` na distribuição `teste/controle-basico-linux`, com a tag `v0.4.0`. Inclui a nova área de ferramentas, IA persistente, acessos, XML e ideias. VERSION e manifests/lockfiles indicam 0.4.0. A configuração das credenciais e os testes reais das integrações continuam na instalação do usuário. Guia: [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md).
+
+## Identidade e seleção de certificado — patch 0.4.1
+
+O pedido de layout e seleção local ajusta funções existentes da 0.4.0. O patch 0.4.1 segue a autorização permanente para patches, após validação, na distribuição `teste/controle-basico-linux` e tag `v0.4.1`. Sem novas migrações ou dependências.

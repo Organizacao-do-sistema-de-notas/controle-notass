@@ -61,11 +61,12 @@ A ferramenta consulta diretamente o serviço oficial de distribuição de NF-e,
 por chave de acesso, usando o certificado A1 do interessado. Esta entrega atende
 **NF-e modelo 55**; NFC-e modelo 65 e NFS-e não são atendidas por esse serviço.
 
-1. Selecione um .pfx/.p12 da pasta configurada no servidor ou um arquivo local
-   de até 2 MiB. A senha padrão pode ficar configurada no backend; Usar outra senha
+1. Escolher arquivo abre o seletor do computador para selecionar um .pfx/.p12
+   local de até 2 MiB. A pasta configurada no servidor continua disponível na opção
+   Certificados do servidor. A senha padrão pode ficar configurada no backend; Usar outra senha
    permite exceções sem alterar o padrão.
-2. Clique em Ler certificado e identificar CNPJ. O backend extrai o CNPJ do
-   certificado, verifica sua validade e identifica a UF quando disponível. O CNPJ
+2. A identificação do CNPJ ocorre automaticamente após a seleção do arquivo e
+   a disponibilidade da senha. O backend extrai o CNPJ do certificado, verifica sua validade e identifica a UF quando disponível. O CNPJ
    não é digitado manualmente. Se necessário, informe a UF do interessado.
 3. Cole as chaves, uma por linha. Chaves repetidas são removidas; formato, modelo,
    UF e dígito verificador são conferidos. Uma lista aceita até 200 entradas.
@@ -159,3 +160,20 @@ Certificados e `.env.docker` são configuração externa e não entram no pacote
 
 Esta entrega permanece na fase de desenvolvimento. Publicar o código não preenche
 credenciais nem altera automaticamente a instalação Windows ou o servidor da empresa.
+
+## Ajustes visuais e de seleção — patch 0.4.1
+
+O menu de suporte passa a azul, com cantos retos e leão provisório preparado a
+partir da referência enviada. O arquivo `frontend/src/assets/leao-empresa.png`
+pode ser substituído quando o usuário fornecer a versão definitiva. Os ornamentos
+são circuito em Anotações/Ideias e engrenagem em Acessos remotos/Download XML.
+O cartão XML segue a referência de formulário e status ao lado, adaptando as
+colunas no celular. A seleção local não depende de o FTP responder.
+
+Ao trocar arquivo ou senha, a identificação anterior deixa de habilitar download;
+respostas antigas são canceladas/ignoradas. Se o certificado não informar uma UF
+válida, a interface solicita essa informação. Atualizar limite consulta somente a
+cota local do CNPJ, sem enviar outra solicitação fiscal nem reler o certificado.
+A senha padrão é `CERTIFICADO_SENHA_PADRAO` no `.env.docker`; configurar o valor
+na instalação e recriar o backend. A senha não é devolvida à página, armazenada no
+localStorage ou registrada no código. O campo indica quando o padrão está disponível.

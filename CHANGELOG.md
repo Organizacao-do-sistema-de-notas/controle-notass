@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 0.4.1 — 04/12/2026
+
+- Download XML com formulário próximo à referência: certificado no topo, senha e CNPJ lado a lado, área ampla de chaves, botão de largura total e status à direita.
+- Seleção local é o padrão mesmo com FTP configurado. Escolher arquivo abre o seletor nativo; a pasta do servidor continua como opção secundária.
+- Identificação automática do CNPJ após selecionar o certificado e disponibilizar a senha, com cancelamento de respostas antigas, nova tentativa após falha e preservação da digitação.
+- Senha padrão continua somente no backend; a interface indica quando está configurada e permite outra senha sem alterar o padrão.
+- Menu azul com cantos retos e leão provisório baseado na imagem enviada. Circuito em Anotações/Ideias e engrenagem em Acessos remotos/Download XML.
+- Status diferencia XML baixado, resumo, falha e chave não consultada; a cota pode ser atualizada sem repetir a consulta fiscal. Mantido o limite por CNPJ.
+- Sem migração, mudança de contrato de backend ou novas dependências.
+
 ## 0.4.0 — 04/12/2026
 
 Publicação autorizada pelo usuário na branch `teste/controle-basico-linux`.

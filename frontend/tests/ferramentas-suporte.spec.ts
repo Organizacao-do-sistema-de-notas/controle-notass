@@ -118,7 +118,7 @@ for (const largura of [1440, 390]) {
       return route.fulfill({ json: { resultados: [{ chave, status: 'BAIXADO', mensagem: 'XML completo disponibilizado pela SEFAZ.' }], baixados: 1, total: 1, repetidas: 0, arquivoBase64: 'UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==', nomeArquivo: 'XMLs_ficticios.zip', limite: { ...limite, utilizadas: 1, disponiveis: 19 } } });
     });
     await abrir(page, 'xml'); await page.getByLabel('Arquivo do certificado', { exact: true }).setInputFiles({ name: 'ficticio.pfx', mimeType: 'application/x-pkcs12', buffer: Buffer.from('Certificado fictício de teste de interface') });
-    await page.getByRole('button', { name: 'Ler certificado e identificar CNPJ', exact: true }).click(); await expect(page.getByRole('textbox', { name: 'CNPJ da empresa', exact: true })).toHaveValue('00000000000191');
+    await expect(page.getByRole('textbox', { name: 'CNPJ da empresa', exact: true })).toHaveValue('00.000.000/0001-91');
     await expect(page.getByRole('textbox', { name: 'CNPJ da empresa', exact: true })).toHaveAttribute('readonly', '');
     await page.getByRole('textbox', { name: /Chaves de acesso/ }).fill('inválida'); await expect(page.getByRole('button', { name: /Iniciar download/ })).toBeDisabled();
     // Calcula o DV da chave fictícia para não depender de documentos reais.

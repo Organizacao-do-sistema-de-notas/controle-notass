@@ -1,6 +1,13 @@
 # Controle de Notas
 
-**Versão 0.4.0 · Em desenvolvimento.**
+**Versão 0.4.1 · Em desenvolvimento.**
+
+O patch **0.4.1** aproxima o Download XML da referência visual: seleção nativa
+no computador como padrão, CNPJ identificado automaticamente após escolher o
+certificado e informar a senha (ou usar a senha padrão do servidor), formulário
+com status ao lado. O menu do Suporte usa azul, cantos retos, leão provisório e
+ornamentos de circuito/engrenagem conforme a ferramenta aberta. A senha única
+fica em `CERTIFICADO_SENHA_PADRAO` no `.env.docker` da instalação.
 
 A minor **0.4.0** acrescenta o menu lateral de suporte, o assistente persistente
 (OpenAI principal, Gemini e Claude), o cadastro/vínculo AnyDesk/RustDesk, o
@@ -38,7 +45,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.4.0**, publicada na branch de distribuição.
+atualmente **0.4.1**, publicada na branch de distribuição.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -423,3 +430,5 @@ etapas futuras.
 A minor 0.4.0 inclui também a migração aditiva `20261204010000_ferramentas_suporte`; o conjunto completo passa a 17 tabelas. Os backups verificam os quatro novos conjuntos junto com os dados anteriores.
 
 Validação da 0.4.0: [113 testes do backend, 98 cenários do navegador e 11 testes de backup aprovados](VALIDACAO_FERRAMENTAS_SUPORTE_0_4_0.md).
+
+Validação da 0.4.1: [build e 30 cenários de navegador aprovados](VALIDACAO_XML_IDENTIDADE_0_4_1.md).
