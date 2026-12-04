@@ -7,7 +7,9 @@ import { MenuCadastros } from "./MenuCadastros";
 import { SeletorMes } from "./SeletorMes";
 import { competenciaRapida } from "./meses";
 import { ConsultaMeses } from "./ConsultaMeses";
-import { Suporte } from "./Suporte";
+import { AreaSuporte, type AbaSuporte } from "./AreaSuporte";
+import { AcessosDoCliente } from "./AcessosRemotos";
+import { AssistenteIA } from "./AssistenteIA";
 import "./areas-sistema.css";
 
 type ModoTela = "painel" | "excel";
@@ -15,6 +17,14 @@ type AreaSistema = "controle" | "suporte";
 
 export function RootApp() {
   const [area, setArea] = useState<AreaSistema>(() => localStorage.getItem("controle-notas-area") === "suporte" ? "suporte" : "controle");
+  const [abaSuporte, setAbaSuporte] = useState<AbaSuporte>(() => {
+    const v = localStorage.getItem('controle-notas-suporte-aba'); return v === 'acessos' || v === 'xml' || v === 'ideias' ? v : 'anotacoes';
+  });
+  const [suporteVisitado, setSuporteVisitado] = useState(area === 'suporte');
+  const [assistenteAberto, setAssistenteAberto] = useState(false);
+  const [acessosCliente, setAcessosCliente] = useState<{ id: number; nome: string } | null>(null);
+  const [clienteParaVincular, setClienteParaVincular] = useState<number | null>(null);
+  const [competenciaPainel, setCompetenciaPainel] = useState(() => competenciaRapida(localStorage.getItem('controle-notas-painel-mes')));
   const [cadastroAberto, setCadastroAberto] = useState<AbaCadastro | null>(null);
   const [consultaAberta, setConsultaAberta] = useState(false);
   const [revisaoCadastros, setRevisaoCadastros] = useState(0);
@@ -35,10 +45,15 @@ export function RootApp() {
   }
 
   function trocarArea(novaArea: AreaSistema) {
-    if (novaArea === area || (area === "controle" && !podeSairDoControle())) return;
+    if (novaArea === area) return true;
+    if (area === "controle" && !podeSairDoControle()) return false;
+    if (novaArea === 'suporte') setSuporteVisitado(true);
     setArea(novaArea);
     localStorage.setItem("controle-notas-area", novaArea);
+    return true;
   }
+
+  function trocarAbaSuporte(aba: AbaSuporte) { setAbaSuporte(aba); localStorage.setItem('controle-notas-suporte-aba', aba); }
 
   function trocarModo(novoModo: ModoTela) {
     if (novoModo !== modo && !podeSairDoControle()) return;
@@ -53,6 +68,7 @@ export function RootApp() {
 
   return (
     <>
+      <div className={assistenteAberto ? 'sistema-conteudo assistente-aberto' : 'sistema-conteudo'}>
       <nav className="mode-switcher" aria-label="Alternar visualização do sistema">
         <div className="mode-switcher-inner">
           <div className="mode-switcher-left">
@@ -76,6 +92,8 @@ export function RootApp() {
           </nav>
 
           <div className="mode-switcher-actions">
+            <button type="button" className="assistente-abrir" aria-label={assistenteAberto ? 'Ocultar assistente IA' : 'Abrir assistente IA'} title="Assistente IA"
+              aria-expanded={assistenteAberto} onClick={() => setAssistenteAberto(v => !v)}>✧ IA</button>
             {area === "controle" && <div className="mode-switcher-segmented">
               <button
                 type="button"
@@ -99,7 +117,8 @@ export function RootApp() {
         </div>
       </nav>
 
-      {area === "suporte" ? <Suporte /> : modo === "painel" ? <App revisaoCadastros={revisaoCadastros} aoPendenciasAlteradas={setPendenciasPainel} /> : <ExcelViewV2 competencia={competenciaExcel} aoPendenciasAlteradas={setPendenciasExcel} />}
+      <div hidden={area !== 'suporte'} className="area-suporte-conteudo">{suporteVisitado && <AreaSuporte aba={abaSuporte} aoAlterarAba={trocarAbaSuporte} clienteInicial={clienteParaVincular} />}</div>
+      {area === 'controle' && (modo === "painel" ? <App revisaoCadastros={revisaoCadastros} aoPendenciasAlteradas={setPendenciasPainel} aoCompetenciaAlterada={setCompetenciaPainel} aoAbrirAcessos={setAcessosCliente} /> : <ExcelViewV2 competencia={competenciaExcel} aoPendenciasAlteradas={setPendenciasExcel} />)}
       {consultaAberta && <ConsultaMeses aoFechar={() => {
         setConsultaAberta(false);
         requestAnimationFrame(() => botaoCadastros.current?.focus());
@@ -110,6 +129,13 @@ export function RootApp() {
           requestAnimationFrame(() => botaoCadastros.current?.focus());
         }}
         aoAtualizar={() => setRevisaoCadastros(valor => valor + 1)} />}
+      {acessosCliente && <AcessosDoCliente cliente={acessosCliente} aoFechar={() => setAcessosCliente(null)} aoCadastrar={id => {
+        if (!trocarArea('suporte')) return;
+        setAcessosCliente(null); setClienteParaVincular(id); trocarAbaSuporte('acessos');
+      }} />}
+      </div>
+      <AssistenteIA aberto={assistenteAberto} aoFechar={() => setAssistenteAberto(false)} contexto={{ area, tela: area === 'controle' ? modo : abaSuporte,
+        ...(area === 'controle' ? { competencia: modo === 'excel' ? competenciaExcel : competenciaPainel } : {}) }} />
     </>
   );
 }

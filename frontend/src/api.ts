@@ -11,7 +11,7 @@ import type {
 } from "./types";
 import type { RespostaExcel } from "./excel-compartilhado";
 
-export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
+export const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 
 async function requisicao<T>(caminho: string, opcoes?: RequestInit): Promise<T> {
   const headers = new Headers(opcoes?.headers);

@@ -48,6 +48,19 @@ enum AcaoRevisaoAnotacao {
   ARQUIVAMENTO
 }
 
+enum ProvedorAcessoRemoto {
+  ANYDESK
+  RUSTDESK
+}
+
+enum EstadoIdeia {
+  IDEIAS
+  EM_VERIFICACAO
+  EM_PROCESSO
+  CONCLUIDO
+  NAO_IMPLEMENTAVEL
+}
+
 model Contabilidade {
   id       Int       @id @default(autoincrement())
   nome     String
@@ -76,6 +89,7 @@ model Cliente {
   historicoContabilidades   HistoricoContabilidadeCliente[]
   confere                  ClienteConfere?
   anotacoesConhecimento    AnotacaoConhecimento[]
+  acessosRemotos           AcessoRemoto[]
 
   criadoEm        DateTime       @default(now())
 }
@@ -226,4 +240,61 @@ model RevisaoAnotacaoConhecimento {
   criadoEm    DateTime             @default(now())
 
   @@unique([anotacaoId, numero])
+}
+
+model AcessoRemoto {
+  id            Int                   @id @default(autoincrement())
+  clienteId     Int?
+  cliente       Cliente?              @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  nome          String                @db.VarChar(200)
+  cidade        String?               @db.VarChar(150)
+  provedor      ProvedorAcessoRemoto
+  idRemoto      String                @db.VarChar(32)
+  interno       Boolean               @default(false)
+  origem        String?               @db.VarChar(150)
+  referenciaOrigem String?             @db.VarChar(200)
+  revisao       Int                   @default(1)
+  excluidoEm    DateTime?
+  criadoEm      DateTime              @default(now())
+  atualizadoEm  DateTime              @updatedAt
+
+  @@unique([provedor, idRemoto])
+  @@unique([origem, referenciaOrigem])
+  @@index([clienteId, excluidoEm])
+}
+
+model IdeiaSistema {
+  id            Int          @id @default(autoincrement())
+  titulo        String       @db.VarChar(200)
+  descricao     String       @db.Text
+  estado        EstadoIdeia  @default(IDEIAS)
+  ordem         Int          @default(0)
+  revisao       Int          @default(1)
+  autor         String?      @db.VarChar(150)
+  excluidoEm    DateTime?
+  criadoEm      DateTime     @default(now())
+  atualizadoEm  DateTime     @updatedAt
+
+  @@index([estado, ordem])
+}
+
+model ConversaAssistente {
+  id            String       @id @default(uuid())
+  mensagens     Json         @default("[]")
+  revisao       Int          @default(0)
+  pendente      String?
+  pendenteDesde DateTime?
+  arquivadaEm   DateTime?
+  criadoEm      DateTime     @default(now())
+  atualizadoEm  DateTime     @updatedAt
+}
+
+model ConsultaXmlSefaz {
+  id            Int          @id @default(autoincrement())
+  cnpj          String       @db.VarChar(14)
+  chave         String       @db.VarChar(44)
+  cStat         String?      @db.VarChar(3)
+  criadoEm      DateTime     @default(now())
+
+  @@index([cnpj, criadoEm])
 }

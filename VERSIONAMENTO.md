@@ -65,3 +65,7 @@ A branch `minor/0-3-0-area-suporte` implementou a versão 0.3.0 com essa navega�
 e a leitura/pesquisa das anotações. O usuário autorizou a publicação na distribuição
 `teste/controle-basico-linux`, com a tag `v0.3.0`, em 03/12/2026.
 Não há mudança de dependências ou schema.
+
+## Ferramentas de suporte — minor 0.4.0 preparada
+
+A branch `minor/0-4-0-ferramentas-suporte` prepara a nova área de ferramentas, IA persistente, acessos, XML e ideias. VERSION e manifests/lockfiles indicam 0.4.0. A distribuição permanece em 0.3.2; publicar esta minor depende da autorização final do usuário, conforme a regra acima. Não há nova tag de distribuição nesta preparação. Guia: [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md).

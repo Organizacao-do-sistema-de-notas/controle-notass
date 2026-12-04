@@ -99,8 +99,10 @@ function normalizarPesquisa(texto: string): string {
   return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
 }
 
-export function App({ revisaoCadastros = 0, aoPendenciasAlteradas }: {
+export function App({ revisaoCadastros = 0, aoPendenciasAlteradas, aoCompetenciaAlterada, aoAbrirAcessos }: {
   revisaoCadastros?: number; aoPendenciasAlteradas?: (estado: PendenciasEdicao) => void;
+  aoCompetenciaAlterada?: (competencia: string) => void;
+  aoAbrirAcessos?: (cliente: { id: number; nome: string }) => void;
 }) {
   const [competencia, setCompetencia] = useState(() => competenciaRapida(localStorage.getItem("controle-notas-painel-mes")));
   const [painel, setPainel] = useState<PainelMensal | null>(null);
@@ -156,6 +158,7 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas }: {
   }, [clientes, pesquisaCliente]);
 
   useEffect(() => { aoPendenciasAlteradas?.({ gravando, rascunhos: temRascunhos }); }, [gravando, temRascunhos, aoPendenciasAlteradas]);
+  useEffect(() => { aoCompetenciaAlterada?.(competencia); }, [competencia, aoCompetenciaAlterada]);
   useEffect(() => () => { aoPendenciasAlteradas?.({ gravando: false, rascunhos: false }); }, [aoPendenciasAlteradas]);
   useEffect(() => {
     if (!gravando && !temRascunhos) return;
@@ -667,15 +670,13 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas }: {
                       </button>
                     )}
 
-                    <button type="button" className="button card-acessar" aria-disabled="true"
-                      title="Acessos remotos em preparação: os IDs precisam ser cadastrados e vinculados ao cliente."
-                      aria-describedby={`acesso-remoto-futuro-${item.id}`}>
+                    <button type="button" className="button card-acessar" disabled={aberturaBloqueada}
+                      title={`Acessos remotos de ${item.cliente.nome}`} onClick={() => aoAbrirAcessos?.({ id: item.cliente.id, nome: item.cliente.nome })}>
                       Acessar
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M6 18 18 6M6 6h12v12" />
                       </svg>
                     </button>
-                    <span id={`acesso-remoto-futuro-${item.id}`} className="visualmente-oculto">Acessos por AnyDesk e RustDesk disponíveis após o cadastro e vínculo dos IDs deste cliente.</span>
                   </div>
                 </article>
               ))}

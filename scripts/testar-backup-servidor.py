@@ -62,6 +62,12 @@ INSERT INTO "AnotacaoConhecimento"("clienteId", tipo, titulo, descricao, etapas,
 INSERT INTO "RevisaoAnotacaoConhecimento"("anotacaoId", numero, acao, autor, conteudo) VALUES
   (1, 1, 'CRIACAO', 'Autor fictício', '{"titulo":"Procedimento fictício","etapas":["Abrir a tela","Conferir o resultado"]}');
 ''')
+        cls.sql("""
+INSERT INTO "AcessoRemoto" (nome, provedor, "idRemoto", "clienteId", "atualizadoEm") VALUES ('Equipamento fictício', 'ANYDESK', '123456789', 1, NOW());
+INSERT INTO "IdeiaSistema" (titulo, descricao, "atualizadoEm") VALUES ('Ideia fictícia', 'Preservar o quadro', NOW());
+INSERT INTO "ConversaAssistente" (id, mensagens, "atualizadoEm") VALUES ('00000000-0000-4000-8000-000000000001', '[{"papel":"usuario","texto":"Pergunta fictícia"}]', NOW());
+INSERT INTO "ConsultaXmlSefaz" (cnpj, chave, "cStat") VALUES ('00000000000191', repeat('1',44), '137');
+""")
         cls.original = cls.snapshot()
 
     @classmethod
@@ -109,7 +115,7 @@ INSERT INTO "RevisaoAnotacaoConhecimento"("anotacaoId", numero, acao, autor, con
         subprocess.run(self.cli + ['exec', self.container, 'createdb', '-U', 'controle_notas', database], check=True, capture_output=True)
         with dump.open('rb') as stream:
             subprocess.run(self.cli + ['exec', '-i', self.container, 'pg_restore', '-U', 'controle_notas', '-d', database, '--exit-on-error', '--single-transaction', '--no-owner', '--no-privileges'], stdin=stream, check=True, capture_output=True)
-        self.assertEqual(len(self.original), 13)
+        self.assertEqual(len(self.original), 17)
         self.assertEqual(self.snapshot(database), self.original)
         self.assertEqual(self.backup().returncode, 0)
         self.assertEqual(len(list((self.root / 'backups').iterdir())), 2)
@@ -239,14 +245,15 @@ INSERT INTO "Cliente"(nome) VALUES ('Legado fictício preservado');
         subprocess.run(['git', '-c', 'user.name=Teste', '-c', 'user.email=teste@example.invalid', 'commit', '--allow-empty', '-m', 'Base ficticia'], cwd=package, check=True, capture_output=True)
         dump = self.workspace / 'somente-cabecalho-ficticio.dump'
         dump.write_bytes(b'PGDMP-ficticio-para-validar-metadados')
+        support = {'AcessoRemoto', 'IdeiaSistema', 'ConversaAssistente', 'ConsultaXmlSefaz'}
         knowledge = {'AnotacaoConhecimento', 'RevisaoAnotacaoConhecimento'}
-        cases = [set(self.original) - knowledge - {'ExcelCompartilhado'}, set(self.original) - knowledge, set(self.original), set(self.original) - {'RevisaoAnotacaoConhecimento'}]
+        cases = [set(self.original) - support - knowledge - {'ExcelCompartilhado'}, set(self.original) - support - knowledge, set(self.original) - support, set(self.original), set(self.original) - {'RevisaoAnotacaoConhecimento'}, set(self.original) - {'ConversaAssistente'}]
         for i, tables in enumerate(cases):
             verification = self.workspace / ('verificacao-pacote-' + str(i) + '.json')
             verification.write_text(json.dumps({'banco': 'controle_notas', 'tabelas': {name: self.original[name] for name in tables}}))
             output = self.workspace / ('pacote-ficticio-' + str(i) + '.zip')
             result = subprocess.run(['python3', str(package / 'scripts/preparar-pacote-windows.py'), '--backup', str(dump), '--verificacao', str(verification), '--saida', str(output)], cwd=package, text=True, capture_output=True)
-            if knowledge - tables and knowledge & tables:
+            if (knowledge - tables and knowledge & tables) or (support - tables and support & tables):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertFalse(output.exists())
             else:

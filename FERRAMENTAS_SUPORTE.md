@@ -1,0 +1,160 @@
+# Ferramentas de suporte — minor 0.4.0 preparada
+
+Implementada em `minor/0-4-0-ferramentas-suporte`. A distribuição permanece na
+0.3.2 até a autorização do usuário para publicar esta minor.
+
+A navegação Suporte/Controle continua no topo. Suporte passa a ter menu lateral
+com Anotações de suporte, Acessos remotos, Download XML e Ideias. Cada ferramenta
+visitada mantém seu estado enquanto a página permanece aberta. A leitura das
+anotações continua preservando as quebras do Excel sem reescrever os dados.
+
+## Assistente que acompanha a navegação
+
+O botão IA abre um painel ao lado da página. Trocar Suporte/Controle, Painel/Excel
+ou ferramenta de suporte mantém a conversa, a resposta e o texto em digitação.
+Trocar de tela não dispara outra consulta. O contexto da próxima pergunta acompanha
+a tela e a competência; sistema, versão e cliente podem ser informados no painel.
+Em telas menores, o assistente ocupa a parte inferior, preservando a navegação.
+
+OpenAI é o provedor inicial. Gemini e Claude podem ser escolhidos na conversa.
+As três integrações fazem solicitações reais ao provedor configurado; não há
+respostas simuladas quando faltam chaves. Modelo e chave ficam no backend.
+O mapa de navegação orienta, por exemplo, a encontrar Criar mensagem no Painel.
+Conteúdo técnico vem somente de anotações revisadas e compatíveis com o sistema,
+versão e cliente informados. As 14 notas importadas como rascunho não são usadas
+automaticamente como instruções revisadas. A revisão dessas notas pela interface
+ainda é uma etapa futura; o contrato de backend já existe.
+
+O assistente envia ao provedor a pergunta, as últimas 12 mensagens, o contexto
+estruturado e até cinco orientações revisadas. Não captura a tela nem lê campos
+de certificado, senha ou FTP. As respostas mostram as fontes fornecidas ao modelo.
+Ele orienta; não altera cadastros nem executa conexões ou ações fiscais.
+
+Histórico fica no PostgreSQL. O navegador guarda o identificador da conversa e
+o provedor, sem chaves. Uma conversa comporta até 100 mensagens. Excluir exige a
+confirmação central e arquiva a conversa, preservando o histórico. Repetições do
+mesmo pedido não geram outra chamada; falhas aparecem identificadas e podem ser
+seguidas de uma nova pergunta. Há um envio de cada vez por conversa.
+
+## Acessos remotos
+
+Novo acesso cadastra nome do equipamento, programa, ID numérico, cidade e indicação
+de acesso interno. Um cliente pode ter vários equipamentos AnyDesk e RustDesk.
+O vínculo com Cliente é opcional e pode ser feito ou corrigido depois, pesquisando
+nome, apelido ou número do cadastro. Edições detectam revisões concorrentes.
+
+O botão laranja Acessar do Painel abre somente os equipamentos vinculados ao ID
+daquele cliente. Conectar chama `anydesk:ID` ou `rustdesk://connection/new/ID` no
+computador de quem clicou; depende do programa instalado e do protocolo registrado
+nesse computador. Abrir a lista não inicia conexão. Não são guardadas senhas de
+acesso remoto. Excluir exige confirmação e retira o registro da lista sem apagá-lo
+do banco; o ID continua reservado ao histórico do mesmo provedor.
+
+Os 46 IDs do material privado anterior não são associados automaticamente por nome,
+posição ou código externo. O cadastro e vínculo manual permitem preparar os dados
+corretos; uma importação em lote desses IDs ainda precisa de conferência própria.
+
+## Download de XML pela SEFAZ
+
+A ferramenta consulta diretamente o serviço oficial de distribuição de NF-e,
+por chave de acesso, usando o certificado A1 do interessado. Esta entrega atende
+**NF-e modelo 55**; NFC-e modelo 65 e NFS-e não são atendidas por esse serviço.
+
+1. Selecione um .pfx/.p12 da pasta configurada no servidor ou um arquivo local
+   de até 2 MiB. A senha padrão pode ficar configurada no backend; Usar outra senha
+   permite exceções sem alterar o padrão.
+2. Clique em Ler certificado e identificar CNPJ. O backend extrai o CNPJ do
+   certificado, verifica sua validade e identifica a UF quando disponível. O CNPJ
+   não é digitado manualmente. Se necessário, informe a UF do interessado.
+3. Cole as chaves, uma por linha. Chaves repetidas são removidas; formato, modelo,
+   UF e dígito verificador são conferidos. Uma lista aceita até 200 entradas.
+4. Inicie o download. XMLs completos são entregues em ZIP, com relatório por chave.
+   O botão Salvar ZIP novamente reaproveita o resultado sem repetir consultas.
+
+O certificado é relido antes de baixar; sua impressão digital deve corresponder
+à identificação exibida. O backend usa OpenSSL, TLS e a chave privada em memória
+para a conexão com a SEFAZ. Não grava certificado, chave privada ou senha nas tabelas
+nem devolve esses dados ao navegador. O arquivo local selecionado permanece apenas
+na memória da página durante o trabalho. OpenSSL está incluído na imagem backend.
+
+O XML completo depende de a SEFAZ autorizá-lo para o interessado e de suas regras
+de distribuição, inclusive prazo de disponibilidade. Algumas chaves retornam
+somente resumo, eventos ou nenhuma nota disponível. Esses resultados são separados;
+**não há manifestação automática do destinatário** para liberar documentos.
+O XML recebido é preservado byte a byte, sem reconstruir ou alterar assinaturas.
+
+O sistema limita as consultas individuais a 20 por hora por CNPJ e serializa os
+lotes desse CNPJ no processo. Respostas 137/656 interrompem o lote e impõem espera
+de uma hora. Consultas não realizadas ficam identificadas para tentativa posterior.
+A cota e os códigos de resposta persistem no banco, inclusive após reiniciar.
+O contador local não conhece consultas feitas por outros sistemas; a SEFAZ pode
+impor bloqueios adicionais. Cada XML é limitado a 4 MiB e o lote completo a 32 MiB.
+
+Endpoints fixos: produção em `www1.nfe.fazenda.gov.br` e homologação em
+`hom1.nfe.fazenda.gov.br`, serviço `NFeDistribuicaoDFe.asmx`, SOAP 1.2 e
+`distDFeInt` 1.01 com `consChNFe`. Não há consultas a fornecedores intermediários.
+
+## Configuração privada da instalação
+
+Após atualizar a versão publicada, preencha somente as opções necessárias no
+`.env.docker` da instalação, seguindo `.env.docker.example`. Preserve as opções
+existentes de portas, senha do banco e projeto Docker. Não envie segredos pelo
+chat nem os coloque em código, Git, variáveis `VITE_` ou no campo de perguntas da IA.
+
+| Recurso | Variáveis do backend |
+| --- | --- |
+| OpenAI | `OPENAI_API_KEY`, `OPENAI_MODEL` (inicial: `gpt-4.1-mini`) |
+| Gemini | `GEMINI_API_KEY`, `GEMINI_MODEL` (inicial: `gemini-2.5-flash`) |
+| Claude | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (inicial: `claude-sonnet-4-5`) |
+| Pasta FTP de certificados | `CERTIFICADOS_FTP_URL`, `CERTIFICADOS_FTP_USUARIO`, `CERTIFICADOS_FTP_SENHA` |
+| FTPS | `CERTIFICADOS_FTP_TLS`: `explicit` (padrão), `implicit` ou `off` se o servidor aceitar somente FTP simples |
+| Senha compartilhada A1 | `CERTIFICADO_SENHA_PADRAO` |
+| SEFAZ | `SEFAZ_AMBIENTE`: `1` produção (padrão), `2` homologação |
+
+O endereço FTP contém host, porta e pasta; usuário e senha ficam nas outras duas
+variáveis. Trocar IP externo por interno exige mudar a configuração e recriar os
+containers, sem alterar código. FTPS verifica o certificado TLS do servidor e não
+desativa a validação automaticamente. FTP simples transmite credenciais e arquivos
+sem criptografia; use `off` somente após conferir a capacidade do servidor.
+
+Variáveis com `$` devem usar aspas simples no arquivo de configuração do Compose.
+Modelos são configuráveis porque disponibilidade e permissões variam por conta.
+As três chaves são independentes; basta configurar um provedor para começar.
+
+O frontend usa `/api` na mesma origem da página, encaminhado pelo Vite ao backend.
+No Compose, o destino interno é `http://backend:3000`. Em desenvolvimento fora do
+Docker, o padrão é `http://127.0.0.1:3000`; `API_PROXY_TARGET` altera esse destino.
+`VITE_API_URL` pode sobrescrever a base; nesse caso, origens adicionais do navegador
+devem ser explicitadas em `SUPORTE_ORIGENS_PERMITIDAS`, separadas por vírgula.
+Uma pasta montada diretamente no backend pode ser usada com `CERTIFICADOS_DIRETORIO`
+quando não houver FTP configurado; seu volume precisa ser definido pela instalação.
+
+Depois de editar a configuração, na pasta do projeto, recrie os serviços:
+
+```powershell
+docker compose --env-file .env.docker up -d --force-recreate backend frontend
+```
+
+O endereço externo do FTP informado pelo usuário é configuração privada. O teste
+de conexão a partir do Cloud retornou conexão recusada; FTPS e credenciais precisam
+ser validados na instalação. A rede Cloud também bloqueou o acesso ao serviço SEFAZ.
+Nenhum certificado real foi enviado e nenhuma consulta fiscal real foi executada.
+IA real também depende das chaves configuradas na instalação. Os testes usam
+certificados fictícios e transportes simulados, sem cobrança ou manifestação fiscal.
+
+## Quadro de ideias e dados
+
+O Kanban tem Ideias, Em verificação, Em processo, Concluído e Não será possível
+implementar. É possível criar, editar, pesquisar, arrastar entre colunas e ordenar
+na mesma coluna. O seletor Mover para oferece alternativa por teclado e no celular.
+Posição e estado são compartilhados no banco; Atualizar ideias consulta mudanças
+de outros computadores. Excluir usa a confirmação vermelha e preserva o registro.
+
+A migração aditiva `20261204010000_ferramentas_suporte` acrescenta AcessoRemoto,
+IdeiaSistema, ConversaAssistente e ConsultaXmlSefaz. Não reescreve fichas, notas,
+clientes, meses ou avisos. O backup e a verificação abrangem agora 17 tabelas;
+pacotes de versões anteriores continuam aceitos, com seus módulos completos.
+Certificados e `.env.docker` são configuração externa e não entram no pacote de código.
+
+Esta entrega permanece na fase de desenvolvimento. Publicar o código não preenche
+credenciais nem altera automaticamente a instalação Windows ou o servidor da empresa.

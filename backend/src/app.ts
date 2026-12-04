@@ -8,6 +8,7 @@ import { painelRouter } from "./routes/painel.routes.ts";
 import { pendenciasRouter } from "./routes/pendencias.routes.ts";
 import { excelRouter } from "./routes/excel.routes.ts";
 import { conhecimentoRouter, erroConhecimento } from "./routes/conhecimento.routes.ts";
+import { suporteRouter, erroSuporte, origemSuporte } from "./routes/suporte.routes.ts";
 
 export const app = express();
 
@@ -18,6 +19,7 @@ const erroExcel: ErrorRequestHandler = (erro, _req, res, _next) => {
 };
 app.use("/excel", express.json({ limit: "6mb" }), excelRouter, erroExcel);
 app.use("/conhecimento", express.json({ limit: "512kb" }), conhecimentoRouter, erroConhecimento);
+app.use("/suporte", origemSuporte, express.json({ limit: "4mb" }), suporteRouter, erroSuporte);
 app.use(express.json());
 
 app.get("/", (_req, res) => {

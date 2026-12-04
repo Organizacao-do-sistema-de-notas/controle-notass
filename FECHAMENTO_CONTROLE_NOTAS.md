@@ -1,4 +1,9 @@
-# Fechamento da versão básica do controle-notass
+# Fechamento do controle-notass
+
+**Minor 0.4.0 preparada, publicação pendente.** A entrega reúne o assistente que acompanha a navegação, os três provedores de IA, acessos remotos com vínculo manual, consulta de XML pela SEFAZ e quadro de ideias. Guia completo em [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). A distribuição permanece na 0.3.2 até a aprovação do usuário. Nenhuma credencial ou dado real foi adicionado ao código.
+
+## Registro das versões anteriores
+
 
 **Versão: 0.3.2, patch autorizado pela política de publicação.** A regra atual do usuário autoriza
 publicar patches após validação, sem nova pergunta, fornecendo os comandos de
@@ -359,3 +364,5 @@ Verificações após separar: código de aplicação igual ao lote original vali
 consistência da versão 0.1.0, dependências preservadas, quatro cenários de rodapé
 e arrasto aprovados e TypeScript/Vite aprovados. A entrega usa a mesma branch
 de distribuição e os atualizadores existentes com backup.
+
+Validação da 0.4.0 preparada: [113 testes do backend, 98 cenários do navegador e 11 testes de backup aprovados](VALIDACAO_FERRAMENTAS_SUPORTE_0_4_0.md).

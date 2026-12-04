@@ -420,7 +420,7 @@ textarea:focus {
 }
 .card-actions .card-acessar {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  margin-left: auto; background: #f45132; color: #291712; cursor: not-allowed;
+  margin-left: auto; background: #f45132; color: #291712; cursor: pointer;
   border: 0; border-image: none; border-radius: 999px; padding-inline: 18px;
 }
 .card-acessar svg { width: 17px; height: 17px; }

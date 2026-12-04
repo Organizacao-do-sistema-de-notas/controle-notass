@@ -45,7 +45,7 @@ function DetalheAnotacao({ id, atualizacao }: { id: number; atualizacao: number 
   </article>;
 }
 
-export function Suporte() {
+export function Suporte({ incorporado = false }: { incorporado?: boolean }) {
   const leitura = useRef<HTMLElement>(null);
   const [busca, setBusca] = useState("");
   const [tipo, setTipo] = useState("");
@@ -80,9 +80,9 @@ export function Suporte() {
     });
   }
   const paginas = Math.max(1, Math.ceil((catalogo?.total ?? 0) / 12));
-  return <main className="app-shell suporte-page">
-    <header className="topbar"><div><span className="eyebrow">Pedroso Automação</span><h1>Suporte</h1>
-      <p>Anotações e orientações para o dia a dia do atendimento.</p></div></header>
+  return <section className={incorporado ? "suporte-page suporte-incorporado" : "app-shell suporte-page"} aria-label="Consulta das anotações">
+    {!incorporado && <header className="topbar"><div><span className="eyebrow">Pedroso Automação</span><h1>Suporte</h1>
+      <p>Anotações e orientações para o dia a dia do atendimento.</p></div></header>}
     <section className="panel suporte-filtros" aria-label="Pesquisar anotações">
       <label>Pesquisar anotações<input type="search" value={busca} maxLength={200}
         placeholder="Digite o problema, a orientação ou uma palavra-chave..."
@@ -117,7 +117,5 @@ export function Suporte() {
           : <DetalheAnotacao id={selecionada} atualizacao={atualizacao} />}
       </section>
     </div>
-    <aside className="panel suporte-proximas"><span className="eyebrow">Próxima etapa</span><h2>Assistente de IA e ferramentas de suporte</h2>
-      <p>Esta área também reunirá o assistente de IA e as ferramentas usadas nos atendimentos.</p></aside>
-  </main>;
+  </section>;
 }

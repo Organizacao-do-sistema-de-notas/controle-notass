@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 0.4.0 — preparada; publicação pendente
+
+- Menu lateral de suporte inspirado no modelo enviado, com Anotações, Acessos remotos, Download XML e Ideias.
+- Assistente persistente durante a navegação, com OpenAI como principal e opções Gemini/Claude; contexto da próxima pergunta acompanha a tela. Histórico no banco, fontes revisadas e chaves somente no backend.
+- Cadastro de vários dispositivos AnyDesk/RustDesk por cliente, pesquisa e vínculo posterior. Acessar no Painel abre as opções vinculadas sem iniciar conexão automaticamente.
+- Certificado A1 local/FTP com senha padrão configurável e CNPJ extraído; consultas diretas à SEFAZ por chaves NF-e 55, ZIP de XMLs completos e relatório por chave, cota persistida e tratamento de resumos/bloqueios. Sem manifestação automática.
+- Kanban com cinco colunas, criação/edição, arraste, ordenação e alternativa por seletor. Exclusões usam a confirmação central e preservam registros.
+- Migração aditiva com quatro tabelas; backup/recuperação passam a verificar 17 tabelas, mantendo compatibilidade com pacotes anteriores.
+- API na mesma origem por /api, evitando fixar IP no código. FTP, modelos e credenciais são configuração privada. Integrações reais dependem da configuração na instalação.
+- Escopo e configuração em [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md).
+
 ## 0.3.2 — 03/12/2026
 
 - Leitura das anotações de Problemas.xlsx interpreta `_x000D_`/`_x000A_` como

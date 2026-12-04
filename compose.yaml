@@ -24,6 +24,19 @@ services:
       DATABASE_URL: postgresql://controle_notas:${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD em .env.docker}@db:5432/controle_notas
       PORT: "3000"
       CONTROLE_NOTAS_AMBIENTE: docker-local
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-4-5}
+      CERTIFICADOS_FTP_URL: ${CERTIFICADOS_FTP_URL:-}
+      CERTIFICADOS_FTP_USUARIO: ${CERTIFICADOS_FTP_USUARIO:-}
+      CERTIFICADOS_FTP_SENHA: ${CERTIFICADOS_FTP_SENHA:-}
+      CERTIFICADOS_FTP_TLS: ${CERTIFICADOS_FTP_TLS:-explicit}
+      CERTIFICADO_SENHA_PADRAO: ${CERTIFICADO_SENHA_PADRAO:-}
+      SEFAZ_AMBIENTE: ${SEFAZ_AMBIENTE:-1}
+      SUPORTE_ORIGENS_PERMITIDAS: ${SUPORTE_ORIGENS_PERMITIDAS:-}
       CHOKIDAR_USEPOLLING: "true"
     command: ["sh", "-c", "./node_modules/.bin/prisma migrate deploy --config prisma7.config.ts && exec npm run dev"]
     ports:
@@ -46,8 +59,9 @@ services:
       context: ./frontend
     init: true
     environment:
-      # This address is used by the Windows browser, not by the container.
-      VITE_API_URL: http://localhost:${API_PORT:-3000}
+      # O navegador usa o mesmo endereço da página; o Vite encaminha à API.
+      VITE_API_URL: ${VITE_API_URL:-/api}
+      API_PROXY_TARGET: http://backend:3000
       CHOKIDAR_USEPOLLING: "true"
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"

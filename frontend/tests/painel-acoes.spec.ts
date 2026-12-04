@@ -11,7 +11,7 @@ const itens = [1, 2].map(numero => ({
 }));
 
 for (const largura of [1440, 390]) {
-  test(`ícone abre o histórico correto, mensagem fica à esquerda e acesso futuro não inicia conexão (${largura}px)`, async ({ page, context }, testInfo) => {
+  test(`ícone abre o histórico correto, mensagem fica à esquerda e acesso abre as opções sem iniciar conexão (${largura}px)`, async ({ page, context }, testInfo) => {
     await page.setViewportSize({ width: largura, height: 900 });
     await page.clock.setFixedTime(new Date(data));
     await page.addInitScript(() => {
@@ -26,6 +26,7 @@ for (const largura of [1440, 390]) {
       const caminho = new URL(rota.request().url()).pathname;
       chamadas.push(`${rota.request().method()} ${caminho}`);
       const responder = (corpo: unknown) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(corpo) });
+      if (caminho === '/suporte/acessos') return responder([]);
       if (caminho === '/painel/competencias') return responder(['2026-11']);
       if (caminho === '/painel') return responder({ competencia: '2026-11', ordemClientes: [801, 802], totais: { total: 2, emAberto: 1, pendente: 1, aguardandoCliente: 0, emAtendimento: 0, concluido: 1 }, pendencias: itens });
       if (/\/historico$/.test(caminho)) {
@@ -58,13 +59,13 @@ for (const largura of [1440, 390]) {
     const a = (await criar.boundingBox())!, b = (await acessar.boundingBox())!;
     expect(a.x).toBeLessThan(b.x);
     expect(Math.abs(a.y - b.y)).toBeLessThan(3);
-    await expect(acessar).toBeDisabled();
-    await expect(acessar).toHaveAccessibleDescription(/AnyDesk e RustDesk/);
-    const antes = chamadas.length;
-    await acessar.evaluate(el => (el as HTMLButtonElement).click());
-    expect(chamadas.length).toBe(antes);
+    await expect(acessar).toBeEnabled();
+    await acessar.click();
+    const acesso = page.getByRole('dialog', { name: /Acessos de/ });
+    await expect(acesso).toBeVisible();
+    await expect(acesso).toContainText('Nenhum acesso vinculado a este cliente.');
     expect(context.pages()).toHaveLength(1);
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await acesso.getByRole('button', { name: /Fechar/ }).click();
     await expect(card).not.toHaveAttribute('data-em-arrasto', 'true');
     await criar.click();
     await expect(page.getByRole('dialog', { name: itens[0].cliente.nome, exact: true })).toBeVisible();

@@ -30,4 +30,12 @@ SELECT jsonb_build_object('versao', 1, 'banco', current_database(), 'tabelas',
     jsonb_build_object(
       'AnotacaoConhecimento', pg_temp.resumo_controle_notas('AnotacaoConhecimento', 'id'),
       'RevisaoAnotacaoConhecimento', pg_temp.resumo_controle_notas('RevisaoAnotacaoConhecimento', 'id')) END
+  || CASE WHEN to_regclass('public."AcessoRemoto"') IS NULL
+    AND to_regclass('public."IdeiaSistema"') IS NULL AND to_regclass('public."ConversaAssistente"') IS NULL
+    AND to_regclass('public."ConsultaXmlSefaz"') IS NULL THEN '{}'::jsonb ELSE
+    jsonb_build_object(
+      'AcessoRemoto', pg_temp.resumo_controle_notas('AcessoRemoto', 'id'),
+      'IdeiaSistema', pg_temp.resumo_controle_notas('IdeiaSistema', 'id'),
+      'ConversaAssistente', pg_temp.resumo_controle_notas('ConversaAssistente', 'id', true),
+      'ConsultaXmlSefaz', pg_temp.resumo_controle_notas('ConsultaXmlSefaz', 'id')) END
 );

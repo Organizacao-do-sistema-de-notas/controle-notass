@@ -17,7 +17,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: [
-    { command: 'npm --prefix ../backend start', url: 'http://127.0.0.1:3010/', env: { PORT: '3010' }, reuseExistingServer: false },
-    { command: 'npm run dev -- --host 127.0.0.1 --port 5175 --strictPort', url: 'http://127.0.0.1:5175/', env: { VITE_API_URL: 'http://127.0.0.1:3010' }, reuseExistingServer: false },
+    { command: 'npm --prefix ../backend start', url: 'http://127.0.0.1:3010/', env: { PORT: '3010', SUPORTE_ORIGENS_PERMITIDAS: 'http://127.0.0.1:5175' }, reuseExistingServer: false },
+    { command: 'npm run dev -- --host 127.0.0.1 --port 5175 --strictPort', url: 'http://127.0.0.1:5175/', env: { VITE_API_URL: 'http://127.0.0.1:3010', API_PROXY_TARGET: 'http://127.0.0.1:3010' }, reuseExistingServer: false },
   ],
 });

@@ -1,4 +1,7 @@
-# Próxima etapa: base de conhecimento
+# Base de conhecimento e ferramentas de suporte
+
+**Situação atual:** a minor 0.4.0 está preparada em branch própria, com IA persistente (OpenAI/Gemini/Claude), cadastro e vínculo de acessos, XML pela SEFAZ e Kanban. Publicação pendente. Guia: [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). As anotações importadas permanecem rascunhos até revisão. Cadastro/edição/revisão das notas pela interface e anexos continuam futuros. As definições históricas abaixo registram as entregas anteriores.
+
 
 Este documento organiza a implementação seguinte ao controle básico. O usuário
 autorizou em 02/12/2026 preparar apenas o backend das anotações, preservando
@@ -10,8 +13,7 @@ erros/soluções, contexto, revisões e apoio à identificação de origem. O co
 está em [BACKEND_ANOTACOES.md](BACKEND_ANOTACOES.md).
 
 Em 03/12/2026 o usuário forneceu duas planilhas e definiu Windows local como
-destino. O importador das 14 orientações está preparado, com aplicação real
-pendente da atualização e execução no Windows. Os 46 acessos remotos
+destino. As capturas posteriores do usuário mostram as 14 orientações importadas no Windows. Os 46 acessos remotos
 seguem reservados para a etapa futura. Guia: [IMPORTACAO_ANOTACOES_WINDOWS.md](IMPORTACAO_ANOTACOES_WINDOWS.md).
 
 Depois, em 03/12/2026, o usuário definiu a navegação no topo entre Suporte e
@@ -19,7 +21,7 @@ Controle, com destaque da página selecionada. A minor 0.3.0 acrescenta essa nav
 e a primeira consulta das anotações em Suporte, com publicação autorizada em seguida.
 Detalhes em [SUPORTE_E_NAVEGACAO.md](SUPORTE_E_NAVEGACAO.md).
 
-Cadastro/edição pela página, anexos, AnyDesk e assistente de IA continuam futuros.
+Na 0.3.0, cadastro/edição pela página, anexos, AnyDesk e assistente de IA eram futuros.
 Esta preparação não se conecta ao banco anterior nem atribui vínculos de cliente automaticamente.
 
 ## Primeira entrega
@@ -59,7 +61,7 @@ suficiente, o assistente deve explicar o que falta e pedir esclarecimentos.
 Ele não deve alterar clientes, executar instalações ou enviar dados a outros
 sistemas como efeito de uma consulta.
 
-O provedor, modelo e forma de acesso à IA ainda precisam ser definidos. Chaves
+Definição posterior: OpenAI principal, Gemini e Claude alternativos, com modelo configurável por provedor. Chaves
 devem existir somente no backend, fornecidas fora do Git e da interface pública.
 Nenhuma configuração de IA ativa ou envio de dados externos é criado pelo plano.
 
@@ -70,7 +72,7 @@ direito dos cartões do Painel. O patch visual 0.3.1 reserva esse botão e o man
 indisponível. Quando os cadastros e vínculos estiverem prontos, ele deverá abrir
 uma tela com as opções de acesso do cliente por AnyDesk e RustDesk.
 
-Essa ativação continua futura. Não atribuir os IDs da planilha pelo nome, pela
+A minor 0.4.0 preparada implementa essa ativação para IDs cadastrados e vinculados. Não atribuir os IDs da planilha pelo nome, pela
 posição ou pelo código de origem como se fosse o ID interno do cliente.
 Os acessos reais permanecem no material privado até definir e conferir seus vínculos.
 

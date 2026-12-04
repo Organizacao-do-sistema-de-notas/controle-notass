@@ -33,8 +33,10 @@ def main():
                        'ClienteConfere', 'ContabilidadeConfere', '_prisma_migrations'}
     tables = set(verification.get('tabelas', {}))
     knowledge_tables = {'AnotacaoConhecimento', 'RevisaoAnotacaoConhecimento'}
-    if (verification.get('banco') != 'controle_notas' or not required_tables <= tables <= required_tables | {'ExcelCompartilhado'} | knowledge_tables
-            or (tables & knowledge_tables and not knowledge_tables <= tables)):
+    support_tables = {'AcessoRemoto', 'IdeiaSistema', 'ConversaAssistente', 'ConsultaXmlSefaz'}
+    if (verification.get('banco') != 'controle_notas' or not required_tables <= tables <= required_tables | {'ExcelCompartilhado'} | knowledge_tables | support_tables
+            or (tables & knowledge_tables and not knowledge_tables <= tables)
+            or (tables & support_tables and not support_tables <= tables)):
         raise SystemExit('Verificacao deve descrever as tabelas do controle_notas, incluindo os modulos presentes e suas revisoes.')
     for item in verification['tabelas'].values():
         if not isinstance(item['quantidade'], int) or item['quantidade'] < 0 or len(item['sha256']) != 64:

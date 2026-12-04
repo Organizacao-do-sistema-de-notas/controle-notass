@@ -1,6 +1,13 @@
 # Controle de Notas
 
-**Versão 0.3.2 · Em desenvolvimento.**
+**Checkout 0.4.0 preparado · Em desenvolvimento. Distribuição publicada: 0.3.2.**
+
+A minor **0.4.0** acrescenta o menu lateral de suporte, o assistente persistente
+(OpenAI principal, Gemini e Claude), o cadastro/vínculo AnyDesk/RustDesk, o
+Download XML pela SEFAZ e o Kanban de ideias. Está em branch própria, aguardando
+a autorização de publicação. Configuração privada, limites e escopo em
+[FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). IA e FTP dependem das credenciais
+configuradas no backend; nenhuma consulta fiscal real foi feita no desenvolvimento.
 
 O patch **0.3.2** corrige a leitura das quebras de linha do Excel nas anotações
 de Problemas.xlsx, incluindo as já importadas. Não é preciso reimportar os dados.
@@ -8,7 +15,7 @@ Também deixa Acessar ↗ arredondado e sem moldura, mantendo a cor laranja.
 
 O patch **0.3.1** reorganiza as ações dos cartões do Painel: histórico em ícone
 ao lado do nome, Criar/Editar mensagem à esquerda e Acessar ↗ laranja à direita.
-Acessar fica indisponível até o cadastro e vínculo dos IDs remotos.
+Na 0.3.1, Acessar ficou reservado ao cadastro e vínculo dos IDs remotos; a 0.4.0 preparada ativa a lista por cliente.
 
 A minor **0.3.0** teve a publicação autorizada em 03/12/2026. Ela acrescenta
 a navegação entre Suporte e Controle no topo e a consulta das anotações em Suporte.
@@ -30,7 +37,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.3.2**.
+atualmente **0.4.0** preparado. A distribuição continua em **0.3.2**.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -57,6 +64,11 @@ executa o comando em seu computador.
   Textos e etapas aparecem como conteúdo; rascunhos permanecem identificados.
   A leitura das anotações de Problemas.xlsx interpreta as marcas de quebra de
   linha do Excel, preservando parágrafos e os dados originais no banco.
+- **Ferramentas 0.4.0 preparadas:** IA que conserva conversa ao trocar de tela,
+  com três provedores; acesso remoto com vários equipamentos por cliente e vínculo
+  posterior; XML por certificado A1 com CNPJ identificado e relatório por chave;
+  Kanban com as cinco etapas definidas pelo usuário. Os cadastros e o quadro
+  persistem no PostgreSQL. Detalhes em [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md).
 - **Cadastro único:** Excel, Painel, fichas e menu Clientes usam o mesmo ID.
   Nome, apelidos e informações adicionais são compartilhados.
 - **Lista mensal do Excel:** clientes mensais aparecem todos os meses. Os demais
@@ -406,3 +418,7 @@ produção continuam fora desta etapa. Não aponta para Confere Cópias ou banco
 externos. O código para atualização é publicado no GitHub, na branch combinada.
 A publicação de imagens em registros e a implantação em produção ficam para
 etapas futuras.
+
+A minor 0.4.0 inclui também a migração aditiva `20261204010000_ferramentas_suporte`; o conjunto completo passa a 17 tabelas. Os backups verificam os quatro novos conjuntos junto com os dados anteriores.
+
+Validação da 0.4.0 preparada: [113 testes do backend, 98 cenários do navegador e 11 testes de backup aprovados](VALIDACAO_FERRAMENTAS_SUPORTE_0_4_0.md).
