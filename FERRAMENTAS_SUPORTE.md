@@ -85,7 +85,9 @@ por chave de acesso, usando o certificado A1 do interessado. Esta entrega atende
    permite exceções sem alterar o padrão.
 2. A identificação do CNPJ ocorre automaticamente após a seleção do arquivo e
    a disponibilidade da senha. O backend extrai o CNPJ do certificado, verifica sua validade e identifica a UF quando disponível. O CNPJ
-   não é digitado manualmente. Se necessário, informe a UF do interessado.
+   não é digitado manualmente. Desde a 0.6.1, não há UF para preencher: o backend
+   usa a UF do certificado quando disponível e omite cUFAutor quando ausente,
+   conforme o campo opcional do esquema nacional distDFeInt v1.01.
 3. Cole as chaves, uma por linha. Chaves repetidas são removidas; formato, modelo,
    UF e dígito verificador são conferidos. Uma lista aceita até 200 entradas.
 4. Inicie o download. XMLs completos são entregues em ZIP, com relatório por chave.
@@ -166,7 +168,8 @@ certificados fictícios e transportes simulados, sem cobrança ou manifestação
 
 O Kanban tem Ideias, Em verificação, Em processo, Concluído e Não será possível
 implementar. É possível criar, editar, pesquisar, arrastar entre colunas e ordenar
-na mesma coluna. O seletor Mover para oferece alternativa por teclado e no celular.
+na mesma coluna. Desde a 0.6.1, os cartões não exibem Mover para. A opção
+Coluna no formulário Editar mantém uma alternativa ao arraste por teclado e no celular.
 Posição e estado são compartilhados no banco; Atualizar ideias consulta mudanças
 de outros computadores. Excluir usa a confirmação vermelha e preserva o registro.
 
@@ -189,8 +192,8 @@ O cartão XML segue a referência de formulário e status ao lado, adaptando as
 colunas no celular. A seleção local não depende de o FTP responder.
 
 Ao trocar arquivo ou senha, a identificação anterior deixa de habilitar download;
-respostas antigas são canceladas/ignoradas. Se o certificado não informar uma UF
-válida, a interface solicita essa informação. Atualizar limite consulta somente a
+respostas antigas são canceladas/ignoradas. Desde a 0.6.1, se o certificado não
+informar UF, a consulta nacional segue sem preenchimento manual desse campo. Atualizar limite consulta somente a
 cota local do CNPJ, sem enviar outra solicitação fiscal nem reler o certificado.
 A senha padrão é `CERTIFICADO_SENHA_PADRAO` no `.env.docker`; configurar o valor
 na instalação e recriar o backend. A senha não é devolvida à página, armazenada no
@@ -219,3 +222,17 @@ estruturadas reconhecidas. Não devolve chaves nem mensagens arbitrárias recebi
 do provedor. Cota, permissões, modelo indisponível e aposentadoria são diferenciados.
 Não há troca automática para OpenAI/Claude nem tentativa automática com outro
 modelo; a preferência do usuário e a configuração existente são preservadas.
+
+## Retentativa do XML — patch 0.6.1
+
+O certificado pode conter CNPJ e não ter UF no assunto. Essa ausência não impede
+a consulta nacional. O backend não deduz a UF do interessado pela UF do emitente
+na chave da nota. O campo cUFAutor é omitido quando não houver UF conhecida.
+A UF explícita permanece aceita para clientes antigos da API, com validação.
+Após identificar o novo certificado, a consulta pode ser repetida dentro da cota.
+A rejeição 640 não é tratada como bloqueio de intervalo; os bloqueios 137/656
+e as 20 consultas por CNPJ/hora continuam em vigor.
+
+O placeholder da senha é apenas oito pontos escuros: a senha padrão continua no
+backend e não é devolvida nem substituída por esses caracteres. O status mostra
+o que falta e indica Pronto para consultar quando os dados estão disponíveis.

@@ -30,7 +30,7 @@ const cnpjFormatado = (v: string) => v.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d
 export function DownloadXml() {
   const [config, setConfig] = useState<Config | null>(null), [arquivos, setArquivos] = useState<ArquivoCert[]>([]);
   const [fonte, setFonte] = useState<'servidor' | 'arquivo'>('arquivo'), [certificadoId, setCertificadoId] = useState(''), [pfxBase64, setPfxBase64] = useState('');
-  const [senha, setSenha] = useState(''), [outraSenha, setOutraSenha] = useState(false), [uf, setUf] = useState(''), [chaves, setChaves] = useState('');
+  const [senha, setSenha] = useState(''), [outraSenha, setOutraSenha] = useState(false), [chaves, setChaves] = useState('');
   const [identificacao, setIdentificacao] = useState<Identificacao | null>(null), [resultado, setResultado] = useState<RespostaDownload | null>(null);
   const [erroArquivo, setErroArquivo] = useState('');
   const [erroConfig, setErroConfig] = useState(''), [erroCertificado, setErroCertificado] = useState(''), [erroDownload, setErroDownload] = useState('');
@@ -70,7 +70,7 @@ export function DownloadXml() {
     const timer = window.setTimeout(() => {
       void suporteApi<IdentidadeCertificado>('/xml/certificado', 'POST', JSON.parse(assinatura), abortar.signal).then(r => {
         if (abortar.signal.aborted || ordem !== leituraCertificado.current) return;
-        setIdentificacao({ assinatura, dados: r }); setUf(r.uf || '');
+        setIdentificacao({ assinatura, dados: r });
       }).catch(e => { if (!abortar.signal.aborted && ordem === leituraCertificado.current) setErroCertificado(erroDa(e)); })
         .finally(() => { if (!abortar.signal.aborted && ordem === leituraCertificado.current) setIdentificando(false); });
     }, 500);
@@ -98,12 +98,12 @@ export function DownloadXml() {
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
     const a = document.createElement('a'); a.href = url; a.download = r.nomeArquivo; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
-  const podeBaixar = Boolean(identidade && !identificando && !lendoArquivo && !atualizandoLimite && config?.ufs.includes(uf) && validas.length && !invalidas && linhas.length <= 200 && identidade.limite.disponiveis > 0);
+  const podeBaixar = Boolean(identidade && !identificando && !lendoArquivo && !atualizandoLimite && validas.length && !invalidas && linhas.length <= 200 && identidade.limite.disponiveis > 0);
   async function baixar() {
     if (gravando.current || !podeBaixar || !identidade) return;
     gravando.current = true; setBaixando(true); setErroDownload(''); setResultado(null);
     try {
-      const r = await suporteApi<RespostaDownload>('/xml/baixar', 'POST', { ...dadosCertificado, uf, chaves, impressaoConfirmada: identidade.impressaoDigital });
+      const r = await suporteApi<RespostaDownload>('/xml/baixar', 'POST', { ...dadosCertificado, chaves, impressaoConfirmada: identidade.impressaoDigital });
       setResultado(r); setIdentificacao(atual => atual?.assinatura === assinatura ? { ...atual, dados: { ...atual.dados, limite: r.limite } } : atual); baixarArquivo(r);
     } catch (e) { setErroDownload(erroDa(e)); } finally { gravando.current = false; setBaixando(false); }
   }
@@ -132,7 +132,7 @@ export function DownloadXml() {
             </div></details>}
           </div>
           <div className="xml-dados-empresa">
-            <div className="xml-campo-senha"><label htmlFor="xml-senha">Senha do certificado</label><div className="xml-input-icone"><IconeXml tipo="senha" /><input id="xml-senha" type="password" autoComplete="off" maxLength={256} readOnly={usarSenhaPadrao} value={usarSenhaPadrao ? '' : senha} placeholder={usarSenhaPadrao ? 'Senha padrão configurada' : 'Sua senha'} onChange={e => setSenha(e.target.value)} /></div>
+            <div className="xml-campo-senha"><label htmlFor="xml-senha">Senha do certificado</label><div className="xml-input-icone"><IconeXml tipo="senha" /><input id="xml-senha" type="password" autoComplete="off" maxLength={256} readOnly={usarSenhaPadrao} value={usarSenhaPadrao ? '' : senha} placeholder="••••••••" onChange={e => setSenha(e.target.value)} /></div>
               {config?.senhaPadraoConfigurada && <label className="suporte-checkbox xml-outra-senha"><input type="checkbox" checked={outraSenha} onChange={e => setOutraSenha(e.target.checked)} />Usar outra senha</label>}
             </div>
             <div><label htmlFor="xml-cnpj">CNPJ da empresa</label><div className="xml-input-icone"><IconeXml tipo="empresa" /><input id="xml-cnpj" readOnly value={identidade ? cnpjFormatado(identidade.cnpj) : ''} placeholder={identificando ? 'Identificando CNPJ...' : '00.000.000/0000-00'} aria-busy={identificando} /></div>
@@ -140,7 +140,6 @@ export function DownloadXml() {
             </div>
           </div>
           {identidade && <div className="xml-identidade"><span>{identidade.razaoSocial}</span><span>Válido até {new Date(identidade.validoAte).toLocaleDateString('pt-BR')}</span>
-            {!config?.ufs.includes(identidade.uf || '') && <label>UF do cliente<select value={uf} onChange={e => setUf(e.target.value)}><option value="">Selecione...</option>{config?.ufs.map(u => <option key={u} value={u}>{u}</option>)}</select></label>}
           </div>}
           {(erroArquivo || erroCertificado) && <div className="xml-erro-certificado"><p className="alert error" role="alert">{erroArquivo || erroCertificado}</p>{!erroArquivo && temCertificado && temSenha && <button type="button" className="xml-link" onClick={() => setTentativa(v => v + 1)}>Tentar identificar novamente</button>}</div>}
           <div className="xml-chaves"><div className="xml-chaves-titulo"><label htmlFor="xml-chaves">Chaves de acesso</label><span className={`xml-contador${invalidas ? ' invalido' : ''}`}>{validas.length} válida(s){invalidas ? ` · ${invalidas} inválida(s)` : ''}</span></div>
@@ -155,7 +154,7 @@ export function DownloadXml() {
         {baixando && <p className="xml-andamento" role="status">Consultando as chaves na SEFAZ. Aguarde a conclusão do lote...</p>}
         {erroConfig && <div role="alert"><p className="alert error">{erroConfig}</p><button type="button" className="xml-link" onClick={() => setRevisaoConfig(v => v + 1)}>Tentar carregar configurações</button></div>}
         {erroDownload && <p className="alert error" role="alert">{erroDownload}</p>}
-        {!resultado && !baixando && !erroDownload && !erroConfig && <p className="xml-aguardando">{lendoArquivo ? 'Lendo arquivo...' : identificando ? 'Identificando certificado...' : 'Aguardando...'}</p>}
+        {!resultado && !baixando && !erroDownload && !erroConfig && <p className="xml-aguardando">{lendoArquivo ? 'Lendo arquivo...' : identificando ? 'Identificando certificado...' : atualizandoLimite ? 'Atualizando limite...' : erroArquivo || erroCertificado ? 'Confira o certificado selecionado.' : !identidade ? 'Selecione o certificado e informe a senha.' : !linhas.length ? 'Informe as chaves de acesso.' : invalidas || linhas.length > 200 ? 'Confira a lista de chaves.' : identidade.limite.disponiveis <= 0 ? 'Aguarde o limite da SEFAZ para este CNPJ.' : 'Pronto para consultar.'}</p>}
         {resultado && <div className="xml-lista-resultados"><strong>{resultado.baixados} XML(s) baixado(s) de {resultado.total} chave(s)</strong>
           {resultado.arquivoBase64 && <button type="button" className="xml-link" onClick={() => baixarArquivo(resultado)}>Salvar ZIP novamente</button>}
           <ol>{resultado.resultados.map(r => <li key={r.chave} className={`xml-resultado ${r.status.toLowerCase()}`}><strong>{r.status === 'BAIXADO' ? 'Baixado' : r.status === 'RESUMO' ? 'Resumo disponível' : r.status === 'NAO_CONSULTADO' ? 'Não consultado' : r.status === 'ERRO' ? 'Falha na consulta' : 'Não disponibilizado'}</strong><code>{r.chave}</code><span>{r.mensagem}</span>{r.cStat && <small>SEFAZ: {r.cStat}</small>}</li>)}</ol>

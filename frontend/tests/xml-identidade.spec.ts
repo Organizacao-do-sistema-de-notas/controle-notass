@@ -148,3 +148,34 @@ test('pasta do servidor permanece opcional e voltar ao computador conserva o arq
   await expect(page.getByRole('textbox', { name: 'CNPJ da empresa', exact: true })).toHaveValue('00.000.000/0001-91');
   expect(listagens).toBe(1); expect(fontes).toEqual(['arquivo', 'servidor', 'arquivo']);
 });
+
+for (const largura of [1440, 390]) test(`certificado correto sem UF libera nova tentativa após rejeição 640; senha tem oito pontos escuros (${largura}px)`, async ({ page }, info) => {
+  await page.setViewportSize({ width: largura, height: 1000 }); let leituras = 0, consultas = 0;
+  await page.route(`${api}/suporte/xml/**`, r => {
+    const path = new URL(r.request().url()).pathname;
+    if (path.endsWith('/config')) return r.fulfill({ json: cfg({ configurado: false }) });
+    const body = r.request().postDataJSON(); expect(body.senha).toBeUndefined();
+    if (path.endsWith('/certificado')) { leituras++; return r.fulfill({ json: identidade({ uf: leituras === 1 ? 'PR' : null, impressaoDigital: `certificado-${leituras}` }) }); }
+    consultas++; expect(body.uf).toBeUndefined(); expect(body.impressaoConfirmada).toBe(`certificado-${consultas}`);
+    return r.fulfill({ json: { resultados: [{ chave: chave(), status: consultas === 1 ? 'NAO_LOCALIZADO' : 'RESUMO', mensagem: consultas === 1 ? 'CNPJ não possui permissão para consultar esta NF-e.' : 'Somente resumo liberado.', cStat: consultas === 1 ? '640' : '138' }], baixados: 0, total: 1, arquivoBase64: null, limite, nomeArquivo: 'ficticio.zip', repetidas: 0 } });
+  });
+  await abrir(page); const senha = page.getByLabel('Senha do certificado', { exact: true }); await expect(senha).toHaveAttribute('placeholder', '••••••••'); await expect(senha).toHaveValue('');
+  expect(await senha.evaluate(el => getComputedStyle(el, '::placeholder').color)).toBe('rgb(23, 43, 64)'); expect(await senha.evaluate(el => getComputedStyle(el, '::placeholder').opacity)).toBe('1');
+  await page.getByLabel('Chaves de acesso', { exact: true }).fill(chave()); await page.getByLabel('Arquivo do certificado', { exact: true }).setInputFiles(arquivo('errado-ficticio.pfx'));
+  const iniciar = page.getByRole('button', { name: 'Iniciar download', exact: true }); await expect(iniciar).toBeEnabled(); await iniciar.click(); const status = page.getByRole('complementary', { name: 'Resultado do download', exact: true }); await expect(status).toContainText('SEFAZ: 640');
+  await page.getByLabel('Arquivo do certificado', { exact: true }).setInputFiles(arquivo('correto-sem-uf.pfx')); await expect(iniciar).toBeEnabled(); await expect(page.getByRole('combobox', { name: 'UF do cliente', exact: true })).toHaveCount(0); await expect(status).toContainText('Pronto para consultar.'); await expect(status).not.toContainText('SEFAZ: 640');
+  await iniciar.click(); await expect(status).toContainText('Resumo disponível'); await expect(iniciar).toBeEnabled(); expect(consultas).toBe(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); await page.screenshot({ path: info.outputPath(`xml-retentativa-${largura}.png`), fullPage: true });
+});
+
+test('falha de download libera o botão para repetir com o mesmo certificado sem perder as chaves', async ({ page }) => {
+  let consultas = 0;
+  await page.route(`${api}/suporte/xml/**`, r => {
+    const path = new URL(r.request().url()).pathname; if (path.endsWith('/config')) return r.fulfill({ json: cfg({ configurado: false }) });
+    if (path.endsWith('/certificado')) return r.fulfill({ json: identidade({ uf: null }) });
+    consultas++; return consultas === 1 ? r.fulfill({ status: 503, json: { erro: 'Falha fictícia de conexão' } }) : r.fulfill({ json: { resultados: [{ chave: chave(), status: 'RESUMO', mensagem: 'Resumo liberado' }], baixados: 0, total: 1, arquivoBase64: null, limite, nomeArquivo: 'ficticio.zip', repetidas: 0 } });
+  });
+  await abrir(page); await page.getByLabel('Chaves de acesso', { exact: true }).fill(chave()); await page.getByLabel('Arquivo do certificado', { exact: true }).setInputFiles(arquivo());
+  const iniciar = page.getByRole('button', { name: 'Iniciar download', exact: true }); await expect(iniciar).toBeEnabled(); await iniciar.click(); await expect(page.getByRole('alert')).toContainText('Falha fictícia de conexão'); await expect(iniciar).toBeEnabled(); await expect(page.getByLabel('Chaves de acesso', { exact: true })).toHaveValue(chave());
+  await iniciar.click(); await expect(page.getByRole('alert')).toHaveCount(0); await expect(page.getByRole('complementary', { name: 'Resultado do download', exact: true })).toContainText('Resumo disponível'); expect(consultas).toBe(2);
+});

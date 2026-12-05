@@ -1,6 +1,13 @@
 # Controle de Notas
 
-**Versão 0.6.0 · Em desenvolvimento.**
+**Versão 0.6.1 · Em desenvolvimento.**
+
+O patch **0.6.1** libera a consulta de NF-e após trocar para um certificado que
+não informe UF. O campo UF do cliente foi retirado: o backend usa a UF do
+certificado quando disponível e omite o campo opcional na consulta nacional
+quando ausente. O status informa quando está pronto e a senha padrão aparece
+com oito pontos escuros, sem expor seu valor. Em Ideias, o seletor Mover para
+sai dos cartões; arraste e edição da coluna continuam disponíveis.
 
 A minor **0.6.0** acrescenta a busca de anotações pelo assunto da pergunta: prioriza
 revisadas relevantes e usa rascunhos como sugestões a verificar quando falta uma
@@ -88,7 +95,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.6.0**, publicada na branch de distribuição após autorização do usuário.
+atualmente **0.6.1**, publicada na branch de distribuição após autorização do usuário.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -487,3 +494,5 @@ Validação da 0.5.2: [136 testes de backend, 36 cenários de navegador e builds
 Validação da 0.5.3: [139 testes de backend, 27 cenários de navegador e builds aprovados](VALIDACAO_FORMULARIO_0_5_3.md).
 
 Validação da minor 0.6.0: [148 testes de backend, 40 cenários de navegador e builds aprovados](VALIDACAO_PRIORIDADE_IA_0_6_0.md).
+
+Validação da 0.6.1: [150 testes do backend, 20 cenários de navegador e builds aprovados](VALIDACAO_XML_RETENTATIVA_0_6_1.md).

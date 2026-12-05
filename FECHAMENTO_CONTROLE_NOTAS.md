@@ -1,5 +1,12 @@
 # Fechamento do controle-notass
 
+**Patch 0.6.1:** XML permite nova consulta após trocar para certificado sem UF.
+O campo UF é retirado do formulário e cUFAutor, opcional no esquema nacional,
+pode ser omitido pelo backend. Senha com oito pontos escuros e Ideias sem
+Mover para nos cartões. Testes com certificados fictícios; o usuário confirmou
+retorno real 640 com certificado inadequado, ainda sem confirmação de XML real
+baixado com o certificado correto. Publicação pela política de patches.
+
 **Minor 0.6.0, publicação autorizada em 05/12/2026:** IA busca pelo assunto, prioriza
 revisadas relevantes e apresenta rascunhos como sugestões a verificar quando
 falta orientação revisada adequada. Produtos e clientes permanecem separados.

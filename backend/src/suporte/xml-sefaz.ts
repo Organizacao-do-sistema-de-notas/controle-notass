@@ -24,9 +24,11 @@ export function analisarChaves(valor: unknown) {
   const unicas = [...new Set(linhas)];
   return { validas: unicas.filter(chaveValida), invalidas: unicas.filter(c => !chaveValida(c)), repetidas };
 }
-export function montarEnvelope(cnpj: string, uf: string, chave: string, ambiente: '1' | '2') {
-  if (!cnpjValido(cnpj) || !unidadesFederativas[uf] || !chaveValida(chave)) falhar('Dados da consulta fiscal inválidos.');
-  return `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope"><soap:Body><nfeDistDFeInteresse xmlns="${namespace}"><nfeDadosMsg><distDFeInt xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.01"><tpAmb>${ambiente}</tpAmb><cUFAutor>${unidadesFederativas[uf]}</cUFAutor><CNPJ>${cnpj}</CNPJ><consChNFe><chNFe>${chave}</chNFe></consChNFe></distDFeInt></nfeDadosMsg></nfeDistDFeInteresse></soap:Body></soap:Envelope>`;
+export function montarEnvelope(cnpj: string, uf: string | null | undefined, chave: string, ambiente: '1' | '2') {
+  if (!cnpjValido(cnpj) || (uf != null && !unidadesFederativas[uf]) || !chaveValida(chave)) falhar('Dados da consulta fiscal inválidos.');
+  // cUFAutor é opcional no distDFeInt_v1.01: não inventar a UF do interessado.
+  const autorUf = uf ? `<cUFAutor>${unidadesFederativas[uf]}</cUFAutor>` : '';
+  return `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope"><soap:Body><nfeDistDFeInteresse xmlns="${namespace}"><nfeDadosMsg><distDFeInt xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.01"><tpAmb>${ambiente}</tpAmb>${autorUf}<CNPJ>${cnpj}</CNPJ><consChNFe><chNFe>${chave}</chNFe></consChNFe></distDFeInt></nfeDadosMsg></nfeDistDFeInteresse></soap:Body></soap:Envelope>`;
 }
 export type TransporteSefaz = (envelope: string, certificado: CertificadoA1, ambiente: '1' | '2') => Promise<string>;
 export const transportarSefaz: TransporteSefaz = (envelope, certificado, ambiente) => new Promise((resolver, rejeitar) => {
@@ -101,12 +103,13 @@ export async function baixarXmls(entrada: Record<string, unknown>, transporte: T
   objeto(entrada, ['certificadoId', 'pfxBase64', 'senha', 'chaves', 'uf', 'impressaoConfirmada']);
   const analise = analisarChaves(entrada.chaves);
   if (!analise.validas.length || analise.invalidas.length) falhar('Confira a lista: informe somente chaves válidas de NF-e (modelo 55), uma por linha.');
-  const uf = texto(entrada.uf, 'UF do interessado', 2, true)!;
-  if (!unidadesFederativas[uf]) falhar('Selecione a UF do cliente interessado.');
+  const ufInformada = texto(entrada.uf, 'UF do interessado', 2);
+  if (ufInformada && !unidadesFederativas[ufInformada]) falhar('UF do interessado inválida.');
   const ambiente = process.env.SEFAZ_AMBIENTE || '1';
   if (ambiente !== '1' && ambiente !== '2') falhar('Ambiente SEFAZ inválido no servidor.', 503);
   const certificado = await abrirCertificado(entrada);
   try {
+    const uf = ufInformada || (certificado.uf && unidadesFederativas[certificado.uf] ? certificado.uf : null);
     if (entrada.impressaoConfirmada !== certificado.impressaoDigital) falhar('O certificado mudou. Identifique o CNPJ novamente antes de consultar a SEFAZ.', 409);
     return await emFila(certificado.cnpj, async () => {
       const resultados: ResultadoXml[] = [], arquivos: Record<string, Uint8Array> = {};

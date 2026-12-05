@@ -180,6 +180,23 @@ test('lote ZIP contém XML original e relatório, distingue resumo e interrompe 
   const zip = unzipSync(Buffer.from(lote.arquivoBase64!, 'base64')); assert.equal(strFromU8(zip[`${lista[0]}.xml`]), documento(lista[0])); assert.ok(zip['relatorio.json']); assert.equal(lote.limite.disponiveis, 0);
   const posteriores = await xml.baixarXmls({ pfxBase64, impressaoConfirmada, uf: 'PR', chaves: chave(7) }, async () => { throw Error('Não deve consultar enquanto bloqueado'); }); assert.equal(posteriores.resultados[0].status, 'NAO_CONSULTADO');
 });
+test('cUFAutor é opcional; UF conhecida permanece explícita e UF inválida é recusada', () => {
+  for (const uf of [null, undefined]) { const envelope = xml.montarEnvelope(cnpjFicticio, uf, chave(), '2'); assert.ok(!envelope.includes('cUFAutor')); assert.ok(envelope.includes('<CNPJ>' + cnpjFicticio + '</CNPJ>')); assert.ok(envelope.includes('<consChNFe>')); }
+  assert.ok(xml.montarEnvelope(cnpjFicticio, 'PR', chave(), '2').includes('<cUFAutor>41</cUFAutor>'));
+  assert.throws(() => xml.montarEnvelope(cnpjFicticio, 'ZZ', chave(), '2'), { status: 400 });
+});
+test('certificado sem UF consulta sem campo manual e pode repetir após rejeição 640', async () => {
+  const run = (args: string[], input?: string) => { const r = spawnSync('openssl', args, { cwd: pasta, input, encoding: 'utf8' }); assert.equal(r.status, 0, 'Não gerou certificado fictício sem UF'); };
+  run(['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', 'sem-uf.key', '-out', 'sem-uf.pem', '-days', '2', '-subj', '/C=BR/O=Teste ficticio/CN=Empresa ficticia sem UF', '-addext', 'subjectAltName=otherName:2.16.76.1.3.3;UTF8:' + cnpjFicticio]);
+  run(['pkcs12', '-export', '-in', 'sem-uf.pem', '-inkey', 'sem-uf.key', '-out', 'sem-uf.pfx', '-passout', 'stdin'], 'senha-ficticia\n');
+  const pfx = readFileSync(join(pasta, 'sem-uf.pfx')).toString('base64'), identidade = await certs.identificarCertificado({ pfxBase64: pfx }); assert.equal(identidade.uf, null);
+  // Somente o banco fictício isolado: os registros dos cenários anteriores saem da janela de uma hora.
+  await prisma.consultaXmlSefaz.updateMany({ where: { cnpj: cnpjFicticio }, data: { criadoEm: new Date(Date.now() - 7200000) } });
+  const entrada = { pfxBase64: pfx, impressaoConfirmada: identidade.impressaoDigital, chaves: chave(101) }; let chamadas = 0;
+  const transporte = async (envelope: string) => { chamadas++; assert.ok(!envelope.includes('cUFAutor')); return chamadas === 1 ? resposta('640') : resposta('138', documento(chave(101))); };
+  const rejeitada = await xml.baixarXmls(entrada, transporte, async () => {}); assert.equal(rejeitada.resultados[0].cStat, '640'); assert.equal(rejeitada.limite.disponiveis, 19);
+  const repetida = await xml.baixarXmls(entrada, transporte, async () => {}); assert.equal(repetida.baixados, 1); assert.equal(repetida.limite.disponiveis, 18); assert.equal(chamadas, 2); assert.ok(repetida.arquivoBase64);
+});
 test('cota persistida impede a vigésima primeira consulta mesmo após reiniciar a fila em memória', async () => {
   await prisma.consultaXmlSefaz.updateMany({ where: { cnpj: cnpjFicticio }, data: { criadoEm: new Date(Date.now() - 7200000) } });
   await prisma.consultaXmlSefaz.createMany({ data: Array.from({ length: 20 }, (_, i) => ({ cnpj: cnpjFicticio, chave: chave(i + 20), cStat: '138' })) });

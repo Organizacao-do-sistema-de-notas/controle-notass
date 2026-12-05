@@ -70,7 +70,6 @@ export function Ideias() {
             onDragEnd={() => { setArrastada(null); setDestino(null); }}>
             <h4>{ideia.titulo}</h4>{ideia.descricao && <p>{ideia.descricao}</p>}
             <small>{ideia.autor || 'Sem responsável'} · {new Date(ideia.criadoEm).toLocaleDateString('pt-BR')}</small>
-            <label>Mover para<select aria-label={`Mover ${ideia.titulo}`} disabled={ocupado} value={ideia.estado} onChange={e => void mover(ideia, e.target.value as EstadoIdeia)}>{Object.entries(colunasIdeias).map(([e, r]) => <option key={e} value={e}>{r}</option>)}</select></label>
             <footer><button type="button" className="button secondary" disabled={ocupado} onClick={() => abrir(ideia)}>Editar</button><button type="button" className="button secondary" disabled={ocupado} onClick={() => setExcluir(ideia)}>Excluir</button></footer>
           </article>)}
         </section>;

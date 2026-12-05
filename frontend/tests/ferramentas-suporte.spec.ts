@@ -61,14 +61,19 @@ test('provedor sem chave mostra configuração pendente e não simula resposta',
   await ia.getByRole('textbox').fill('Pergunta fictícia'); await expect(ia.getByRole('button', { name: /Enviar pergunta/ })).toBeDisabled();
   await ia.getByRole('combobox', { name: 'Provedor', exact: true }).selectOption('CLAUDE'); await expect(ia.getByRole('button', { name: /Enviar pergunta/ })).toBeDisabled(); expect(chamadas).toBe(1);
 });
-test('Kanban cria, move por arraste e seleção, persiste e confirma exclusão', async ({ page }, testInfo) => {
+test('Kanban sem Mover para: arraste e edição de coluna persistem e exclusão confirma', async ({ page }, testInfo) => {
   const titulo = `Ideia fictícia UI ${Date.now()}`;
   await abrir(page, 'ideias'); await page.getByRole('button', { name: 'Nova ideia +', exact: true }).click();
   const editor = page.getByRole('dialog', { name: 'Nova ideia', exact: true }); await editor.getByRole('textbox', { name: 'Título', exact: true }).fill(titulo);
   await editor.getByRole('textbox', { name: 'Descrição', exact: true }).fill('Melhoria fictícia para verificar o fluxo.'); await editor.getByRole('button', { name: 'Salvar ideia', exact: true }).click();
   const card = page.locator('.kanban-cartao').filter({ has: page.getByRole('heading', { name: titulo, exact: true }) }); await expect(card).toBeVisible();
   await card.dragTo(page.getByRole('region', { name: 'Em verificação', exact: true })); await expect(page.getByRole('region', { name: 'Em verificação', exact: true }).getByRole('heading', { name: titulo })).toBeVisible();
-  for (const estado of ['EM_PROCESSO', 'CONCLUIDO', 'NAO_IMPLEMENTAVEL']) { await card.getByRole('combobox').selectOption(estado); await expect(card.getByRole('combobox')).toHaveValue(estado); }
+  await expect(card.getByRole('combobox')).toHaveCount(0); await expect(card.getByText('Mover para', { exact: true })).toHaveCount(0);
+  for (const [estado, coluna] of [['EM_PROCESSO', 'Em processo'], ['CONCLUIDO', 'Concluído'], ['NAO_IMPLEMENTAVEL', 'Não será possível implementar']]) {
+    await card.getByRole('button', { name: 'Editar', exact: true }).click(); const editar = page.getByRole('dialog', { name: 'Editar ideia', exact: true });
+    await editar.getByRole('combobox', { name: 'Coluna', exact: true }).selectOption(estado); await editar.getByRole('button', { name: 'Salvar ideia', exact: true }).click(); await expect(editar).toHaveCount(0);
+    await expect(page.getByRole('region', { name: coluna, exact: true }).getByRole('heading', { name: titulo, exact: true })).toBeVisible();
+  }
   await page.reload(); await expect(page.getByRole('region', { name: 'Não será possível implementar', exact: true }).getByRole('heading', { name: titulo })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('kanban.png'), fullPage: true });
   await card.getByRole('button', { name: 'Excluir', exact: true }).click(); const confirmar = page.getByRole('alertdialog', { name: 'Confirmar exclusão', exact: true });

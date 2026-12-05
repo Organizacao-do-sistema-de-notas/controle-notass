@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.6.1 — 05/12/2026
+
+- Remove a UF obrigatória do formulário de XML, que impedia consultar após selecionar um certificado sem essa informação. O backend omite cUFAutor quando não há UF e mantém compatibilidade com a UF explícita antiga.
+- Status orienta o preenchimento e mostra Pronto para consultar, com nova tentativa após erro preservando as chaves. Cotas e bloqueios da SEFAZ continuam respeitados.
+- Placeholder da senha com oito pontos escuros, sem preencher uma senha falsa ou expor a senha padrão do servidor.
+- Retira Mover para dos cartões de ideias, preservando arraste, edição da coluna e confirmação de exclusão.
+- Sem migração ou dependências novas. Publicação pela autorização permanente de patches.
+
 ## 0.6.0 — 05/12/2026
 
 - Busca textual de anotações pelo assunto, considerando título, erro/sintomas e procedimento.

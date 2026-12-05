@@ -114,3 +114,9 @@ Funcionalidade implementada em `minor/0-6-0-prioridade-anotacoes-ia`: busca pelo
 assunto e uso de rascunhos como alternativa às revisadas relevantes. Publicação
 autorizada pelo usuário em 05/12/2026 na distribuição `teste/controle-basico-linux`,
 tag `v0.6.0`. A simplificação do formulário foi publicada antes no patch 0.5.3.
+
+## Retentativa XML e cartões de ideias — patch 0.6.1
+
+Correção do bloqueio indevido por UF ausente no certificado, máscara da senha e
+retirada do seletor Mover para dos cartões. Publicação na distribuição e tag
+`v0.6.1` pela autorização permanente para patches. Sem migração ou dependências.
