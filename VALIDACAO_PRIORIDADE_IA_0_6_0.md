@@ -1,7 +1,8 @@
-# Validação da minor 0.6.0 preparada
+# Validação da minor 0.6.0
 
-Verificações concluídas em 05/12/2026. Publicação pendente; a distribuição segue
-na 0.5.3, que contém a simplificação do formulário publicada separadamente.
+Verificações concluídas em 05/12/2026. Publicação autorizada pelo usuário nessa
+data na distribuição `teste/controle-basico-linux`, tag `v0.6.0`. O formulário
+simplificado foi publicado separadamente no patch 0.5.3.
 
 | Verificação | Resultado |
 | --- | --- |
@@ -38,4 +39,4 @@ da configuração e da formulação na instalação do usuário.
 
 A busca é textual e tem limites documentados em [CONSULTA_IA_ANOTACOES.md](CONSULTA_IA_ANOTACOES.md).
 Sem alteração de schema, migrações, dependências ou backups: permanecem 11
-migrações e 17 tabelas. Nenhuma mudança foi publicada na distribuição nesta etapa.
+migrações e 17 tabelas. A publicação foi autorizada após a apresentação desta entrega validada.

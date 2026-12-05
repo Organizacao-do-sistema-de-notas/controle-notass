@@ -1,12 +1,12 @@
 # Histórico de versões
 
-## 0.6.0 — preparada em 05/12/2026, não publicada
+## 0.6.0 — 05/12/2026
 
 - Busca textual de anotações pelo assunto, considerando título, erro/sintomas e procedimento.
 - Prioriza revisadas relevantes; só envia rascunhos quando falta orientação revisada adequada, identificando-os como sugestões a verificar.
 - Separa produtos e contexto de cliente/versão, reconhece grafias antigas e não mistura Master Web com MasterNew. Sistema pode vir do seletor, da anotação aberta ou de uma menção explícita na pergunta.
 - Painel mostra o produto da consulta e o aviso de sugestão não verificada. Estado das anotações e histórico permanecem intactos.
-- Sem migração ou dependências novas. Publicação da minor aguarda autorização. O patch de formulário 0.5.3 foi publicado separadamente.
+- Sem migração ou dependências novas. Publicação autorizada pelo usuário em 05/12/2026 na distribuição `teste/controle-basico-linux`, tag `v0.6.0`. O patch de formulário 0.5.3 foi publicado separadamente.
 
 ## 0.5.3 — 05/12/2026
 

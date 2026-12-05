@@ -1,8 +1,8 @@
-# Consulta e prioridade das anotações — minor 0.6.0 preparada
+# Consulta e prioridade das anotações — minor 0.6.0
 
-Implementação em `minor/0-6-0-prioridade-anotacoes-ia`, aguardando autorização de
-publicação. A distribuição permanece na 0.5.3, que já contém o formulário
-simplificado, publicado separadamente pela autorização para patches.
+Implementação em `minor/0-6-0-prioridade-anotacoes-ia`. Publicação autorizada pelo
+usuário em 05/12/2026 na distribuição `teste/controle-basico-linux`, tag `v0.6.0`.
+O formulário simplificado foi publicado separadamente no patch 0.5.3.
 
 ## Cadastro
 
@@ -62,6 +62,6 @@ contradizer. Não há escolha silenciosa entre Master Web e MasterNew.
 - Sem novas dependências, migrações, chaves, modelos ou execução de comandos das
   notas. Permanecem 11 migrações e 17 tabelas.
 
-A versão está preparada e testada. A publicação da minor exige autorização do
-usuário, conforme [AGENTS.md](AGENTS.md). Após a publicação, a instalação recebe
-as funções ao executar seu atualizador habitual.
+A versão foi testada e sua publicação autorizada pelo usuário, conforme
+[AGENTS.md](AGENTS.md). A instalação recebe as funções ao executar seu atualizador
+habitual; as credenciais e os dados existentes são preservados.

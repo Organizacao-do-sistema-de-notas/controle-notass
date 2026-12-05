@@ -1,9 +1,9 @@
 # Fechamento do controle-notass
 
-**Minor 0.6.0 preparada, aguardando autorização:** IA busca pelo assunto, prioriza
+**Minor 0.6.0, publicação autorizada em 05/12/2026:** IA busca pelo assunto, prioriza
 revisadas relevantes e apresenta rascunhos como sugestões a verificar quando
 falta orientação revisada adequada. Produtos e clientes permanecem separados.
-A distribuição segue na 0.5.3. Guia: [CONSULTA_IA_ANOTACOES.md](CONSULTA_IA_ANOTACOES.md).
+Distribuição `teste/controle-basico-linux`, tag `v0.6.0`. Guia: [CONSULTA_IA_ANOTACOES.md](CONSULTA_IA_ANOTACOES.md).
 
 **Patch 0.5.3:** formulário simplificado com descrição como solução, erro ou
 sintomas e três sistemas fixos; conteúdo antigo reunido sem perda do histórico.

@@ -108,9 +108,9 @@ os três sistemas informados pelo usuário. Publicação pela política de patch
 com preservação das versões anteriores e dos arquivos de importação. A consulta
 automática da IA com prioridade e rascunhos de reserva fica na minor 0.6.0.
 
-## Prioridade das fontes da IA — minor 0.6.0 preparada
+## Prioridade das fontes da IA — minor 0.6.0
 
-Funcionalidade nova preparada em `minor/0-6-0-prioridade-anotacoes-ia`: busca pelo
-assunto e uso de rascunhos como alternativa às revisadas relevantes. Aguarda
-autorização antes de publicar. A distribuição continua na 0.5.3, que contém a
-simplificação do formulário autorizada como patch.
+Funcionalidade implementada em `minor/0-6-0-prioridade-anotacoes-ia`: busca pelo
+assunto e uso de rascunhos como alternativa às revisadas relevantes. Publicação
+autorizada pelo usuário em 05/12/2026 na distribuição `teste/controle-basico-linux`,
+tag `v0.6.0`. A simplificação do formulário foi publicada antes no patch 0.5.3.

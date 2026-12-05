@@ -1,8 +1,8 @@
 # Base de conhecimento e ferramentas de suporte
 
-**Situação atual:** a distribuição publicada é 0.5.3, com a anotação aberta fornecida à IA (incluindo rascunho identificado), Gemini funcionando e CNPJ do certificado identificado, conforme confirmação do usuário. A minor 0.5.0 teve publicação autorizada pelo usuário em 05/12/2026: cadastro/edição/revisão das notas pela interface, histórico e importação de textos com prévia. As anotações importadas permanecem rascunhos até revisão. Anexos continuam futuros. Guias: [EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md) e [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). As definições abaixo registram as entregas anteriores.
+**Situação atual:** a distribuição publicada é 0.6.0, com a anotação aberta fornecida à IA (incluindo rascunho identificado), Gemini funcionando e CNPJ do certificado identificado, conforme confirmação do usuário. A minor 0.5.0 teve publicação autorizada pelo usuário em 05/12/2026: cadastro/edição/revisão das notas pela interface, histórico e importação de textos com prévia. As anotações importadas permanecem rascunhos até revisão. Anexos continuam futuros. Guias: [EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md) e [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). As definições abaixo registram as entregas anteriores.
 
-A minor 0.6.0 está preparada, aguardando autorização: busca por assunto e prioridade
+A minor 0.6.0 teve publicação autorizada em 05/12/2026: busca por assunto e prioridade
 de revisadas relevantes, com rascunhos como sugestões a verificar. Guia em
 [CONSULTA_IA_ANOTACOES.md](CONSULTA_IA_ANOTACOES.md).
 
