@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sistemasAnotacao } from './sistemas-anotacao';
 import { listarClientes } from './api';
 import type { Cliente } from './types';
 import { ConfirmarExclusao } from './ConfirmarExclusao';
@@ -67,19 +68,20 @@ export function AssistenteIA({ aberto, contexto, aoFechar, leitura }: { leitura:
     <div className="assistente-configuracao"><small>Modelo: <span>{configuracaoAtual?.modelo || 'Carregando...'}</span></small><button type="button" className="assistente-icone" aria-label="Atualizar configuração da IA" title="Atualizar modelo do servidor" disabled={atualizandoConfig} onClick={() => void atualizarConfiguracao()}>↻</button></div>
     {erroConfig && <p role="alert" className="alert error assistente-erro-config">{erroConfig}</p>}
     {leitura.carregando ? <p className="assistente-anotacao" role="status">Carregando a anotação para a próxima pergunta...</p> : leitura.anotacao && <p className="assistente-anotacao" aria-label="Anotação consultada pela IA">Anotação aberta: <strong>{leitura.anotacao.titulo}</strong> · revisão {leitura.anotacao.revisao}{leitura.anotacao.estado === 'RASCUNHO' ? ' · Rascunho' : ' · Revisada'}</p>}
+    <label className="assistente-provedor">Sistema das anotações<select value={sistema} onChange={e => setSistema(e.target.value)} disabled={ocupado || Boolean(conversa?.pendente)}><option value="">{leitura.anotacao ? 'Da anotação aberta' : 'Selecione para consultar anotações...'}</option>{sistemasAnotacao.map(s => <option key={s} value={s}>{s}</option>)}</select></label>
     <div className="assistente-conversa" aria-live="polite" aria-relevant="additions text">
       {!conversa?.mensagens.length && <div className="assistente-apresentacao"><h2>Ajuda enquanto você trabalha</h2><p>Pergunte sobre o sistema ou sobre a anotação aberta. A conversa acompanha você ao trocar de tela.</p></div>}
       {config && !conectado && <p className="assistente-config-aviso">Este provedor ainda não foi conectado. Configure sua chave no servidor para começar a conversar.</p>}
       {conversa?.mensagens.map(m => <article key={m.id} className={`assistente-mensagem mensagem-${m.papel}`}>
         <small>{m.papel === 'usuario' ? 'Você' : m.papel === 'erro' ? 'Solicitação não concluída' : m.provedor === 'OPENAI' ? 'OpenAI' : m.provedor === 'GEMINI' ? 'Gemini' : 'Claude'}</small>
+        {m.fontes?.length && m.fontes.every(f => f.estado === 'RASCUNHO') ? <p className="assistente-sugestao">Sugestão a verificar: fonte ainda não revisada.</p> : null}
         <p>{m.texto}</p>
-        {m.fontes && m.fontes.length > 0 && <div className="assistente-fontes"><strong>Fontes consultadas</strong>{m.fontes.map(f => <span key={f.id}>#{f.id} · {f.titulo} · revisão {f.revisao}{f.estado === 'RASCUNHO' ? ' · Rascunho' : ''}{f.selecionada ? ' · Anotação aberta' : ''}</span>)}</div>}
+        {m.fontes && m.fontes.length > 0 && <div className="assistente-fontes"><strong>Fontes consultadas</strong>{m.fontes.map(f => <span key={f.id}>#{f.id} · {f.titulo} · revisão {f.revisao}{f.estado === 'RASCUNHO' ? ' · Rascunho — sugestão a verificar' : f.estado === 'REVISADO' ? ' · Revisada' : ''}{f.selecionada ? ' · Anotação aberta' : ''}</span>)}</div>}
       </article>)}
       {(ocupado || conversa?.pendente) && <p role="status">Aguardando resposta...</p>}
       {erro && <p role="alert" className="alert error">{erro}</p>}<div ref={fim} />
     </div>
     <details className="assistente-contexto" onToggle={e => setContextoAberto(e.currentTarget.open)}><summary>Contexto técnico (opcional)</summary>
-      <label>Sistema<input maxLength={100} value={sistema} onChange={e => setSistema(e.target.value)} placeholder="Nome do sistema atendido" /></label>
       <label>Versão<input maxLength={100} value={versao} onChange={e => setVersao(e.target.value)} placeholder="Versão aplicável" /></label>
       <label>Cliente<select value={clienteId} onChange={e => setClienteId(e.target.value)}><option value="">Orientações gerais</option>{clientes.map(c => <option key={c.id} value={c.id}>#{c.id} — {c.nome}</option>)}</select></label>
     </details>

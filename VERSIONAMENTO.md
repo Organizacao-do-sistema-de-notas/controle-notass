@@ -107,3 +107,10 @@ Simplificação da interface existente e adaptação da descrição como soluç�
 os três sistemas informados pelo usuário. Publicação pela política de patches,
 com preservação das versões anteriores e dos arquivos de importação. A consulta
 automática da IA com prioridade e rascunhos de reserva fica na minor 0.6.0.
+
+## Prioridade das fontes da IA — minor 0.6.0 preparada
+
+Funcionalidade nova preparada em `minor/0-6-0-prioridade-anotacoes-ia`: busca pelo
+assunto e uso de rascunhos como alternativa às revisadas relevantes. Aguarda
+autorização antes de publicar. A distribuição continua na 0.5.3, que contém a
+simplificação do formulário autorizada como patch.

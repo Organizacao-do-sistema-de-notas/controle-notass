@@ -1,5 +1,10 @@
 # Ferramentas de suporte — minor 0.4.0
 
+**Continuação preparada na minor 0.6.0:** busca por assunto com revisadas prioritárias
+e rascunhos como sugestões a verificar. Aguarda autorização de publicação;
+a distribuição permanece na 0.5.3. [Guia da consulta](CONSULTA_IA_ANOTACOES.md).
+
+
 Implementada em `minor/0-4-0-ferramentas-suporte`. Publicação autorizada pelo
 usuário em 04/12/2026 na distribuição `teste/controle-basico-linux`, com a tag
 `v0.4.0`. A instalação é atualizada pelos scripts existentes com backup.

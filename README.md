@@ -1,6 +1,14 @@
 # Controle de Notas
 
-**Versão 0.5.3 · Em desenvolvimento.**
+**Checkout 0.6.0 preparado · Em desenvolvimento. Distribuição publicada: 0.5.3.**
+
+A minor **0.6.0** prepara a busca de anotações pelo assunto da pergunta: prioriza
+revisadas relevantes e usa rascunhos como sugestões a verificar quando falta uma
+orientação revisada adequada. A busca separa Master Blue, Master Web e MasterNew,
+com sistema escolhido no painel ou identificado pela anotação aberta/pergunta.
+A interface identifica os rascunhos como sugestões não verificadas. Publicação
+pendente de autorização do usuário, conforme a regra de minors. Guia:
+[CONSULTA_IA_ANOTACOES.md](CONSULTA_IA_ANOTACOES.md).
 
 O patch **0.5.3** simplifica as anotações: Descrição / solução concentra o
 procedimento, Erro apresentado ou sintomas descreve o problema e Sistema oferece
@@ -79,7 +87,8 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.5.3**, publicada na branch de distribuição pela política de patches.
+atualmente **0.6.0**, preparada em branch própria. A distribuição permanece na
+**0.5.3** até autorização de publicação da minor.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -476,3 +485,5 @@ Validação da 0.5.1: [build, 33 cenários de navegador e teste contextual da IA
 Validação da 0.5.2: [136 testes de backend, 36 cenários de navegador e builds aprovados](VALIDACAO_IA_ANOTACAO_0_5_2.md).
 
 Validação da 0.5.3: [139 testes de backend, 27 cenários de navegador e builds aprovados](VALIDACAO_FORMULARIO_0_5_3.md).
+
+Validação da minor 0.6.0 preparada: [148 testes de backend, 40 cenários de navegador e builds aprovados](VALIDACAO_PRIORIDADE_IA_0_6_0.md).
