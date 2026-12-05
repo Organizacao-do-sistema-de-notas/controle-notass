@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.5.1 — 05/12/2026
+
+- Excluir anotação fica ao lado de Nova anotação e só é habilitado para a seleção carregada e atual; mantém a confirmação central e o arquivamento.
+- Histórico vira ícone de relógio junto ao título, com identificação por mouse e leitor de tela. Editar fica à direita, com disposição própria em telas menores.
+- Sistema, versão, contexto, revisão, data e origem ficam recolhidos em Informações da anotação, preservando os dados no editor e no histórico.
+- Documentação esclarece a consulta atual da IA: até cinco notas revisadas compatíveis com o contexto técnico informado, sem busca automática pelo texto da pergunta.
+- Sem mudança do contrato da IA, banco ou dependências. Publicação pela autorização permanente para patches.
+
 ## 0.5.0 — 05/12/2026
 
 - Cadastro e edição de anotações na tela do Suporte, com autor, contexto, revisão e salvamento no rodapé visível.

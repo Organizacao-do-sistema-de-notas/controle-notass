@@ -23,8 +23,11 @@ respostas simuladas quando faltam chaves. Modelo e chave ficam no backend.
 O mapa de navegação orienta, por exemplo, a encontrar Criar mensagem no Painel.
 Conteúdo técnico vem somente de anotações revisadas e compatíveis com o sistema,
 versão e cliente informados. As 14 notas importadas como rascunho não são usadas
-automaticamente como instruções revisadas. A revisão dessas notas pela interface
-ainda é uma etapa futura; o contrato de backend já existe.
+automaticamente como instruções revisadas. Desde a 0.5.0, a tela permite editar e
+salvar uma anotação como revisada, informando sistema e versão (ou independência
+de versão). No assistente, preencha o sistema em **Contexto técnico** e a versão
+quando aplicável. A consulta ocorre com esse contexto; ainda não existe busca
+automática de todas as notas pelo texto da pergunta.
 
 O assistente envia ao provedor a pergunta, as últimas 12 mensagens, o contexto
 estruturado e até cinco orientações revisadas. Não captura a tela nem lê campos

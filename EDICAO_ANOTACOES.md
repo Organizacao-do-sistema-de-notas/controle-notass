@@ -20,6 +20,13 @@ usada pela IA continua retornando apenas conteúdos revisados compatíveis com o
 sistema, versão e cliente informados. Importar texto não o aprova para essa consulta.
 Os botões de salvar ficam no rodapé visível durante a rolagem do formulário.
 
+O patch 0.5.1 coloca **Excluir anotação** ao lado de **Nova anotação +**,
+operando somente sobre a nota selecionada e já carregada. O histórico aparece
+como ícone de relógio ao lado do título, com identificação ao passar o mouse e
+para leitores de tela. **Editar anotação** fica à direita. Sistema, versão,
+contexto, revisão, data e origem ficam recolhidos em **Informações da anotação**
+no fim da leitura e continuam disponíveis no formulário e no histórico.
+
 Fechar um formulário alterado pede descarte; cancelar mantém o texto. Durante a
 gravação, os campos e o fechamento ficam bloqueados. Erros mantêm o rascunho.
 Se outro computador tiver alterado a nota, a revisão impede sobrescrever a nova

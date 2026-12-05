@@ -86,3 +86,9 @@ revisar, consultar histórico e importar textos na tela. VERSION e manifests ind
 `teste/controle-basico-linux`, com a tag `v0.5.0`. Os textos privados são aplicados
 posteriormente na instalação Windows, após a atualização local.
 Guia: [EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md).
+
+## Ações e leitura das anotações — patch 0.5.1
+
+Ajuste de usabilidade na edição existente: posição das ações, histórico em ícone
+e dados técnicos recolhidos. Publicação na distribuição e tag `v0.5.1` pela
+autorização permanente do usuário para patches. Sem mudança de IA ou banco.

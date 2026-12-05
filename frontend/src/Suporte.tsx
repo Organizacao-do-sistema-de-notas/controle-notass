@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { listarAnotacoes, obterAnotacao, requisicaoConhecimento, tiposAnotacao, type Anotacao, type CatalogoAnotacoes, type ResumoAnotacao } from "./conhecimento-api";
 import { EditorAnotacao } from './EditorAnotacao';
 import { HistoricoAnotacao } from './HistoricoAnotacao';
@@ -10,20 +10,20 @@ import { textoAnotacao } from "./texto-anotacao";
 function Situacao({ nota }: { nota: ResumoAnotacao }) {
   return <span className={`suporte-situacao ${nota.estado === "REVISADO" ? "revisada" : "rascunho"}`}>{nota.estado === "REVISADO" ? "Revisada" : "Rascunho"}</span>;
 }
-function DetalheAnotacao({ id, atualizacao, aoEditar, aoHistorico, aoExcluir }: { id: number; atualizacao: number; aoEditar: (nota: Anotacao) => void; aoHistorico: (nota: Anotacao) => void; aoExcluir: (nota: Anotacao) => void }) {
+function DetalheAnotacao({ id, atualizacao, aoEditar, aoHistorico, aoCarregar }: { id: number; atualizacao: number; aoEditar: (nota: Anotacao) => void; aoHistorico: (nota: Anotacao) => void; aoCarregar: (id: number, atualizacao: number, nota: Anotacao | null) => void }) {
   const [resposta, setResposta] = useState<{ id: number; nota: Anotacao } | null>(null);
   const [erro, setErro] = useState<{ id: number; mensagem: string } | null>(null);
   const [tentativa, setTentativa] = useState(0);
   useEffect(() => {
     const controle = new AbortController();
-    setResposta(null); setErro(null);
+    setResposta(null); setErro(null); aoCarregar(id, atualizacao, null);
     void obterAnotacao(id, controle.signal).then(nota => {
-      if (!controle.signal.aborted) setResposta({ id, nota });
+      if (!controle.signal.aborted) { setResposta({ id, nota }); aoCarregar(id, atualizacao, nota); }
     }).catch(e => {
       if (!controle.signal.aborted) setErro({ id, mensagem: e instanceof Error ? e.message : "Não foi possível abrir esta anotação." });
     });
     return () => controle.abort();
-  }, [id, atualizacao, tentativa]);
+  }, [id, atualizacao, tentativa, aoCarregar]);
   const nota = resposta?.id === id ? resposta.nota : null;
   if (erro?.id === id) return <div role="alert" className="suporte-vazio">
     <p>{erro.mensagem}</p><button type="button" className="button secondary" onClick={() => setTentativa(v => v + 1)}>Recarregar anotação</button>
@@ -32,21 +32,25 @@ function DetalheAnotacao({ id, atualizacao, aoEditar, aoHistorico, aoExcluir }: 
   const texto = (valor: string) => textoAnotacao(valor, nota.origem);
   return <article className="suporte-leitura" aria-label={texto(nota.titulo)}>
     <div className="suporte-marcadores"><span>{tiposAnotacao[nota.tipo]}</span><Situacao nota={nota} /></div>
-    <div className="suporte-anotacao-acoes"><button type="button" className="button primary" disabled={Boolean(nota.arquivadaEm)} onClick={() => aoEditar(nota)}>Editar anotação</button><button type="button" className="button secondary" onClick={() => aoHistorico(nota)}>Histórico de revisões</button><button type="button" className="button secondary" disabled={Boolean(nota.arquivadaEm)} onClick={() => aoExcluir(nota)}>Excluir anotação</button></div>
-    <h2>{texto(nota.titulo)}</h2>
+    <div className="suporte-anotacao-cabecalho">
+      <div className="suporte-anotacao-titulo"><h2>{texto(nota.titulo)}</h2><button type="button" className="suporte-historico" aria-label="Histórico de revisões" title="Histórico de revisões" onClick={() => aoHistorico(nota)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7" /><path d="M12 7v5l3 2" /></svg></button></div>
+      <button type="button" className="button primary" disabled={Boolean(nota.arquivadaEm)} onClick={() => aoEditar(nota)}>Editar anotação</button>
+    </div>
     {nota.estado === "RASCUNHO" && <p className="suporte-rascunho-aviso">Rascunho: confira as informações antes de utilizá-las no atendimento.</p>}
-    <dl className="suporte-contexto">
-      <div><dt>Sistema</dt><dd>{nota.sistema || "Não informado"}</dd></div>
-      <div><dt>Versão aplicável</dt><dd>{nota.independenteVersao ? "Todas as versões" : nota.versaoSistema || "Não informada"}</dd></div>
-      <div><dt>Contexto</dt><dd>{nota.clienteId === null ? "Orientação geral" : `Cliente #${nota.clienteId}`}</dd></div>
-      <div><dt>Revisão</dt><dd>{nota.revisao}</dd></div>
-    </dl>
     <div className="suporte-texto">{texto(nota.descricao)}</div>
     {nota.etapas.length > 0 && <section><h3>Etapas</h3><ol>{nota.etapas.map((etapa, i) => <li key={i} className="suporte-texto">{texto(etapa)}</li>)}</ol></section>}
     {nota.erro && <section><h3>Erro</h3><div className="suporte-texto">{texto(nota.erro)}</div></section>}
     {nota.solucao && <section><h3>Solução</h3><div className="suporte-texto">{texto(nota.solucao)}</div></section>}
-    <p className="suporte-origem">Atualizada em {new Date(nota.atualizadoEm).toLocaleString("pt-BR")}
-      {nota.origem && ` · Origem: ${nota.origem}${nota.referenciaOrigem ? ` #${nota.referenciaOrigem}` : ""}`}</p>
+    <details className="suporte-informacoes"><summary>Informações da anotação</summary>
+      <dl className="suporte-contexto">
+        <div><dt>Sistema</dt><dd>{nota.sistema || "Não informado"}</dd></div>
+        <div><dt>Versão aplicável</dt><dd>{nota.independenteVersao ? "Todas as versões" : nota.versaoSistema || "Não informada"}</dd></div>
+        <div><dt>Contexto</dt><dd>{nota.clienteId === null ? "Orientação geral" : `Cliente #${nota.clienteId}`}</dd></div>
+        <div><dt>Revisão</dt><dd>{nota.revisao}</dd></div>
+      </dl>
+      <p className="suporte-origem">Atualizada em {new Date(nota.atualizadoEm).toLocaleString("pt-BR")}
+        {nota.origem && ` · Origem: ${nota.origem}${nota.referenciaOrigem ? ` #${nota.referenciaOrigem}` : ""}`}</p>
+    </details>
   </article>;
 }
 
@@ -63,6 +67,9 @@ export function Suporte({ incorporado = false }: { incorporado?: boolean }) {
   const [carregando, setCarregando] = useState(true);
   const [editor, setEditor] = useState<{ nota: Anotacao | null } | null>(null), [historico, setHistorico] = useState<Anotacao | null>(null), [importar, setImportar] = useState(false);
   const [excluir, setExcluir] = useState<{ nota: Anotacao; autor: string } | null>(null), [aviso, setAviso] = useState('');
+  const [notaLida, setNotaLida] = useState<{ id: number; atualizacao: number; nota: Anotacao | null } | null>(null);
+  const receberNota = useCallback((id: number, atualizacao: number, nota: Anotacao | null) => setNotaLida({ id, atualizacao, nota }), []);
+  const notaAtual = notaLida?.id === selecionada && notaLida?.atualizacao === atualizacao ? notaLida.nota : null;
   const chave = JSON.stringify([busca.trim(), tipo, estado, pagina]);
   useEffect(() => {
     const controle = new AbortController();
@@ -102,7 +109,7 @@ export function Suporte({ incorporado = false }: { incorporado?: boolean }) {
       </select></label>
       <button type="button" className="button secondary" disabled={carregando} onClick={() => setAtualizacao(v => v + 1)}>Atualizar anotações</button>
     </section>
-    <div className="anotacao-acoes-pagina"><button type="button" className="button primary" onClick={() => setEditor({ nota: null })}>Nova anotação +</button><button type="button" className="button secondary" onClick={() => setImportar(true)}>Importar textos</button></div>
+    <div className="anotacao-acoes-pagina"><button type="button" className="button primary" onClick={() => setEditor({ nota: null })}>Nova anotação +</button><button type="button" className="button secondary" disabled={!notaAtual || Boolean(notaAtual.arquivadaEm)} onClick={() => { if (notaAtual) setExcluir({ nota: notaAtual, autor: localStorage.getItem('controle-notas-autor') || '' }); }}>Excluir anotação</button><button type="button" className="button secondary" onClick={() => setImportar(true)}>Importar textos</button></div>
     {aviso && <p role="status" className="anotacao-resultado">{aviso}</p>}
     {erroAtual && <p role="alert" className="alert error">{erroAtual}</p>}
     <div className="suporte-conteudo">
@@ -123,7 +130,7 @@ export function Suporte({ incorporado = false }: { incorporado?: boolean }) {
       <section className="panel suporte-detalhe" aria-label="Leitura da anotação" id="suporte-leitura" ref={leitura} tabIndex={-1}>
         {selecionada !== null && <button type="button" className="button secondary suporte-voltar" onClick={() => document.getElementById(`suporte-anotacao-${selecionada}`)?.focus()}>Voltar às anotações</button>}
         {selecionada === null ? <div className="suporte-vazio"><h2>Consulte uma anotação</h2><p>Selecione um título para ler a orientação completa e conferir seu contexto.</p></div>
-          : <DetalheAnotacao id={selecionada} atualizacao={atualizacao} aoEditar={nota => setEditor({ nota })} aoHistorico={setHistorico} aoExcluir={nota => setExcluir({ nota, autor: localStorage.getItem('controle-notas-autor') || '' })} />}
+          : <DetalheAnotacao id={selecionada} atualizacao={atualizacao} aoEditar={nota => setEditor({ nota })} aoHistorico={setHistorico} aoCarregar={receberNota} />}
       </section>
     </div>
     {editor && <EditorAnotacao nota={editor.nota} aoFechar={() => setEditor(null)} aoSalvar={nota => {

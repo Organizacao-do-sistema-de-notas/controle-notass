@@ -1,5 +1,12 @@
 # Fechamento do controle-notass
 
+**Patch 0.5.1:** ações das anotações reorganizadas, histórico como ícone, Editar
+à direita e informações técnicas recolhidas. Excluir opera sobre a seleção
+carregada e mantém a confirmação central. Documentação esclarece que a IA usa
+até cinco notas revisadas quando o contexto técnico é informado. Distribuição
+`teste/controle-basico-linux`, tag `v0.5.1`, pela política de patches do usuário.
+Validação: [33 cenários de navegador, build e teste contextual da IA aprovados](VALIDACAO_ANOTACOES_0_5_1.md).
+
 **Minor 0.5.0, publicação autorizada em 05/12/2026:** edição das anotações,
 criação, revisão, histórico e importação de textos com prévia. Lote privado:
 duas notas novas e atualização do manifesto parcial pelo completo, preservando

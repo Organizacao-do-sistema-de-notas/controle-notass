@@ -137,3 +137,30 @@ test('histórico permite repetir consulta e paginar sem perder as versões antig
   await expect(hist.getByRole('article', { name: 'Conteúdo da revisão 1' })).toContainText('Texto original fictício');
   await hist.getByRole('button', { name: 'Revisões mais recentes', exact: true }).click(); await expect(hist.getByRole('article', { name: 'Conteúdo da revisão 12' })).toBeVisible();
 });
+
+for (const width of [1440, 390]) test(`ações da nota ficam nas posições pedidas e exclusão acompanha a seleção (${width}px)`, async ({ page, request }, info) => {
+  const prefixo = titulo(`ações ${width}`), a = await criar(request, { titulo: prefixo + ' A', sistema: 'Sistema fictício', versaoSistema: '1.0' }), b = await criar(request, { titulo: prefixo + ' B' });
+  await page.setViewportSize({ width, height: 900 }); await abrir(page);
+  const excluir = page.getByRole('button', { name: 'Excluir anotação', exact: true }); await expect(excluir).toBeDisabled();
+  await page.getByRole('searchbox', { name: 'Pesquisar anotações', exact: true }).fill(prefixo);
+  await page.locator(`#suporte-anotacao-${a.id}`).click(); await expect(excluir).toBeEnabled();
+  const leitura = page.getByRole('region', { name: 'Leitura da anotação' }), historico = leitura.getByRole('button', { name: 'Histórico de revisões', exact: true });
+  await expect(leitura.getByRole('button', { name: 'Excluir anotação', exact: true })).toHaveCount(0);
+  await expect(historico).toHaveAttribute('title', 'Histórico de revisões'); await expect(historico.locator('svg')).toBeVisible(); expect(await historico.innerText()).toBe('');
+  await expect(leitura.getByText('Sistema fictício', { exact: true })).not.toBeVisible();
+  await leitura.getByText('Informações da anotação', { exact: true }).click(); await expect(leitura.getByText('Sistema fictício', { exact: true })).toBeVisible();
+  await leitura.getByText('Informações da anotação', { exact: true }).click();
+  const novoBox = await page.getByRole('button', { name: 'Nova anotação +', exact: true }).boundingBox(), excluirBox = await excluir.boundingBox();
+  expect(novoBox).toBeTruthy(); expect(excluirBox).toBeTruthy(); expect(excluirBox!.x).toBeGreaterThan(novoBox!.x); expect(Math.abs(excluirBox!.y - novoBox!.y)).toBeLessThan(2);
+  const editarBox = await leitura.getByRole('button', { name: 'Editar anotação', exact: true }).boundingBox(), cabecalhoBox = await leitura.locator('.suporte-anotacao-cabecalho').boundingBox(); expect(Math.abs(editarBox!.x + editarBox!.width - cabecalhoBox!.x - cabecalhoBox!.width)).toBeLessThan(2);
+  await leitura.scrollIntoViewIfNeeded(); await page.screenshot({ path: info.outputPath(`anotacoes-${width}.png`), fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  let iniciou = false, liberar!: () => void; const portao = new Promise<void>(resolve => { liberar = resolve; });
+  await page.route(`${api}/anotacoes/${b.id}`, async rota => { iniciou = true; await portao; await rota.continue(); });
+  await page.locator(`#suporte-anotacao-${b.id}`).click(); await expect.poll(() => iniciou).toBe(true); await expect(excluir).toBeDisabled();
+  liberar(); await expect(excluir).toBeEnabled(); await excluir.click();
+  const dialog = page.getByRole('alertdialog', { name: 'Confirmar exclusão', exact: true }); await expect(dialog).toContainText(b.titulo); await expect(dialog).not.toContainText(a.titulo);
+  await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  await page.getByRole('searchbox', { name: 'Pesquisar anotações', exact: true }).fill('Sem resultados fictícios'); await expect(excluir).toBeDisabled();
+  expect((await (await request.get(`${api}/anotacoes/${a.id}`)).json()).arquivadaEm).toBeNull(); expect((await (await request.get(`${api}/anotacoes/${b.id}`)).json()).arquivadaEm).toBeNull();
+});

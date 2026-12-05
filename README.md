@@ -1,6 +1,13 @@
 # Controle de Notas
 
-**Versão 0.5.0 · Em desenvolvimento.**
+**Versão 0.5.1 · Em desenvolvimento.**
+
+O patch **0.5.1** reorganiza as ações das anotações: Excluir ao lado de Nova
+anotação, histórico como ícone e Editar à direita. Os dados técnicos ficam
+recolhidos em Informações da anotação. A exclusão acompanha a seleção carregada.
+A IA continua consultando até cinco anotações revisadas compatíveis quando o
+sistema é informado em Contexto técnico; a busca automática pelo texto da
+pergunta ainda não está implementada.
 
 A minor **0.5.0** acrescenta criação e edição de anotações na tela do Suporte,
 com histórico de revisões e importação de textos com prévia. O lote privado de
@@ -59,7 +66,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.5.0**, publicada na branch de distribuição após autorização do usuário.
+atualmente **0.5.1**, publicada na branch de distribuição pela política de patches.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -450,3 +457,5 @@ Validação da 0.4.1: [build e 30 cenários de navegador aprovados](VALIDACAO_XM
 Validação da 0.4.2: [122 testes do backend, 11 cenários do navegador e builds aprovados](VALIDACAO_GEMINI_0_4_2.md). O usuário confirmou IA e identificação do CNPJ; o teste real de baixar XML ficou para quando houver uma chave disponível.
 
 Validação da 0.5.0: [129 testes do backend, 117 cenários do navegador e builds aprovados](VALIDACAO_EDICAO_ANOTACOES_0_5_0.md).
+
+Validação da 0.5.1: [build, 33 cenários de navegador e teste contextual da IA aprovados](VALIDACAO_ANOTACOES_0_5_1.md).
