@@ -1,7 +1,9 @@
-# Edição das anotações — minor 0.5.0 preparada
+# Edição das anotações — minor 0.5.0
 
-Implementação em `minor/0-5-0-edicao-anotacoes`, aguardando autorização de
-publicação. A distribuição permanece na 0.4.2 até essa autorização.
+Implementação em `minor/0-5-0-edicao-anotacoes`. Publicação autorizada pelo usuário
+em 05/12/2026 na distribuição `teste/controle-basico-linux`, tag `v0.5.0`.
+A instalação Windows recebe as funções após a execução do atualizador; o lote
+de textos é aplicado em seguida pela tela de importação.
 
 ## Usar a tela
 
@@ -76,7 +78,7 @@ Depois da publicação e atualização da instalação Windows:
 4. Confira o autor e clique em **Importar anotações**.
 5. Abra o manifesto e confira a versão antiga em **Histórico de revisões**.
 
-O pacote privado terá também alternativa PowerShell para recriar o JSON em Downloads,
+O pacote privado tem também alternativa PowerShell para recriar o JSON em Downloads,
 pois o usuário relatou falhas ao baixar artefatos. Se preferir usar os três TXT
 originais, selecione manualmente a anotação parcial como destino do manifesto.
 O arquivo das 14 notas da etapa anterior mantém o formato 1 e o importador CLI;

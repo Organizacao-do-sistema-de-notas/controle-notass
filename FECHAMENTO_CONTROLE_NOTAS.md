@@ -1,10 +1,11 @@
 # Fechamento do controle-notass
 
-**Minor 0.5.0 preparada em 05/12/2026, publicação pendente:** edição das anotações,
+**Minor 0.5.0, publicação autorizada em 05/12/2026:** edição das anotações,
 criação, revisão, histórico e importação de textos com prévia. Lote privado:
 duas notas novas e atualização do manifesto parcial pelo completo, preservando
 a primeira revisão. Aplicação na instalação Windows pendente. Guia em
-[EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md). A distribuição permanece na 0.4.2.
+[EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md). Distribuição `teste/controle-basico-linux`,
+tag `v0.5.0`.
 Validação: [129 testes de backend, 117 cenários de navegador e builds aprovados](VALIDACAO_EDICAO_ANOTACOES_0_5_0.md).
 
 **Patch 0.4.2:** Gemini 3.5 Flash Lite como padrão; o usuário confirmou que a

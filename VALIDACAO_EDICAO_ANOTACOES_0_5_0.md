@@ -1,7 +1,7 @@
-# Validação da minor 0.5.0 preparada
+# Validação da minor 0.5.0
 
-Verificações concluídas em 05/12/2026. Publicação pendente da autorização prevista
-para minors; distribuição permanece na 0.4.2.
+Verificações concluídas em 05/12/2026. O usuário autorizou a publicação da minor
+nessa data na distribuição `teste/controle-basico-linux`, tag `v0.5.0`.
 
 | Verificação | Resultado |
 | --- | --- |

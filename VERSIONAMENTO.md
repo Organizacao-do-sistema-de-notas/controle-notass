@@ -78,10 +78,11 @@ O pedido de layout e seleção local ajusta funções existentes da 0.4.0. O pat
 
 Correção do modelo padrão indisponível para novos usuários e do diagnóstico da integração, com manutenção da preferência explícita. A distribuição segue a autorização permanente para patches, com tag v0.4.2. Sem migração ou alteração de dependências.
 
-## Edição de anotações — minor 0.5.0 preparada
+## Edição de anotações — minor 0.5.0
 
 Nova funcionalidade implementada em `minor/0-5-0-edicao-anotacoes`: criar, editar,
 revisar, consultar histórico e importar textos na tela. VERSION e manifests indicam
-0.5.0 neste checkout; a distribuição permanece em 0.4.2 até autorização explícita
-para publicar. Os textos privados são aplicados posteriormente na instalação Windows.
+0.5.0 neste checkout. O usuário autorizou em 05/12/2026 publicar na distribuição
+`teste/controle-basico-linux`, com a tag `v0.5.0`. Os textos privados são aplicados
+posteriormente na instalação Windows, após a atualização local.
 Guia: [EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md).
