@@ -1,6 +1,14 @@
 # Controle de Notas
 
-**Versão 0.4.2 · Em desenvolvimento.**
+**Checkout 0.5.0 preparado · Em desenvolvimento. Distribuição publicada: 0.4.2.**
+
+A minor **0.5.0** prepara a criação e edição de anotações na tela do Suporte,
+com histórico de revisões e importação de textos com prévia. O lote privado de
+05/12/2026 contém duas anotações novas e o manifesto completo, que atualiza a
+anotação parcial conservando sua versão anterior. Aplicação dos textos na
+instalação Windows pendente da publicação e importação local. A distribuição
+aguarda autorização do usuário, conforme a regra de minors.
+Guia: [EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md).
 
 O patch **0.4.2** atualiza o modelo padrão do Gemini para `gemini-3.5-flash-lite`.
 O Google recusou `gemini-2.5-flash-lite` para novos usuários, embora ele ainda aparecesse
@@ -51,7 +59,8 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.4.2**, publicada na branch de distribuição.
+atualmente **0.5.0**, preparada em branch própria. A branch de distribuição continua
+na **0.4.2** até a autorização de publicação da minor.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -440,3 +449,5 @@ Validação da 0.4.0: [113 testes do backend, 98 cenários do navegador e 11 tes
 Validação da 0.4.1: [build e 30 cenários de navegador aprovados](VALIDACAO_XML_IDENTIDADE_0_4_1.md).
 
 Validação da 0.4.2: [122 testes do backend, 11 cenários do navegador e builds aprovados](VALIDACAO_GEMINI_0_4_2.md). O usuário confirmou IA e identificação do CNPJ; o teste real de baixar XML ficou para quando houver uma chave disponível.
+
+Validação da 0.5.0 preparada: [129 testes do backend, 117 cenários do navegador e builds aprovados](VALIDACAO_EDICAO_ANOTACOES_0_5_0.md).

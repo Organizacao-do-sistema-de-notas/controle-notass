@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 0.5.0 — preparada em 05/12/2026, não publicada
+
+- Cadastro e edição de anotações na tela do Suporte, com autor, contexto, revisão e salvamento no rodapé visível.
+- Histórico completo por versão, rascunhos preservados após falha ou conflito e confirmação antes de descartar. Exclusão arquiva com a confirmação central.
+- Importação de TXT/JSON com prévia, destino por anotação ou origem, aplicação atômica e repetição sem duplicar ou apagar edições posteriores.
+- Lote privado com duas anotações novas e atualização do manifesto parcial pelo procedimento completo; aplicação no Windows ainda pendente. Textos reais fora do Git e dos testes.
+- Escrita mantém exemplos literais do Excel e conserva os dados originais de campos não alterados. Sem migração ou novas dependências.
+- Publicação na distribuição aguarda autorização, conforme a política de minors.
+
 ## 0.4.2 — 04/12/2026
 
 - Padrão do Gemini passa a `gemini-3.5-flash-lite`, conforme indicação do Google após recusar `gemini-2.5-flash-lite` para novos usuários. Funcionamento confirmado pelo usuário em sua instalação.

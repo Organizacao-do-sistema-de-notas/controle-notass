@@ -1,0 +1,139 @@
+import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
+import { textoAnotacao, textoAnotacaoParaGravar } from '../src/texto-anotacao';
+const api = 'http://127.0.0.1:3010/conhecimento';
+const titulo = (s: string) => `Codex edição fictícia ${s} ${Date.now()}`;
+async function abrir(page: Page) {
+  await page.addInitScript(() => { localStorage.setItem('controle-notas-area', 'suporte'); localStorage.setItem('controle-notas-autor', 'Operador fictício'); });
+  await page.goto('/');
+}
+async function criar(request: APIRequestContext, d: object = {}) {
+  const r = await request.post(api + '/anotacoes', { data: { titulo: titulo('anotação'), descricao: 'Texto original fictício', autor: 'Autor anterior', ...d } }); expect(r.status()).toBe(201); return r.json();
+}
+async function selecionar(page: Page, n: {id: number; titulo: string}) {
+  await page.getByRole('searchbox', { name: 'Pesquisar anotações', exact: true }).fill(n.titulo);
+  await page.locator(`#suporte-anotacao-${n.id}`).click();
+  await expect(page.getByRole('button', { name: 'Editar anotação', exact: true })).toBeVisible();
+}
+for (const width of [1440, 390]) test(`criar, editar, revisar e consultar versão anterior (${width}px)`, async ({ page, request }, info) => {
+  await page.setViewportSize({ width, height: 900 }); await abrir(page);
+  await page.getByRole('button', { name: 'Nova anotação +', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'Nova anotação', exact: true }), nome = titulo(`nova ${width}`);
+  await editor.getByRole('textbox', { name: 'Título', exact: true }).fill(nome);
+  await editor.getByRole('textbox', { name: 'Descrição ou orientação', exact: true }).fill('Descrição fictícia\nSegunda linha');
+  await expect(editor.getByRole('button', { name: 'Salvar como revisada', exact: true })).toBeDisabled();
+  await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
+  await expect(editor).toHaveCount(0);
+  const leitura = page.getByRole('region', { name: 'Leitura da anotação' });
+  await expect(leitura.getByRole('heading', { name: nome, exact: true })).toBeVisible();
+  const lista = await (await request.get(api + '/anotacoes?busca=' + encodeURIComponent(nome))).json(), id = lista.itens[0].id;
+  await leitura.getByRole('button', { name: 'Editar anotação', exact: true }).click();
+  const editar = page.getByRole('dialog', { name: 'Editar anotação', exact: true });
+  await editar.getByRole('textbox', { name: 'Descrição ou orientação', exact: true }).fill('Orientação corrigida fictícia');
+  await editar.getByRole('textbox', { name: 'Sistema', exact: true }).fill('Produto fictício');
+  await editar.getByRole('textbox', { name: 'Versão aplicável', exact: true }).fill('1.0');
+  await editar.getByRole('textbox', { name: 'Título', exact: true }).scrollIntoViewIfNeeded();
+  await expect(editar.getByRole('button', { name: 'Salvar como revisada', exact: true })).toBeInViewport();
+  await page.screenshot({ path: info.outputPath(`editor-${width}.png`) });
+  expect(await editar.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await editar.getByRole('button', { name: 'Salvar como revisada', exact: true }).click();
+  await expect(editar).toHaveCount(0); await expect(leitura.getByText('Revisada', { exact: true })).toBeVisible();
+  const atual = await (await request.get(`${api}/anotacoes/${id}`)).json(); expect(atual.revisao).toBe(2); expect(atual.estado).toBe('REVISADO');
+  await leitura.getByRole('button', { name: 'Histórico de revisões', exact: true }).click();
+  const hist = page.getByRole('dialog', { name: 'Histórico da anotação', exact: true });
+  await hist.getByRole('button', { name: 'Revisão 1 · Operador fictício', exact: true }).click();
+  await expect(hist.getByRole('article', { name: 'Conteúdo da revisão 1' })).toContainText('Descrição fictícia');
+  await expect(hist.getByRole('article', { name: 'Conteúdo da revisão 1' })).not.toContainText('Orientação corrigida');
+  await hist.getByRole('button', { name: 'Fechar histórico da anotação', exact: true }).click();
+  const consulta = await (await request.get(api + '/consulta?sistema=Produto%20fict%C3%ADcio&versaoSistema=1.0')).json(); expect(consulta.itens.some((n: {id: number}) => n.id === id)).toBe(true);
+});
+
+test('erro e conflito mantêm o rascunho; fechar e carregar outra versão exigem descarte explícito', async ({ page, request }) => {
+  const n = await criar(request); await abrir(page); await selecionar(page, n); await page.getByRole('button', { name: 'Editar anotação', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'Editar anotação', exact: true }), campo = editor.getByRole('textbox', { name: 'Descrição ou orientação', exact: true });
+  await campo.fill('Rascunho local fictício');
+  page.once('dialog', d => d.dismiss()); await editor.getByRole('button', { name: 'Fechar editar anotação', exact: true }).click(); await expect(campo).toHaveValue('Rascunho local fictício');
+  let falhar = true;
+  await page.route(`${api}/anotacoes/${n.id}`, rota => rota.request().method() === 'PATCH' && falhar ? rota.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ erro: 'Falha fictícia de gravação' }) }) : rota.continue());
+  await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click(); await expect(editor.getByRole('alert')).toContainText('Falha fictícia de gravação'); await expect(campo).toHaveValue('Rascunho local fictício');
+  falhar = false; expect((await request.patch(`${api}/anotacoes/${n.id}`, { data: { revisaoAnterior: 1, autor: 'Computador B', descricao: 'Versão do servidor' } })).ok()).toBe(true);
+  await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click(); await expect(editor.getByRole('alert')).toContainText('Outro computador'); await expect(campo).toHaveValue('Rascunho local fictício');
+  page.once('dialog', d => d.dismiss()); await editor.getByRole('button', { name: 'Carregar versão salva', exact: true }).click(); await expect(campo).toHaveValue('Rascunho local fictício');
+  page.once('dialog', d => d.accept()); await editor.getByRole('button', { name: 'Carregar versão salva', exact: true }).click(); await expect(campo).toHaveValue('Versão do servidor');
+  await campo.fill('Versão reconciliada'); await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click(); await expect(editor).toHaveCount(0);
+  expect((await (await request.get(`${api}/anotacoes/${n.id}`)).json()).revisao).toBe(3);
+});
+
+test('guardar sem mudar conserva dados Excel; edição preserva exemplos literais e etapas com várias linhas', async ({ page, request }) => {
+  const n = await criar(request, { origem: 'planilha:Problemas', referenciaOrigem: titulo('origem'), descricao: 'Linha A_x000D_\nLinha B', etapas: ['Um_x000D_Dois'], erro: 'Exemplo _x005F_x000D_' });
+  await abrir(page); await selecionar(page, n);
+  await page.getByRole('button', { name: 'Editar anotação', exact: true }).click(); let editor = page.getByRole('dialog', { name: 'Editar anotação', exact: true });
+  await expect(editor.getByRole('textbox', { name: 'Descrição ou orientação', exact: true })).toHaveValue('Linha A\nLinha B');
+  await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click(); await expect(editor).toHaveCount(0);
+  expect(await (await request.get(`${api}/anotacoes/${n.id}`)).json()).toEqual(n);
+  await page.getByRole('button', { name: 'Editar anotação', exact: true }).click(); editor = page.getByRole('dialog', { name: 'Editar anotação', exact: true });
+  await editor.getByRole('textbox', { name: 'Descrição ou orientação', exact: true }).fill('Literal _x000D_ e _x005F_x000A_\nLinha nova');
+  await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click(); await expect(editor).toHaveCount(0);
+  const atual = await (await request.get(`${api}/anotacoes/${n.id}`)).json(); expect(atual.etapas).toEqual(n.etapas); expect(atual.erro).toBe(n.erro);
+  expect(textoAnotacao(atual.descricao, atual.origem)).toBe('Literal _x000D_ e _x005F_x000A_\nLinha nova');
+});
+
+test('pacote de três textos mostra prévia, completa o destino e permite repetir sem duplicação', async ({ page, request }) => {
+  const antiga = await criar(request), fonte = titulo('pacote');
+  const pacote = { versaoFormato: 2, registros: [0, 1, 2].map(i => ({ origem: fonte, referenciaOrigem: String(i), dados: { titulo: `${fonte} ${i}`, descricao: `Conteúdo fictício completo ${i}`, tipo: 'PROCEDIMENTO' }, ...(i === 1 ? { destino: { id: antiga.id } } : {}) })) };
+  await abrir(page); await page.getByRole('button', { name: 'Importar textos', exact: true }).click();
+  let dialog = page.getByRole('dialog', { name: 'Importar anotações de texto', exact: true });
+  await dialog.getByLabel('Arquivos de anotações', { exact: true }).setInputFiles({ name: 'pacote-ficticio.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pacote)) });
+  await expect(dialog.getByText('2 nova(s) · 1 atualização(ões) · 0 já importada(s) · 0 conflito(s)', { exact: true })).toBeVisible();
+  expect((await (await request.get(`${api}/anotacoes/${antiga.id}`)).json()).revisao).toBe(1);
+  await dialog.getByRole('button', { name: 'Importar anotações', exact: true }).click(); await expect(dialog).toHaveCount(0);
+  const atual = await (await request.get(`${api}/anotacoes/${antiga.id}`)).json(); expect(atual.titulo).toBe(fonte + ' 1'); expect(atual.revisao).toBe(2); expect(atual.estado).toBe('RASCUNHO');
+  const historico = await (await request.get(`${api}/anotacoes/${antiga.id}/revisoes`)).json(); expect(historico.itens[1].conteudo).toEqual(antiga);
+  await page.getByRole('button', { name: 'Importar textos', exact: true }).click(); dialog = page.getByRole('dialog', { name: 'Importar anotações de texto', exact: true });
+  await dialog.getByLabel('Arquivos de anotações', { exact: true }).setInputFiles({ name: 'pacote-ficticio.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pacote)) });
+  await expect(dialog.getByText('0 nova(s) · 0 atualização(ões) · 3 já importada(s) · 0 conflito(s)', { exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Importar anotações', exact: true }).click(); await expect(dialog).toHaveCount(0);
+  expect((await (await request.get(api + '/anotacoes?busca=' + encodeURIComponent(fonte))).json()).total).toBe(3);
+  expect((await (await request.get(`${api}/anotacoes/${antiga.id}`)).json()).revisao).toBe(2);
+});
+
+test('TXT Windows permite escolher anotação existente; SQL e HTML continuam texto; destino ausente bloqueia lote', async ({ page, request }) => {
+  const antiga = await criar(request); await abrir(page); await page.getByRole('button', { name: 'Importar textos', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Importar anotações de texto', exact: true }), nome = titulo('TXT');
+  await dialog.getByLabel('Arquivos de anotações', { exact: true }).setInputFiles({ name: `${nome}.txt`, mimeType: 'text/plain', buffer: Buffer.from('Orienta\xe7\xe3o fict\xedcia\r\nSELECT teste;\r\n<img src=x onerror="window.injetou=true">', 'latin1') });
+  await dialog.getByRole('searchbox', { name: 'Pesquisar anotação para atualizar', exact: true }).fill(antiga.titulo);
+  const destino = dialog.getByRole('combobox', { name: `Destino de ${nome}`, exact: true }); await expect(destino).toBeEnabled(); await expect(destino.locator(`option[value="${antiga.id}"]`)).toHaveCount(1); await destino.selectOption(String(antiga.id));
+  await dialog.getByRole('button', { name: 'Conferir prévia', exact: true }).click(); await expect(dialog.getByText('0 nova(s) · 1 atualização(ões) · 0 já importada(s) · 0 conflito(s)', { exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Importar anotações', exact: true }).click(); await expect(dialog).toHaveCount(0);
+  const leitura = page.getByRole('region', { name: 'Leitura da anotação' }); await expect(leitura).toContainText('Orientação fictícia'); await expect(leitura).toContainText('SELECT teste;'); expect(await page.evaluate(() => (window as any).injetou)).toBeUndefined(); expect(await leitura.locator('img').count()).toBe(0);
+  await page.getByRole('button', { name: 'Importar textos', exact: true }).click();
+  await dialog.getByLabel('Arquivos de anotações', { exact: true }).setInputFiles({ name: 'destino-ficticio.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ versaoFormato: 2, registros: [{ origem: nome, referenciaOrigem: 'x', dados: { titulo: 'Ausente', descricao: 'Texto fictício' }, destino: { id: 2147483647 } }] })) });
+  await expect(dialog.getByText('A anotação a atualizar não foi encontrada. Nada será duplicado.', { exact: true })).toBeVisible(); await expect(dialog.getByRole('button', { name: 'Importar anotações', exact: true })).toBeDisabled();
+});
+
+test('exclusão central pode ser cancelada; confirmar arquiva e conserva revisões', async ({ page, request }) => {
+  const n = await criar(request); await abrir(page); await selecionar(page, n);
+  await page.getByRole('button', { name: 'Excluir anotação', exact: true }).click(); const dialog = page.getByRole('alertdialog', { name: 'Confirmar exclusão', exact: true });
+  await expect(dialog.getByRole('button', { name: 'Excluir', exact: true })).toHaveCSS('background-color', 'rgb(220, 21, 31)');
+  await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click(); expect((await (await request.get(`${api}/anotacoes/${n.id}`)).json()).arquivadaEm).toBeNull();
+  await page.getByRole('button', { name: 'Excluir anotação', exact: true }).click(); await dialog.getByRole('button', { name: 'Excluir', exact: true }).click(); await expect(dialog).toHaveCount(0);
+  const atual = await (await request.get(`${api}/anotacoes/${n.id}`)).json(); expect(atual.arquivadaEm).toBeTruthy(); expect(atual.revisao).toBe(2);
+  expect((await (await request.get(`${api}/anotacoes/${n.id}/revisoes`)).json()).total).toBe(2);
+});
+
+test('codificação de escrita evita interpretar exemplos literais do Excel novamente', () => {
+  for (const texto of ['A\nB', 'Literal _x000D_ e _x000a_', '_x005F_x000D_', '_x005f__x005F_', 'C:\\diretorio\\arquivo.txt', '<script>apenas texto</script>']) expect(textoAnotacao(textoAnotacaoParaGravar(texto, 'planilha:Problemas'), 'planilha:Problemas')).toBe(texto);
+  expect(textoAnotacaoParaGravar('_x000D_', 'manual')).toBe('_x000D_');
+});
+
+test('histórico permite repetir consulta e paginar sem perder as versões antigas', async ({ page, request }) => {
+  const n = await criar(request);
+  for (let i = 1; i <= 11; i++) expect((await request.patch(`${api}/anotacoes/${n.id}`, { data: { autor: 'Revisor fictício', revisaoAnterior: i, descricao: `Conteúdo da revisão ${i + 1}` } })).ok()).toBe(true);
+  await abrir(page); await selecionar(page, n); let falhar = true;
+  await page.route(`${api}/anotacoes/${n.id}/revisoes?*`, rota => falhar ? rota.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ erro: 'Falha fictícia no histórico' }) }) : rota.continue());
+  await page.getByRole('button', { name: 'Histórico de revisões', exact: true }).click(); const hist = page.getByRole('dialog', { name: 'Histórico da anotação', exact: true });
+  await expect(hist.getByRole('alert')).toContainText('Falha fictícia no histórico'); falhar = false; await hist.getByRole('button', { name: 'Recarregar histórico', exact: true }).click();
+  await expect(hist.getByRole('article', { name: 'Conteúdo da revisão 12' })).toContainText('Conteúdo da revisão 12');
+  await hist.getByRole('button', { name: 'Revisões anteriores', exact: true }).click(); await hist.getByRole('button', { name: 'Revisão 1 · Autor anterior', exact: true }).click();
+  await expect(hist.getByRole('article', { name: 'Conteúdo da revisão 1' })).toContainText('Texto original fictício');
+  await hist.getByRole('button', { name: 'Revisões mais recentes', exact: true }).click(); await expect(hist.getByRole('article', { name: 'Conteúdo da revisão 12' })).toBeVisible();
+});

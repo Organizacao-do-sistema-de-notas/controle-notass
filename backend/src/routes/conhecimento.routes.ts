@@ -4,6 +4,7 @@ import { Prisma } from '../../generated/prisma/client.ts';
 import { obterId } from '../utils/validacao-cliente.ts';
 import { autor, campos, ErroAnotacao, objeto, revisao, texto, validarDados } from '../conhecimento/validacao.ts';
 import * as servico from '../conhecimento/servico.ts';
+import { previaPacote, aplicarPacote } from '../conhecimento/pacotes-texto.ts';
 
 export const conhecimentoRouter = Router();
 const id = (req: Request) => {
@@ -14,6 +15,8 @@ const id = (req: Request) => {
 const tratar = (acao: RequestHandler): RequestHandler => (req, res, next) => { Promise.resolve().then(() => acao(req, res, next)).catch(next); };
 conhecimentoRouter.get('/anotacoes', tratar(async (req, res) => { res.json(await servico.listar(req.query)); }));
 conhecimentoRouter.get('/consulta', tratar(async (req, res) => { res.json(await servico.consultar(req.query)); }));
+conhecimentoRouter.post('/pacotes-texto/previa', tratar(async (req, res) => { res.json(await previaPacote(req.body)); }));
+conhecimentoRouter.post('/pacotes-texto/aplicar', tratar(async (req, res) => { res.json(await aplicarPacote(req.body)); }));
 conhecimentoRouter.post('/anotacoes', tratar(async (req, res) => {
   const corpo = objeto(req.body, [...campos, 'autor']);
   const quem = autor(corpo.autor);

@@ -47,3 +47,21 @@
   .suporte-filtros { display: grid; grid-template-columns: minmax(0, 1fr); }
   .suporte-catalogo, .suporte-detalhe { padding: 14px; }
 }
+
+.anotacao-acoes-pagina, .suporte-anotacao-acoes { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 18px; }
+.suporte-anotacao-acoes { margin:16px 0 0; }.suporte-anotacao-acoes .button { font-size:12px; padding:8px 12px; }
+.anotacao-resultado { color:#126540; background:#e9f8ef; border:1px solid #b9e5cb; border-radius:10px; padding:12px 16px; font-size:13px; }
+.suporte-modal:has(.anotacao-editor), .suporte-modal:has(.anotacao-historico), .suporte-modal:has(.anotacao-importacao) { width:min(960px, calc(100vw - 28px)); }
+.anotacao-editor fieldset { display:grid; gap:16px; min-width:0; padding:0; margin:0; border:0; }.anotacao-editor label { font-size:13px; color:#415976; font-weight:650; }
+.anotacao-editor input, .anotacao-editor select, .anotacao-editor textarea { width:100%; min-width:0; box-sizing:border-box; }.anotacao-editor textarea { resize:vertical; }
+.anotacao-editor .suporte-checkbox input { width:16px; height:16px; min-height:16px; }.anotacao-editor .suporte-checkbox { display:flex; font-size:12px; font-weight:500; }
+.anotacao-editor .anotacao-importar-txt { font-size:11px; }.anotacao-importar-txt input, .anotacao-importacao input[type=file] { height:auto; padding:12px; max-width:100%; box-sizing:border-box; }
+.anotacao-editor-ajuda, .anotacao-editor-origem { margin:0; color:#72849c; font-size:12px; line-height:1.7; overflow-wrap:anywhere; }
+.suporte-modal .anotacao-editor-salvar { position:sticky; z-index:2; bottom:-24px; display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin:10px -4px -24px; padding:16px 4px 22px; border-top:1px solid #dce6f1; background:white; box-shadow:0 -8px 15px #29436305; }
+.anotacao-revisoes { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0; }.anotacao-revisoes button[aria-pressed=true] { background:#e7eeff; border-color:#366cff; color:#204ca8; }
+.anotacao-historico article { border:1px solid #dce6f2; border-radius:12px; padding:18px; }.anotacao-historico h3 { margin-top:0; overflow-wrap:anywhere; }.anotacao-historico .suporte-texto { overflow-wrap:anywhere; }
+.anotacao-autor-exclusao { display:grid; gap:8px; font-size:13px; margin-top:16px; }.anotacao-autor-exclusao input { width:100%; box-sizing:border-box; }
+.anotacao-importacao { display:grid; gap:18px; font-size:13px; }.anotacao-importacao > p { margin:0; color:#61768f; line-height:1.7; }.anotacao-importacao label { display:grid; gap:8px; }.anotacao-importacao input, .anotacao-importacao select { width:100%; min-width:0; box-sizing:border-box; }
+.anotacao-importacao-item { border:1px solid #dbe6f2; border-radius:12px; padding:16px; }.anotacao-importacao-item h3 { margin:0 0 14px; font-size:15px; overflow-wrap:anywhere; }.anotacao-importacao-item details { margin-top:12px; }.anotacao-importacao-item summary { cursor:pointer; color:#3e63a3; }.anotacao-importacao-item .suporte-texto { max-height:240px; overflow:auto; margin-top:10px; }
+.anotacao-importacao-acao { font-weight:700; color:#285da2; }.anotacao-importacao-acao.acao-conflito { color:#bf3039; }.anotacao-importacao-resumo { background:#eef4fe; border-radius:10px; padding:12px; }
+@media(max-width:600px) { .suporte-anotacao-acoes .button { flex:1 1 auto; }.anotacao-editor .suporte-form-duplo { grid-template-columns:minmax(0,1fr); }.suporte-modal .anotacao-editor-salvar { bottom:-24px; justify-content:stretch; }.anotacao-editor-salvar .button { flex:1 1 auto; }.anotacao-historico article { padding:12px; } }

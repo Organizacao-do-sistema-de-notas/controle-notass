@@ -1,6 +1,6 @@
 # Base de conhecimento e ferramentas de suporte
 
-**Situação atual:** a minor 0.4.0 teve a publicação autorizada em 04/12/2026, com IA persistente (OpenAI/Gemini/Claude), cadastro e vínculo de acessos, XML pela SEFAZ e Kanban. Distribuição: `teste/controle-basico-linux`, tag `v0.4.0`. Guia: [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). As anotações importadas permanecem rascunhos até revisão. Cadastro/edição/revisão das notas pela interface e anexos continuam futuros. As definições históricas abaixo registram as entregas anteriores.
+**Situação atual:** a distribuição publicada é 0.4.2, com Gemini funcionando e CNPJ do certificado identificado, conforme confirmação do usuário. A minor 0.5.0 está preparada em branch própria, aguardando autorização de publicação: cadastro/edição/revisão das notas pela interface, histórico e importação de textos com prévia. As anotações importadas permanecem rascunhos até revisão. Anexos continuam futuros. Guias: [EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md) e [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). As definições abaixo registram as entregas anteriores.
 
 
 Este documento organiza a implementação seguinte ao controle básico. O usuário

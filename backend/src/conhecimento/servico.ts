@@ -32,25 +32,26 @@ export async function obter(id: number) {
   return dto(nota);
 }
 export async function editar(id: number, corpo: Record<string, unknown>, revisaoAnterior: number, autor: string) {
+  return prisma.$transaction(tx => editarNaTransacao(tx, id, corpo, revisaoAnterior, autor));
+}
+export async function editarNaTransacao(tx: Prisma.TransactionClient, id: number, corpo: Record<string, unknown>, revisaoAnterior: number, autor: string) {
   if (!campos.some(campo => Object.hasOwn(corpo, campo))) throw new ErroAnotacao(400, 'Informe ao menos um campo da anotação.');
   if (Object.hasOwn(corpo, 'clienteId') && corpo.clienteId !== null && !idValido(corpo.clienteId)) throw new ErroAnotacao(400, 'clienteId inválido.');
-  return prisma.$transaction(async tx => {
-    const atual = await bloquearNota(tx, id, corpo.clienteId as number | null | undefined);
-    if (atual.arquivadaEm) throw new ErroAnotacao(409, 'Esta anotação está arquivada. Seu conteúdo permanece no histórico.');
-    const antes = dadosDa(atual);
-    const entrada = { ...corpo };
-    const revisadoSemDeclaracao = atual.estado === 'REVISADO' && !Object.hasOwn(corpo, 'estado');
-    if (revisadoSemDeclaracao) entrada.estado = 'RASCUNHO';
-    const dados = validarDados(entrada, antes);
-    if (revisadoSemDeclaracao && campos.filter(campo => campo !== 'estado').every(campo => isDeepStrictEqual(dados[campo], antes[campo]))) dados.estado = atual.estado;
-    // A retry of an already applied edit does not add a duplicate revision.
-    if (isDeepStrictEqual(dados, antes)) return dto(atual);
-    if (atual.revisao !== revisaoAnterior) throw new ErroAnotacao(409, 'Outro computador alterou esta anotação. Recarregue a revisão atual antes de salvar; seu rascunho não foi aplicado.');
-    await clienteValido(tx, dados.clienteId);
-    const nota = await tx.anotacaoConhecimento.update({ where: { id }, data: { ...dados, textoBusca: indice(dados), revisao: { increment: 1 } } });
-    await registrar(tx, nota, 'EDICAO', autor);
-    return dto(nota);
-  });
+  const atual = await bloquearNota(tx, id, corpo.clienteId as number | null | undefined);
+  if (atual.arquivadaEm) throw new ErroAnotacao(409, 'Esta anotação está arquivada. Seu conteúdo permanece no histórico.');
+  const antes = dadosDa(atual);
+  const entrada = { ...corpo };
+  const revisadoSemDeclaracao = atual.estado === 'REVISADO' && !Object.hasOwn(corpo, 'estado');
+  if (revisadoSemDeclaracao) entrada.estado = 'RASCUNHO';
+  const dados = validarDados(entrada, antes);
+  if (revisadoSemDeclaracao && campos.filter(campo => campo !== 'estado').every(campo => isDeepStrictEqual(dados[campo], antes[campo]))) dados.estado = atual.estado;
+  // A retry of an already applied edit does not add a duplicate revision.
+  if (isDeepStrictEqual(dados, antes)) return dto(atual);
+  if (atual.revisao !== revisaoAnterior) throw new ErroAnotacao(409, 'Outro computador alterou esta anotação. Recarregue a revisão atual antes de salvar; seu rascunho não foi aplicado.');
+  await clienteValido(tx, dados.clienteId);
+  const nota = await tx.anotacaoConhecimento.update({ where: { id }, data: { ...dados, textoBusca: indice(dados), revisao: { increment: 1 } } });
+  await registrar(tx, nota, 'EDICAO', autor);
+  return dto(nota);
 }
 export async function arquivar(id: number, revisaoAnterior: number, tituloConfirmado: string, autor: string) {
   return prisma.$transaction(async tx => {

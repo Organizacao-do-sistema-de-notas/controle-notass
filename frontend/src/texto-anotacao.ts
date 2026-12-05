@@ -12,3 +12,8 @@ export function textoAnotacao(texto: string, origem: string | null): string {
     }
   }).replace(/\r\n?/g, "\n");
 }
+
+/** Preserve tokens typed literally when editing a note whose reader decodes XLSX escapes. */
+export function textoAnotacaoParaGravar(texto: string, origem: string | null): string {
+  return origem === 'planilha:Problemas' ? texto.replace(/_(?=x(?:000d|000a|005f)_)/gi, '_x005F_') : texto;
+}

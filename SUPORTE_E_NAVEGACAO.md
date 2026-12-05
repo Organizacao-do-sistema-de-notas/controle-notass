@@ -1,5 +1,11 @@
 # Suporte e navegação
 
+**Continuação preparada na 0.5.0:** criação, edição, revisão, histórico e importação
+de textos pela interface. Aguarda autorização para publicar; a distribuição
+permanece na 0.4.2. Guia: [EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md).
+A descrição histórica abaixo conserva o escopo da entrega inicial.
+
+
 **Atualização 0.4.0, publicação autorizada em 04/12/2026:** menu lateral com as ferramentas e painel de IA persistente entre áreas. Implementação e configuração em [FERRAMENTAS_SUPORTE.md](FERRAMENTAS_SUPORTE.md). A descrição abaixo registra a entrega inicial 0.3.0/0.3.2.
 
 Em 03/12/2026 o usuário definiu, por desenho, a navegação no topo entre Suporte

@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { listarAnotacoes, obterAnotacao, tiposAnotacao, type Anotacao, type CatalogoAnotacoes, type ResumoAnotacao } from "./conhecimento-api";
+import { listarAnotacoes, obterAnotacao, requisicaoConhecimento, tiposAnotacao, type Anotacao, type CatalogoAnotacoes, type ResumoAnotacao } from "./conhecimento-api";
+import { EditorAnotacao } from './EditorAnotacao';
+import { HistoricoAnotacao } from './HistoricoAnotacao';
+import { ImportarTextosAnotacoes } from './ImportarTextosAnotacoes';
+import { ConfirmarExclusao } from './ConfirmarExclusao';
 import "./suporte.css";
 import { textoAnotacao } from "./texto-anotacao";
 
 function Situacao({ nota }: { nota: ResumoAnotacao }) {
   return <span className={`suporte-situacao ${nota.estado === "REVISADO" ? "revisada" : "rascunho"}`}>{nota.estado === "REVISADO" ? "Revisada" : "Rascunho"}</span>;
 }
-function DetalheAnotacao({ id, atualizacao }: { id: number; atualizacao: number }) {
+function DetalheAnotacao({ id, atualizacao, aoEditar, aoHistorico, aoExcluir }: { id: number; atualizacao: number; aoEditar: (nota: Anotacao) => void; aoHistorico: (nota: Anotacao) => void; aoExcluir: (nota: Anotacao) => void }) {
   const [resposta, setResposta] = useState<{ id: number; nota: Anotacao } | null>(null);
   const [erro, setErro] = useState<{ id: number; mensagem: string } | null>(null);
   const [tentativa, setTentativa] = useState(0);
@@ -28,6 +32,7 @@ function DetalheAnotacao({ id, atualizacao }: { id: number; atualizacao: number 
   const texto = (valor: string) => textoAnotacao(valor, nota.origem);
   return <article className="suporte-leitura" aria-label={texto(nota.titulo)}>
     <div className="suporte-marcadores"><span>{tiposAnotacao[nota.tipo]}</span><Situacao nota={nota} /></div>
+    <div className="suporte-anotacao-acoes"><button type="button" className="button primary" disabled={Boolean(nota.arquivadaEm)} onClick={() => aoEditar(nota)}>Editar anotação</button><button type="button" className="button secondary" onClick={() => aoHistorico(nota)}>Histórico de revisões</button><button type="button" className="button secondary" disabled={Boolean(nota.arquivadaEm)} onClick={() => aoExcluir(nota)}>Excluir anotação</button></div>
     <h2>{texto(nota.titulo)}</h2>
     {nota.estado === "RASCUNHO" && <p className="suporte-rascunho-aviso">Rascunho: confira as informações antes de utilizá-las no atendimento.</p>}
     <dl className="suporte-contexto">
@@ -56,6 +61,8 @@ export function Suporte({ incorporado = false }: { incorporado?: boolean }) {
   const [lista, setLista] = useState<{ chave: string; dados: CatalogoAnotacoes } | null>(null);
   const [erro, setErro] = useState<{ chave: string; mensagem: string } | null>(null);
   const [carregando, setCarregando] = useState(true);
+  const [editor, setEditor] = useState<{ nota: Anotacao | null } | null>(null), [historico, setHistorico] = useState<Anotacao | null>(null), [importar, setImportar] = useState(false);
+  const [excluir, setExcluir] = useState<{ nota: Anotacao; autor: string } | null>(null), [aviso, setAviso] = useState('');
   const chave = JSON.stringify([busca.trim(), tipo, estado, pagina]);
   useEffect(() => {
     const controle = new AbortController();
@@ -71,7 +78,7 @@ export function Suporte({ incorporado = false }: { incorporado?: boolean }) {
   }, [busca, tipo, estado, pagina, chave, atualizacao]);
   const catalogo = lista?.chave === chave ? lista.dados : null;
   const erroAtual = erro?.chave === chave ? erro.mensagem : null;
-  function filtrar(alterar: () => void) { alterar(); setPagina(1); setSelecionada(null); }
+  function filtrar(alterar: () => void) { alterar(); setPagina(1); setSelecionada(null); setAviso(''); }
   function selecionar(id: number) {
     setSelecionada(id);
     if (window.matchMedia("(max-width: 850px)").matches) requestAnimationFrame(() => {
@@ -95,6 +102,8 @@ export function Suporte({ incorporado = false }: { incorporado?: boolean }) {
       </select></label>
       <button type="button" className="button secondary" disabled={carregando} onClick={() => setAtualizacao(v => v + 1)}>Atualizar anotações</button>
     </section>
+    <div className="anotacao-acoes-pagina"><button type="button" className="button primary" onClick={() => setEditor({ nota: null })}>Nova anotação +</button><button type="button" className="button secondary" onClick={() => setImportar(true)}>Importar textos</button></div>
+    {aviso && <p role="status" className="anotacao-resultado">{aviso}</p>}
     {erroAtual && <p role="alert" className="alert error">{erroAtual}</p>}
     <div className="suporte-conteudo">
       <section className="panel suporte-catalogo" aria-label="Anotações de suporte" aria-busy={carregando}>
@@ -114,8 +123,23 @@ export function Suporte({ incorporado = false }: { incorporado?: boolean }) {
       <section className="panel suporte-detalhe" aria-label="Leitura da anotação" id="suporte-leitura" ref={leitura} tabIndex={-1}>
         {selecionada !== null && <button type="button" className="button secondary suporte-voltar" onClick={() => document.getElementById(`suporte-anotacao-${selecionada}`)?.focus()}>Voltar às anotações</button>}
         {selecionada === null ? <div className="suporte-vazio"><h2>Consulte uma anotação</h2><p>Selecione um título para ler a orientação completa e conferir seu contexto.</p></div>
-          : <DetalheAnotacao id={selecionada} atualizacao={atualizacao} />}
+          : <DetalheAnotacao id={selecionada} atualizacao={atualizacao} aoEditar={nota => setEditor({ nota })} aoHistorico={setHistorico} aoExcluir={nota => setExcluir({ nota, autor: localStorage.getItem('controle-notas-autor') || '' })} />}
       </section>
     </div>
+    {editor && <EditorAnotacao nota={editor.nota} aoFechar={() => setEditor(null)} aoSalvar={nota => {
+      if (!editor.nota) { setBusca(nota.titulo); setTipo(''); setEstado(''); setPagina(1); }
+      setSelecionada(nota.id); setAtualizacao(v => v + 1); setEditor(null); setAviso(`Anotação salva. Revisão ${nota.revisao}.`);
+    }} />}
+    {historico && <HistoricoAnotacao nota={historico} aoFechar={() => setHistorico(null)} />}
+    {importar && <ImportarTextosAnotacoes aoFechar={() => setImportar(false)} aoAplicar={plano => {
+      setImportar(false); setBusca(''); setTipo(''); setEstado(''); setPagina(1); setAtualizacao(v => v + 1);
+      setSelecionada(plano.itens.find(i => i.acao === 'ATUALIZAR')?.anotacaoId || plano.itens[0]?.anotacaoId || null);
+      setAviso(`${plano.resumo.criar} anotação(ões) criada(s), ${plano.resumo.atualizar} atualizada(s), ${plano.resumo.preservar} preservada(s).`);
+    }} />}
+    {excluir && <ConfirmarExclusao descricao={<><p>Excluir a anotação <strong>{textoAnotacao(excluir.nota.titulo, excluir.nota.origem)}</strong> da lista? As revisões serão preservadas.</p><label className="anotacao-autor-exclusao">Autor da exclusão<input maxLength={150} value={excluir.autor} onChange={e => setExcluir({ ...excluir, autor: e.target.value })} /></label></>} aoCancelar={() => setExcluir(null)} aoConfirmar={async () => {
+      if (!excluir.autor.trim()) throw Error('Informe o autor da exclusão.');
+      await requisicaoConhecimento(`/anotacoes/${excluir.nota.id}`, 'DELETE', { autor: excluir.autor, revisaoAnterior: excluir.nota.revisao, tituloConfirmado: excluir.nota.titulo });
+      setSelecionada(id => id === excluir.nota.id ? null : id); setAtualizacao(v => v + 1); setExcluir(null); setAviso('Anotação excluída da lista; histórico preservado.');
+    }} />}
   </section>;
 }

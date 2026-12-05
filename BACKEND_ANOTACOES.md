@@ -1,5 +1,11 @@
 # Backend de anotações — minor 0.2.0
 
+**Continuação preparada na 0.5.0:** criação, edição, revisão, histórico e importação
+de textos pela interface. Aguarda autorização para publicar; a distribuição
+permanece na 0.4.2. Guia: [EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md).
+A descrição histórica abaixo conserva o escopo da entrega inicial.
+
+
 Implementado em `minor/0-2-0-backend-anotacoes`. O usuário autorizou em
 03/12/2026 publicar a versão 0.2.0 na distribuição `teste/controle-basico-linux`,
 conforme [AGENTS.md](AGENTS.md).
