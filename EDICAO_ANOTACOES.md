@@ -8,14 +8,18 @@ de textos é aplicado em seguida pela tela de importação.
 ## Usar a tela
 
 Em **Suporte → Anotações de suporte**, selecione uma anotação e clique em
-**Editar anotação**. O formulário permite mudar título, descrição, etapas,
-erro/solução, sistema, versão e contexto de cliente. **Nova anotação +** abre o
+**Editar anotação**. Desde a 0.5.3, o formulário permite mudar título, Descrição / solução,
+Erro apresentado ou sintomas, sistema e contexto de cliente. O seletor usa
+somente Master Blue, Master Web e MasterNew; as grafias antigas são reconhecidas.
+Etapas, Solução separada e Versão aplicável foram retiradas. O procedimento antigo
+é reunido na descrição ao editar, mantendo o conteúdo anterior no histórico. **Nova anotação +** abre o
 mesmo formulário vazio. O autor é obrigatório e começa com o nome do operador
 configurado na instalação.
 
 **Salvar rascunho** guarda o conteúdo para conferência. **Salvar como revisada**
-exige sistema e versão aplicável ou declaração de independência de versão;
-em erro/solução, ambos os campos também são necessários. A consulta contextual
+exige um dos três sistemas; em erro/solução, exige o erro ou sintomas e a
+descrição do procedimento. Novas notas se aplicam ao sistema selecionado, sem
+exigir versão. Metadados de versões antigas permanecem preservados. A consulta contextual
 usada pela IA continua retornando apenas conteúdos revisados compatíveis com o
 sistema, versão e cliente informados. Importar texto não o aprova para essa consulta.
 Os botões de salvar ficam no rodapé visível durante a rolagem do formulário.

@@ -1,5 +1,11 @@
 # Fechamento do controle-notass
 
+**Patch 0.5.3:** formulário simplificado com descrição como solução, erro ou
+sintomas e três sistemas fixos; conteúdo antigo reunido sem perda do histórico.
+139 testes do backend, 27 cenários do navegador e builds aprovados. Publicação
+pela autorização permanente para patches. A busca com prioridade da IA será
+preparada separadamente como minor 0.6.0.
+
 **Patch 0.5.2:** corrige o envio da anotação aberta como fonte da pergunta à IA.
 O backend busca o texto completo da revisão atual, conserva o estado de rascunho
 e registra a referência fornecida. Trocar, editar ou limpar a nota atualiza o

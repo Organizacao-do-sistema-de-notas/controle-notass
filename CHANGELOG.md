@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.5.3 — 05/12/2026
+
+- Formulário simplificado: Descrição / solução, erro ou sintomas e seletor dos três sistemas da empresa. Sem campos separados de Etapas, Solução ou Versão aplicável.
+- Conteúdo legado reunido na descrição ao editar, sem apagar a primeira revisão. Notas antigas são exibidas com o texto reunido antes de qualquer gravação.
+- Revisão de erros nos três sistemas usa sintomas e descrição, sem exigir solução duplicada. Novas notas ficam categorizadas pelo produto, sem exigir versão.
+- Grafias antigas MasterBlue/MasterWeb são reconhecidas nas consultas sem confundir Master Web com MasterNew; arquivos antigos não são reescritos automaticamente.
+- Sem migração ou dependências novas. A prioridade da IA entre revisadas e rascunhos será uma entrega minor separada.
+
 ## 0.5.2 — 05/12/2026
 
 - Corrige a ausência da anotação aberta no contexto enviado à IA. O backend busca o conteúdo completo pela referência e revisão da seleção atual.

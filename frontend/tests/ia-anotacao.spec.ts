@@ -18,7 +18,7 @@ async function preparar(page: Page) {
 for (const width of [1440, 390]) test(`nota aberta acompanha pergunta, edição e navegação sem perder a conversa (${width}px)`, async ({ page, request }, info) => {
   await page.setViewportSize({ width, height: 1000 });
   const titulo = `Codex fonte aberta fictícia ${width} ${Date.now()}`;
-  const n = await (await request.post(api + '/conhecimento/anotacoes', { data: { titulo, descricao: 'Procedimento integral fictício', autor: 'Operador' } })).json();
+  const n = await (await request.post(api + '/conhecimento/anotacoes', { data: { titulo, descricao: 'Procedimento integral fictício', sistema: 'Master Blue', independenteVersao: true, autor: 'Operador' } })).json();
   const pedidos = await preparar(page), ia = page.getByRole('complementary', { name: 'Assistente IA', exact: true });
   await page.getByRole('searchbox', { name: 'Pesquisar anotações', exact: true }).fill(titulo); await page.locator(`#suporte-anotacao-${n.id}`).click();
   const fonte = ia.getByLabel('Anotação consultada pela IA', { exact: true }); await expect(fonte).toContainText(titulo); await expect(fonte).toContainText('Rascunho');
@@ -28,7 +28,7 @@ for (const width of [1440, 390]) test(`nota aberta acompanha pergunta, edição 
   expect(JSON.stringify(pedidos[0])).not.toContain('Procedimento integral fictício'); // Somente referência; o backend busca o conteúdo.
   await expect(ia.locator('.assistente-fontes')).toContainText(`#${n.id}`); await expect(ia.locator('.assistente-fontes')).toContainText('Rascunho');
   await page.getByRole('button', { name: 'Editar anotação', exact: true }).click(); const editor = page.getByRole('dialog', { name: 'Editar anotação', exact: true });
-  await editor.getByRole('textbox', { name: 'Descrição ou orientação', exact: true }).fill('Procedimento integral corrigido'); await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click(); await expect(editor).toHaveCount(0);
+  await editor.getByRole('textbox', { name: 'Descrição / solução', exact: true }).fill('Procedimento integral corrigido'); await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click(); await expect(editor).toHaveCount(0);
   await expect(fonte).toContainText('revisão 2'); await campo.fill('E agora?'); await ia.getByRole('button', { name: /Enviar pergunta/ }).click(); await expect(ia.getByText('Resposta fictícia 2 baseada na anotação enviada.', { exact: true })).toBeVisible(); expect(pedidos[1].contexto.revisaoAnotacao).toBe(2);
   await campo.fill('Rascunho da conversa preservado'); await page.getByRole('navigation', { name: 'Áreas do sistema', exact: true }).getByRole('button', { name: 'Controle', exact: true }).click();
   await expect(fonte).toHaveCount(0); await expect(campo).toHaveValue('Rascunho da conversa preservado'); await expect(ia.getByText('Resposta fictícia 1 baseada na anotação enviada.', { exact: true })).toBeVisible();

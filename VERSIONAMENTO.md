@@ -100,3 +100,10 @@ isso, respondia genericamente. O patch liga a seleção e revisão ao backend e
 fornece o texto completo, inclusive rascunho explicitamente identificado. Não
 altera a regra da base geral revisada. Distribuição e tag `v0.5.2` pela autorização
 permanente do usuário para patches.
+
+## Formulário das anotações — patch 0.5.3
+
+Simplificação da interface existente e adaptação da descrição como solução para
+os três sistemas informados pelo usuário. Publicação pela política de patches,
+com preservação das versões anteriores e dos arquivos de importação. A consulta
+automática da IA com prioridade e rascunhos de reserva fica na minor 0.6.0.

@@ -1,4 +1,5 @@
 import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
+import { descricaoAnotacao } from '../src/sistemas-anotacao';
 import { textoAnotacao, textoAnotacaoParaGravar } from '../src/texto-anotacao';
 const api = 'http://127.0.0.1:3010/conhecimento';
 const titulo = (s: string) => `Codex edição fictícia ${s} ${Date.now()}`;
@@ -7,7 +8,7 @@ async function abrir(page: Page) {
   await page.goto('/');
 }
 async function criar(request: APIRequestContext, d: object = {}) {
-  const r = await request.post(api + '/anotacoes', { data: { titulo: titulo('anotação'), descricao: 'Texto original fictício', autor: 'Autor anterior', ...d } }); expect(r.status()).toBe(201); return r.json();
+  const r = await request.post(api + '/anotacoes', { data: { titulo: titulo('anotação'), descricao: 'Texto original fictício', sistema: 'Master Blue', independenteVersao: true, autor: 'Autor anterior', ...d, ...('versaoSistema' in d && !('independenteVersao' in d) ? { independenteVersao: false } : {}) } }); expect(r.status()).toBe(201); return r.json();
 }
 async function selecionar(page: Page, n: {id: number; titulo: string}) {
   await page.getByRole('searchbox', { name: 'Pesquisar anotações', exact: true }).fill(n.titulo);
@@ -19,8 +20,9 @@ for (const width of [1440, 390]) test(`criar, editar, revisar e consultar versã
   await page.getByRole('button', { name: 'Nova anotação +', exact: true }).click();
   const editor = page.getByRole('dialog', { name: 'Nova anotação', exact: true }), nome = titulo(`nova ${width}`);
   await editor.getByRole('textbox', { name: 'Título', exact: true }).fill(nome);
-  await editor.getByRole('textbox', { name: 'Descrição ou orientação', exact: true }).fill('Descrição fictícia\nSegunda linha');
-  await expect(editor.getByRole('button', { name: 'Salvar como revisada', exact: true })).toBeDisabled();
+  await editor.getByRole('textbox', { name: 'Descrição / solução', exact: true }).fill('Descrição fictícia\nSegunda linha');
+  await editor.getByRole('combobox', { name: 'Sistema', exact: true }).selectOption('Master Blue');
+  await expect(editor.getByRole('button', { name: 'Salvar como revisada', exact: true })).toBeEnabled();
   await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
   await expect(editor).toHaveCount(0);
   const leitura = page.getByRole('region', { name: 'Leitura da anotação' });
@@ -28,9 +30,9 @@ for (const width of [1440, 390]) test(`criar, editar, revisar e consultar versã
   const lista = await (await request.get(api + '/anotacoes?busca=' + encodeURIComponent(nome))).json(), id = lista.itens[0].id;
   await leitura.getByRole('button', { name: 'Editar anotação', exact: true }).click();
   const editar = page.getByRole('dialog', { name: 'Editar anotação', exact: true });
-  await editar.getByRole('textbox', { name: 'Descrição ou orientação', exact: true }).fill('Orientação corrigida fictícia');
-  await editar.getByRole('textbox', { name: 'Sistema', exact: true }).fill('Produto fictício');
-  await editar.getByRole('textbox', { name: 'Versão aplicável', exact: true }).fill('1.0');
+  await editar.getByRole('textbox', { name: 'Descrição / solução', exact: true }).fill('Orientação corrigida fictícia');
+  await editar.getByRole('combobox', { name: 'Sistema', exact: true }).selectOption('MasterNew');
+  await expect(editar.getByRole('textbox', { name: 'Versão aplicável', exact: true })).toHaveCount(0);
   await editar.getByRole('textbox', { name: 'Título', exact: true }).scrollIntoViewIfNeeded();
   await expect(editar.getByRole('button', { name: 'Salvar como revisada', exact: true })).toBeInViewport();
   await page.screenshot({ path: info.outputPath(`editor-${width}.png`) });
@@ -44,12 +46,12 @@ for (const width of [1440, 390]) test(`criar, editar, revisar e consultar versã
   await expect(hist.getByRole('article', { name: 'Conteúdo da revisão 1' })).toContainText('Descrição fictícia');
   await expect(hist.getByRole('article', { name: 'Conteúdo da revisão 1' })).not.toContainText('Orientação corrigida');
   await hist.getByRole('button', { name: 'Fechar histórico da anotação', exact: true }).click();
-  const consulta = await (await request.get(api + '/consulta?sistema=Produto%20fict%C3%ADcio&versaoSistema=1.0')).json(); expect(consulta.itens.some((n: {id: number}) => n.id === id)).toBe(true);
+  const consulta = await (await request.get(api + '/consulta?sistema=MasterNew')).json(); expect(consulta.itens.some((n: {id: number}) => n.id === id)).toBe(true);
 });
 
 test('erro e conflito mantêm o rascunho; fechar e carregar outra versão exigem descarte explícito', async ({ page, request }) => {
   const n = await criar(request); await abrir(page); await selecionar(page, n); await page.getByRole('button', { name: 'Editar anotação', exact: true }).click();
-  const editor = page.getByRole('dialog', { name: 'Editar anotação', exact: true }), campo = editor.getByRole('textbox', { name: 'Descrição ou orientação', exact: true });
+  const editor = page.getByRole('dialog', { name: 'Editar anotação', exact: true }), campo = editor.getByRole('textbox', { name: 'Descrição / solução', exact: true });
   await campo.fill('Rascunho local fictício');
   page.once('dialog', d => d.dismiss()); await editor.getByRole('button', { name: 'Fechar editar anotação', exact: true }).click(); await expect(campo).toHaveValue('Rascunho local fictício');
   let falhar = true;
@@ -67,13 +69,13 @@ test('guardar sem mudar conserva dados Excel; edição preserva exemplos literai
   const n = await criar(request, { origem: 'planilha:Problemas', referenciaOrigem: titulo('origem'), descricao: 'Linha A_x000D_\nLinha B', etapas: ['Um_x000D_Dois'], erro: 'Exemplo _x005F_x000D_' });
   await abrir(page); await selecionar(page, n);
   await page.getByRole('button', { name: 'Editar anotação', exact: true }).click(); let editor = page.getByRole('dialog', { name: 'Editar anotação', exact: true });
-  await expect(editor.getByRole('textbox', { name: 'Descrição ou orientação', exact: true })).toHaveValue('Linha A\nLinha B');
+  await expect(editor.getByRole('textbox', { name: 'Descrição / solução', exact: true })).toHaveValue('Linha A\nLinha B\n\n1. Um\nDois');
   await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click(); await expect(editor).toHaveCount(0);
-  expect(await (await request.get(`${api}/anotacoes/${n.id}`)).json()).toEqual(n);
+  const unificada = await (await request.get(`${api}/anotacoes/${n.id}`)).json(); expect(unificada.descricao).toBe('Linha A\nLinha B\n\n1. Um\nDois'); expect(unificada.etapas).toEqual([]); expect((await (await request.get(`${api}/anotacoes/${n.id}/revisoes`)).json()).itens[1].conteudo).toEqual(n);
   await page.getByRole('button', { name: 'Editar anotação', exact: true }).click(); editor = page.getByRole('dialog', { name: 'Editar anotação', exact: true });
-  await editor.getByRole('textbox', { name: 'Descrição ou orientação', exact: true }).fill('Literal _x000D_ e _x005F_x000A_\nLinha nova');
+  await editor.getByRole('textbox', { name: 'Descrição / solução', exact: true }).fill('Literal _x000D_ e _x005F_x000A_\nLinha nova');
   await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click(); await expect(editor).toHaveCount(0);
-  const atual = await (await request.get(`${api}/anotacoes/${n.id}`)).json(); expect(atual.etapas).toEqual(n.etapas); expect(atual.erro).toBe(n.erro);
+  const atual = await (await request.get(`${api}/anotacoes/${n.id}`)).json(); expect(atual.etapas).toEqual([]); expect(atual.erro).toBe(n.erro);
   expect(textoAnotacao(atual.descricao, atual.origem)).toBe('Literal _x000D_ e _x005F_x000A_\nLinha nova');
 });
 
@@ -163,4 +165,22 @@ for (const width of [1440, 390]) test(`ações da nota ficam nas posições pedi
   await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await page.getByRole('searchbox', { name: 'Pesquisar anotações', exact: true }).fill('Sem resultados fictícios'); await expect(excluir).toBeDisabled();
   expect((await (await request.get(`${api}/anotacoes/${a.id}`)).json()).arquivadaEm).toBeNull(); expect((await (await request.get(`${api}/anotacoes/${b.id}`)).json()).arquivadaEm).toBeNull();
+});
+
+test('formulário usa descrição como solução e permite revisar erro ou sintomas por produto sem versão', async ({ page, request }) => {
+  await abrir(page); await page.getByRole('button', { name: 'Nova anotação +', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'Nova anotação', exact: true }), nome = titulo('sintoma Master Web');
+  for (const label of ['Etapas (uma por linha)', 'Solução', 'Versão aplicável']) await expect(editor.getByLabel(label, { exact: true })).toHaveCount(0);
+  const sistema = editor.getByRole('combobox', { name: 'Sistema', exact: true }); expect(await sistema.locator('option').allTextContents()).toEqual(['Selecione o sistema...', 'Master Blue', 'Master Web', 'MasterNew']);
+  await editor.getByRole('textbox', { name: 'Título', exact: true }).fill(nome); await editor.getByRole('combobox', { name: 'Tipo da anotação', exact: true }).selectOption('ERRO_SOLUCAO');
+  await editor.getByRole('textbox', { name: 'Descrição / solução', exact: true }).fill('Procedimento fictício completo para verificar o travamento'); await sistema.selectOption('Master Web');
+  await expect(editor.getByRole('button', { name: 'Salvar como revisada', exact: true })).toBeDisabled();
+  await editor.getByRole('textbox', { name: 'Erro apresentado ou sintomas', exact: true }).fill('A tela não responde, sem mensagem de erro'); await editor.getByRole('button', { name: 'Salvar como revisada', exact: true }).click(); await expect(editor).toHaveCount(0);
+  const lista = await (await request.get(api + '/anotacoes?busca=' + encodeURIComponent(nome))).json(), n = await (await request.get(`${api}/anotacoes/${lista.itens[0].id}`)).json();
+  expect(n.sistema).toBe('Master Web'); expect(n.solucao).toBeNull(); expect(n.etapas).toEqual([]); expect(n.versaoSistema).toBeNull(); expect(n.estado).toBe('REVISADO'); expect(n.descricao).toContain('Procedimento fictício completo');
+});
+
+test('textos legados de descrição, etapas e solução ficam reunidos sem repetir solução idêntica', () => {
+  expect(descricaoAnotacao({ descricao: 'Descrição original', etapas: ['Etapa A', 'Etapa B'], solucao: 'Solução anterior', origem: null })).toBe('Descrição original\n\n1. Etapa A\n2. Etapa B\n\nSolução anterior');
+  expect(descricaoAnotacao({ descricao: 'Mesmo procedimento', etapas: [], solucao: 'Mesmo procedimento', origem: null })).toBe('Mesmo procedimento');
 });

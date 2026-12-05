@@ -1,3 +1,4 @@
+import { sistemaEmpresa } from './sistemas.ts';
 import { corpoValido, idValido } from '../utils/validacao-cliente.ts';
 
 export class ErroAnotacao extends Error {
@@ -49,11 +50,12 @@ export function validarDados(corpo: Record<string, unknown>, anterior?: DadosAno
     independenteVersao: dados.independenteVersao, estado: dados.estado as DadosAnotacao['estado'],
     origem: texto(dados.origem, 'Origem', 150), referenciaOrigem: texto(dados.referenciaOrigem, 'Referência da origem', 200),
   };
+  const produto = sistemaEmpresa(resultado.sistema);
   if (resultado.independenteVersao && resultado.versaoSistema) return invalido('Escolha uma versão específica ou declare independência de versão.');
   if (Boolean(resultado.origem) !== Boolean(resultado.referenciaOrigem)) return invalido('Origem e referenciaOrigem devem ser informadas juntas.');
   if (resultado.estado === 'REVISADO') {
     if (!resultado.sistema || (!resultado.versaoSistema && !resultado.independenteVersao)) return invalido('Para revisar, informe o sistema e a versão aplicável ou declare independência de versão.');
-    if (resultado.tipo === 'ERRO_SOLUCAO' && (!resultado.erro || !resultado.solucao)) return invalido('Para revisar um erro/solução, preencha o erro e sua solução.');
+    if (resultado.tipo === 'ERRO_SOLUCAO' && (!resultado.erro || (!produto && !resultado.solucao))) return invalido('Para revisar um erro/solução, preencha o erro ou sintomas e o procedimento de solução.');
   }
   return resultado;
 }

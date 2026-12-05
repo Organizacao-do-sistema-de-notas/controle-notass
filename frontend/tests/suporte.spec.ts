@@ -60,10 +60,10 @@ for (const largura of [1440, 390]) {
     const leitura = page.getByRole('region', { name: 'Leitura da anotação' });
     await expect(leitura.getByRole('heading', { name: 'Orientação fictícia 1', exact: true })).toBeVisible();
     await expect(leitura.getByText('Rascunho: confira as informações antes de utilizá-las no atendimento.')).toBeVisible();
-    await expect(leitura.locator('.suporte-texto').first()).toContainText('<img src=x');
+    await expect(leitura.locator('.suporte-procedimento')).toContainText('<img src=x');
     expect(await page.evaluate(() => (window as unknown as { notaExecutada?: boolean }).notaExecutada)).toBeUndefined();
     await expect(leitura.locator('img')).toHaveCount(0);
-    await expect(leitura.getByText('Etapa fictícia A', { exact: true })).toBeVisible();
+    await expect(leitura.locator('.suporte-procedimento')).toContainText('Etapa fictícia A');
     if (largura < 850) {
       await expect(leitura).toBeInViewport();
       await leitura.getByRole('button', { name: 'Voltar às anotações', exact: true }).click();
@@ -249,10 +249,10 @@ test('anotação já importada fica legível sem reimportar ou alterar os dados 
   await page.getByRole('searchbox', { name: 'Pesquisar anotações', exact: true }).fill(titulo);
   await page.locator(`#suporte-anotacao-${antes.id}`).click();
   const leitura = page.getByRole('region', { name: 'Leitura da anotação' });
-  await expect(leitura.locator('.suporte-texto').first()).toBeVisible();
-  expect(await leitura.locator('.suporte-texto').first().textContent()).toBe('Categoria fictícia\n\nPrimeira linha\nSegunda linha\n\nÚltima linha com acentuação');
+  await expect(leitura.locator('.suporte-procedimento')).toBeVisible();
+  expect(await leitura.locator('.suporte-procedimento').textContent()).toBe('Categoria fictícia\n\nPrimeira linha\nSegunda linha\n\nÚltima linha com acentuação\n\n1. Etapa A\nEtapa B\n\nSolução A\nSolução B');
   await expect(leitura).not.toContainText('_x000D_');
-  expect(await leitura.locator('li').first().textContent()).toBe('Etapa A\nEtapa B');
+  await expect(leitura.locator('.suporte-procedimento')).toContainText('Etapa A\nEtapa B');
   const depois = await (await request.get(`${api}/conhecimento/anotacoes/${antes.id}`)).json();
   expect(depois).toEqual(antes);
 });

@@ -1,6 +1,13 @@
 # Controle de Notas
 
-**Versão 0.5.2 · Em desenvolvimento.**
+**Versão 0.5.3 · Em desenvolvimento.**
+
+O patch **0.5.3** simplifica as anotações: Descrição / solução concentra o
+procedimento, Erro apresentado ou sintomas descreve o problema e Sistema oferece
+Master Blue, Master Web e MasterNew. Etapas, Solução separada e Versão aplicável
+saem do formulário. Textos antigos são reunidos na descrição ao editar, com o
+original mantido no histórico. Cadastros antigos com sistema indefinido precisam
+ser classificados ao editar; o sistema não é escolhido automaticamente.
 
 O patch **0.5.2** corrige a ligação entre a anotação aberta e a IA: a próxima
 pergunta identifica a nota e sua revisão, e o backend fornece o procedimento
@@ -72,7 +79,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.5.2**, publicada na branch de distribuição pela política de patches.
+atualmente **0.5.3**, publicada na branch de distribuição pela política de patches.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -467,3 +474,5 @@ Validação da 0.5.0: [129 testes do backend, 117 cenários do navegador e build
 Validação da 0.5.1: [build, 33 cenários de navegador e teste contextual da IA aprovados](VALIDACAO_ANOTACOES_0_5_1.md).
 
 Validação da 0.5.2: [136 testes de backend, 36 cenários de navegador e builds aprovados](VALIDACAO_IA_ANOTACAO_0_5_2.md).
+
+Validação da 0.5.3: [139 testes de backend, 27 cenários de navegador e builds aprovados](VALIDACAO_FORMULARIO_0_5_3.md).

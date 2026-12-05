@@ -4,6 +4,7 @@ import { EditorAnotacao } from './EditorAnotacao';
 import { HistoricoAnotacao } from './HistoricoAnotacao';
 import { ImportarTextosAnotacoes } from './ImportarTextosAnotacoes';
 import { ConfirmarExclusao } from './ConfirmarExclusao';
+import { descricaoAnotacao } from './sistemas-anotacao';
 import type { LeituraAnotacaoIA } from "./suporte-api";
 import "./suporte.css";
 import { textoAnotacao } from "./texto-anotacao";
@@ -38,10 +39,8 @@ function DetalheAnotacao({ id, atualizacao, aoEditar, aoHistorico, aoCarregar }:
       <button type="button" className="button primary" disabled={Boolean(nota.arquivadaEm)} onClick={() => aoEditar(nota)}>Editar anotação</button>
     </div>
     {nota.estado === "RASCUNHO" && <p className="suporte-rascunho-aviso">Rascunho: confira as informações antes de utilizá-las no atendimento.</p>}
-    <div className="suporte-texto">{texto(nota.descricao)}</div>
-    {nota.etapas.length > 0 && <section><h3>Etapas</h3><ol>{nota.etapas.map((etapa, i) => <li key={i} className="suporte-texto">{texto(etapa)}</li>)}</ol></section>}
-    {nota.erro && <section><h3>Erro</h3><div className="suporte-texto">{texto(nota.erro)}</div></section>}
-    {nota.solucao && <section><h3>Solução</h3><div className="suporte-texto">{texto(nota.solucao)}</div></section>}
+    {nota.erro && <section><h3>Erro ou sintomas</h3><div className="suporte-texto">{texto(nota.erro)}</div></section>}
+    <div className="suporte-texto suporte-procedimento">{descricaoAnotacao(nota)}</div>
     <details className="suporte-informacoes"><summary>Informações da anotação</summary>
       <dl className="suporte-contexto">
         <div><dt>Sistema</dt><dd>{nota.sistema || "Não informado"}</dd></div>

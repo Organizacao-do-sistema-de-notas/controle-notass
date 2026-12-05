@@ -1,3 +1,4 @@
+import { nomesSistema } from './sistemas.ts';
 import { isDeepStrictEqual } from 'node:util';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../lib/prisma.ts';
@@ -115,7 +116,7 @@ export async function consultar(query: Record<string, unknown>) {
   return prisma.$transaction(async tx => {
     await clienteValido(tx, clienteId);
     const base: Prisma.AnotacaoConhecimentoWhereInput = { estado: 'REVISADO', arquivadaEm: null,
-      sistema: { equals: sistema, mode: 'insensitive' }, OR: [{ clienteId: null }, ...(clienteId === null ? [] : [{ clienteId }])] };
+      sistema: { in: nomesSistema(sistema), mode: 'insensitive' }, OR: [{ clienteId: null }, ...(clienteId === null ? [] : [{ clienteId }])] };
     const versoes = await tx.anotacaoConhecimento.findMany({ where: { AND: [base, { versaoSistema: { not: null } }] }, distinct: ['versaoSistema'], select: { versaoSistema: true }, orderBy: { versaoSistema: 'asc' } });
     const where: Prisma.AnotacaoConhecimentoWhereInput = { AND: [base, versaoSistema ? { OR: [{ versaoSistema }, { independenteVersao: true }] } : { independenteVersao: true }] };
     const itens = await tx.anotacaoConhecimento.findMany({ where, orderBy: { id: 'asc' }, skip, take: limite });

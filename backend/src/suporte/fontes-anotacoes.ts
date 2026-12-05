@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.ts';
+import { sistemaEmpresa } from '../conhecimento/sistemas.ts';
 import { consultar } from '../conhecimento/servico.ts';
 import { normalizar } from '../conhecimento/validacao.ts';
 import { falhar } from './validacao.ts';
@@ -11,7 +12,7 @@ export async function fontesAnotacoes(contexto: ContextoAssistente): Promise<{ b
     const n = await prisma.anotacaoConhecimento.findUnique({ where: { id: contexto.anotacaoId }, include: { cliente: { select: { excluidoEm: true } } } });
     if (!n || n.arquivadaEm || n.cliente?.excluidoEm) falhar('A anotação aberta não está disponível. Atualize as anotações antes de perguntar novamente.', 409);
     if (n.revisao !== contexto.revisaoAnotacao) falhar('A anotação aberta foi alterada. Clique em Atualizar anotações e envie a pergunta novamente.', 409);
-    if ((contexto.sistema && n.sistema && normalizar(contexto.sistema) !== normalizar(n.sistema)) ||
+    if ((contexto.sistema && n.sistema && (sistemaEmpresa(contexto.sistema) || normalizar(contexto.sistema)) !== (sistemaEmpresa(n.sistema) || normalizar(n.sistema))) ||
         (contexto.versaoSistema && n.versaoSistema && contexto.versaoSistema !== n.versaoSistema) ||
         (contexto.clienteId && n.clienteId && contexto.clienteId !== n.clienteId)) {
       falhar('O Contexto técnico informado difere da anotação aberta. Confira sistema, versão e cliente antes de perguntar novamente.', 409);
