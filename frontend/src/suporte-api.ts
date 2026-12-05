@@ -15,9 +15,9 @@ export const colunasIdeias = { IDEIAS: 'Ideias', EM_VERIFICACAO: 'Em verificaç�
 export type EstadoIdeia = keyof typeof colunasIdeias;
 export type Ideia = { id: number; titulo: string; descricao: string; estado: EstadoIdeia; ordem: number; revisao: number; autor: string | null; criadoEm: string; atualizadoEm: string };
 export type ProvedorIA = 'OPENAI' | 'GEMINI' | 'CLAUDE';
-export type ContextoIA = { area: 'controle' | 'suporte'; tela: string; competencia?: string; sistema?: string; versaoSistema?: string; clienteId?: number };
+export type ContextoIA = { area: 'controle' | 'suporte'; tela: string; competencia?: string; sistema?: string; versaoSistema?: string; clienteId?: number; anotacaoId?: number; revisaoAnotacao?: number };
 export type MensagemIA = { id: string; pedido: string; papel: 'usuario' | 'assistente' | 'erro'; texto: string; criadoEm: string; contexto: ContextoIA; provedor: ProvedorIA;
-  fontes?: Array<{ id: number; titulo: string; revisao: number }> };
+  fontes?: Array<{ id: number; titulo: string; revisao: number; estado?: 'RASCUNHO' | 'REVISADO'; selecionada?: boolean }> };
 export type ConversaIA = { id: string; mensagens: MensagemIA[]; revisao: number; pendente: string | null };
 export type ConfigIA = { principal: ProvedorIA; provedores: Array<{ id: ProvedorIA; nome: string; modelo: string; configurado: boolean }> };
 export type LimiteXml = { utilizadas: number; disponiveis: number; limite: number; bloqueadaAte: string | null };
@@ -25,3 +25,5 @@ export type IdentidadeCertificado = { cnpj: string; razaoSocial: string; uf: str
 export type ResultadoXml = { chave: string; status: string; mensagem: string; cStat?: string };
 export type DownloadXml = { resultados: ResultadoXml[]; baixados: number; total: number; repetidas: number; arquivoBase64: string | null; nomeArquivo: string; limite: LimiteXml };
 export const erroDa = (e: unknown) => e instanceof Error ? e.message : 'Não foi possível concluir a operação.';
+
+export type LeituraAnotacaoIA = { anotacao: { id: number; titulo: string; revisao: number; estado: 'RASCUNHO' | 'REVISADO' } | null; carregando: boolean };

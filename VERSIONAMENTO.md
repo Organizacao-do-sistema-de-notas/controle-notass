@@ -92,3 +92,11 @@ Guia: [EDICAO_ANOTACOES.md](EDICAO_ANOTACOES.md).
 Ajuste de usabilidade na edição existente: posição das ações, histórico em ícone
 e dados técnicos recolhidos. Publicação na distribuição e tag `v0.5.1` pela
 autorização permanente do usuário para patches. Sem mudança de IA ou banco.
+
+## Contexto da anotação na IA — patch 0.5.2
+
+Correção da integração existente que não recebia a nota aberta na tela e, por
+isso, respondia genericamente. O patch liga a seleção e revisão ao backend e
+fornece o texto completo, inclusive rascunho explicitamente identificado. Não
+altera a regra da base geral revisada. Distribuição e tag `v0.5.2` pela autorização
+permanente do usuário para patches.

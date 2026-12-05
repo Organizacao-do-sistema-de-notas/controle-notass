@@ -4,23 +4,24 @@ import { EditorAnotacao } from './EditorAnotacao';
 import { HistoricoAnotacao } from './HistoricoAnotacao';
 import { ImportarTextosAnotacoes } from './ImportarTextosAnotacoes';
 import { ConfirmarExclusao } from './ConfirmarExclusao';
+import type { LeituraAnotacaoIA } from "./suporte-api";
 import "./suporte.css";
 import { textoAnotacao } from "./texto-anotacao";
 
 function Situacao({ nota }: { nota: ResumoAnotacao }) {
   return <span className={`suporte-situacao ${nota.estado === "REVISADO" ? "revisada" : "rascunho"}`}>{nota.estado === "REVISADO" ? "Revisada" : "Rascunho"}</span>;
 }
-function DetalheAnotacao({ id, atualizacao, aoEditar, aoHistorico, aoCarregar }: { id: number; atualizacao: number; aoEditar: (nota: Anotacao) => void; aoHistorico: (nota: Anotacao) => void; aoCarregar: (id: number, atualizacao: number, nota: Anotacao | null) => void }) {
+function DetalheAnotacao({ id, atualizacao, aoEditar, aoHistorico, aoCarregar }: { id: number; atualizacao: number; aoEditar: (nota: Anotacao) => void; aoHistorico: (nota: Anotacao) => void; aoCarregar: (id: number, atualizacao: number, nota: Anotacao | null, carregando?: boolean) => void }) {
   const [resposta, setResposta] = useState<{ id: number; nota: Anotacao } | null>(null);
   const [erro, setErro] = useState<{ id: number; mensagem: string } | null>(null);
   const [tentativa, setTentativa] = useState(0);
   useEffect(() => {
     const controle = new AbortController();
-    setResposta(null); setErro(null); aoCarregar(id, atualizacao, null);
+    setResposta(null); setErro(null); aoCarregar(id, atualizacao, null, true);
     void obterAnotacao(id, controle.signal).then(nota => {
       if (!controle.signal.aborted) { setResposta({ id, nota }); aoCarregar(id, atualizacao, nota); }
     }).catch(e => {
-      if (!controle.signal.aborted) setErro({ id, mensagem: e instanceof Error ? e.message : "Não foi possível abrir esta anotação." });
+      if (!controle.signal.aborted) { setErro({ id, mensagem: e instanceof Error ? e.message : "Não foi possível abrir esta anotação." }); aoCarregar(id, atualizacao, null); }
     });
     return () => controle.abort();
   }, [id, atualizacao, tentativa, aoCarregar]);
@@ -54,7 +55,7 @@ function DetalheAnotacao({ id, atualizacao, aoEditar, aoHistorico, aoCarregar }:
   </article>;
 }
 
-export function Suporte({ incorporado = false }: { incorporado?: boolean }) {
+export function Suporte({ incorporado = false, aoLeituraIA }: { incorporado?: boolean; aoLeituraIA?: (leitura: LeituraAnotacaoIA) => void }) {
   const leitura = useRef<HTMLElement>(null);
   const [busca, setBusca] = useState("");
   const [tipo, setTipo] = useState("");
@@ -67,9 +68,13 @@ export function Suporte({ incorporado = false }: { incorporado?: boolean }) {
   const [carregando, setCarregando] = useState(true);
   const [editor, setEditor] = useState<{ nota: Anotacao | null } | null>(null), [historico, setHistorico] = useState<Anotacao | null>(null), [importar, setImportar] = useState(false);
   const [excluir, setExcluir] = useState<{ nota: Anotacao; autor: string } | null>(null), [aviso, setAviso] = useState('');
-  const [notaLida, setNotaLida] = useState<{ id: number; atualizacao: number; nota: Anotacao | null } | null>(null);
-  const receberNota = useCallback((id: number, atualizacao: number, nota: Anotacao | null) => setNotaLida({ id, atualizacao, nota }), []);
+  const [notaLida, setNotaLida] = useState<{ id: number; atualizacao: number; nota: Anotacao | null; carregando: boolean } | null>(null);
+  const receberNota = useCallback((id: number, atualizacao: number, nota: Anotacao | null, carregando = false) => setNotaLida({ id, atualizacao, nota, carregando }), []);
   const notaAtual = notaLida?.id === selecionada && notaLida?.atualizacao === atualizacao ? notaLida.nota : null;
+  const carregandoLeitura = selecionada !== null && (!notaLida || notaLida.id !== selecionada || notaLida.atualizacao !== atualizacao || notaLida.carregando);
+  useEffect(() => {
+    aoLeituraIA?.({ anotacao: notaAtual ? { id: notaAtual.id, titulo: textoAnotacao(notaAtual.titulo, notaAtual.origem), revisao: notaAtual.revisao, estado: notaAtual.estado } : null, carregando: carregandoLeitura });
+  }, [aoLeituraIA, notaAtual, carregandoLeitura]);
   const chave = JSON.stringify([busca.trim(), tipo, estado, pagina]);
   useEffect(() => {
     const controle = new AbortController();

@@ -1,5 +1,12 @@
 # Fechamento do controle-notass
 
+**Patch 0.5.2:** corrige o envio da anotação aberta como fonte da pergunta à IA.
+O backend busca o texto completo da revisão atual, conserva o estado de rascunho
+e registra a referência fornecida. Trocar, editar ou limpar a nota atualiza o
+contexto; a conversa continua entre telas. Distribuição e tag `v0.5.2` pela
+autorização permanente para patches. Sem migração ou novas dependências.
+Validação: [136 testes de backend, 36 cenários de navegador e builds aprovados](VALIDACAO_IA_ANOTACAO_0_5_2.md).
+
 **Patch 0.5.1:** ações das anotações reorganizadas, histórico como ícone, Editar
 à direita e informações técnicas recolhidas. Excluir opera sobre a seleção
 carregada e mantém a confirmação central. Documentação esclarece que a IA usa

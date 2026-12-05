@@ -21,16 +21,26 @@ OpenAI é o provedor inicial. Gemini e Claude podem ser escolhidos na conversa.
 As três integrações fazem solicitações reais ao provedor configurado; não há
 respostas simuladas quando faltam chaves. Modelo e chave ficam no backend.
 O mapa de navegação orienta, por exemplo, a encontrar Criar mensagem no Painel.
-Conteúdo técnico vem somente de anotações revisadas e compatíveis com o sistema,
-versão e cliente informados. As 14 notas importadas como rascunho não são usadas
-automaticamente como instruções revisadas. Desde a 0.5.0, a tela permite editar e
-salvar uma anotação como revisada, informando sistema e versão (ou independência
-de versão). No assistente, preencha o sistema em **Contexto técnico** e a versão
-quando aplicável. A consulta ocorre com esse contexto; ainda não existe busca
-automática de todas as notas pelo texto da pergunta.
+No patch 0.5.2, a anotação aberta em Suporte é enviada como referência da próxima
+pergunta, sem preencher manualmente o Contexto técnico. O frontend identifica
+ID e revisão; o backend busca o conteúdo completo salvo, incluindo descrição,
+etapas, erro e solução. O painel mostra a anotação aberta e a resposta registra
+sua fonte e revisão. Aguardar o carregamento impede usar outra nota por engano.
+Um rascunho aberto pode ser lido como rascunho; seu estado não é promovido e não
+entra por isso na base geral revisada. A instrução pede para usar o procedimento
+cadastrado, identificar o rascunho e não substituir o texto por recomendações
+genéricas divergentes. Se a revisão mudou, a fonte foi arquivada/excluída ou o
+Contexto técnico contradiz sistema, versão ou cliente, a pergunta não é enviada
+ao modelo e aparece uma orientação para conferir/atualizar a seleção.
+
+Sem anotação aberta, a consulta continua limitada a até cinco notas revisadas
+compatíveis com o sistema, versão e cliente informados no Contexto técnico.
+A busca automática de todas as notas pelo texto da pergunta ainda não existe.
+Desde a 0.5.0, a tela permite editar e salvar como revisada, declarando o contexto.
 
 O assistente envia ao provedor a pergunta, as últimas 12 mensagens, o contexto
-estruturado e até cinco orientações revisadas. Não captura a tela nem lê campos
+estruturado e o texto completo da anotação aberta, ou até cinco orientações
+revisadas quando usa a consulta geral. Não captura a tela nem lê campos
 de certificado, senha ou FTP. As respostas mostram as fontes fornecidas ao modelo.
 Ele orienta; não altera cadastros nem executa conexões ou ações fiscais.
 

@@ -10,6 +10,7 @@ import { ConsultaMeses } from "./ConsultaMeses";
 import { AreaSuporte, type AbaSuporte } from "./AreaSuporte";
 import { AcessosDoCliente } from "./AcessosRemotos";
 import { AssistenteIA } from "./AssistenteIA";
+import type { LeituraAnotacaoIA } from "./suporte-api";
 import "./areas-sistema.css";
 
 type ModoTela = "painel" | "excel";
@@ -22,6 +23,8 @@ export function RootApp() {
   });
   const [suporteVisitado, setSuporteVisitado] = useState(area === 'suporte');
   const [assistenteAberto, setAssistenteAberto] = useState(false);
+  const [leituraIA, setLeituraIA] = useState<LeituraAnotacaoIA>({ anotacao: null, carregando: false });
+  const leituraAtiva = area === 'suporte' && abaSuporte === 'anotacoes' ? leituraIA : { anotacao: null, carregando: false };
   const [acessosCliente, setAcessosCliente] = useState<{ id: number; nome: string } | null>(null);
   const [clienteParaVincular, setClienteParaVincular] = useState<number | null>(null);
   const [competenciaPainel, setCompetenciaPainel] = useState(() => competenciaRapida(localStorage.getItem('controle-notas-painel-mes')));
@@ -117,7 +120,7 @@ export function RootApp() {
         </div>
       </nav>
 
-      <div hidden={area !== 'suporte'} className="area-suporte-conteudo">{suporteVisitado && <AreaSuporte aba={abaSuporte} aoAlterarAba={trocarAbaSuporte} clienteInicial={clienteParaVincular} />}</div>
+      <div hidden={area !== 'suporte'} className="area-suporte-conteudo">{suporteVisitado && <AreaSuporte aba={abaSuporte} aoAlterarAba={trocarAbaSuporte} clienteInicial={clienteParaVincular} aoLeituraIA={setLeituraIA} />}</div>
       {area === 'controle' && (modo === "painel" ? <App revisaoCadastros={revisaoCadastros} aoPendenciasAlteradas={setPendenciasPainel} aoCompetenciaAlterada={setCompetenciaPainel} aoAbrirAcessos={setAcessosCliente} /> : <ExcelViewV2 competencia={competenciaExcel} aoPendenciasAlteradas={setPendenciasExcel} />)}
       {consultaAberta && <ConsultaMeses aoFechar={() => {
         setConsultaAberta(false);
@@ -134,8 +137,9 @@ export function RootApp() {
         setAcessosCliente(null); setClienteParaVincular(id); trocarAbaSuporte('acessos');
       }} />}
       </div>
-      <AssistenteIA aberto={assistenteAberto} aoFechar={() => setAssistenteAberto(false)} contexto={{ area, tela: area === 'controle' ? modo : abaSuporte,
-        ...(area === 'controle' ? { competencia: modo === 'excel' ? competenciaExcel : competenciaPainel } : {}) }} />
+      <AssistenteIA leitura={leituraAtiva} aberto={assistenteAberto} aoFechar={() => setAssistenteAberto(false)} contexto={{ area, tela: area === 'controle' ? modo : abaSuporte,
+        ...(area === 'controle' ? { competencia: modo === 'excel' ? competenciaExcel : competenciaPainel } : {}),
+        ...(leituraAtiva.anotacao ? { anotacaoId: leituraAtiva.anotacao.id, revisaoAnotacao: leituraAtiva.anotacao.revisao } : {}) }} />
     </>
   );
 }

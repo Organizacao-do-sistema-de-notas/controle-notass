@@ -1,13 +1,19 @@
 # Controle de Notas
 
-**Versão 0.5.1 · Em desenvolvimento.**
+**Versão 0.5.2 · Em desenvolvimento.**
+
+O patch **0.5.2** corrige a ligação entre a anotação aberta e a IA: a próxima
+pergunta identifica a nota e sua revisão, e o backend fornece o procedimento
+completo salvo. O painel mostra a referência e as fontes da resposta. Rascunhos
+abertos podem ser lidos como rascunhos, mantendo seu estado. Trocar, editar ou
+limpar a seleção atualiza o contexto; sair da tela remove a referência ativa.
+A consulta geral por Contexto técnico continua usando apenas notas revisadas.
 
 O patch **0.5.1** reorganiza as ações das anotações: Excluir ao lado de Nova
 anotação, histórico como ícone e Editar à direita. Os dados técnicos ficam
 recolhidos em Informações da anotação. A exclusão acompanha a seleção carregada.
-A IA continua consultando até cinco anotações revisadas compatíveis quando o
-sistema é informado em Contexto técnico; a busca automática pelo texto da
-pergunta ainda não está implementada.
+A busca automática de todas as notas pelo texto da pergunta ainda não está
+implementada; a 0.5.2 acrescenta a referência que faltava à nota já aberta.
 
 A minor **0.5.0** acrescenta criação e edição de anotações na tela do Suporte,
 com histórico de revisões e importação de textos com prévia. O lote privado de
@@ -66,7 +72,7 @@ Os testes automatizados existentes fazem parte do desenvolvimento.
 
 A versão inicial definida pelo usuário é **0.0.1**. [VERSION](VERSION), os manifests
 de frontend/backend e os respectivos lockfiles indicam a versão deste checkout,
-atualmente **0.5.1**, publicada na branch de distribuição pela política de patches.
+atualmente **0.5.2**, publicada na branch de distribuição pela política de patches.
 
 | Entrega | Exemplo | Regra combinada |
 | --- | --- | --- |
@@ -459,3 +465,5 @@ Validação da 0.4.2: [122 testes do backend, 11 cenários do navegador e builds
 Validação da 0.5.0: [129 testes do backend, 117 cenários do navegador e builds aprovados](VALIDACAO_EDICAO_ANOTACOES_0_5_0.md).
 
 Validação da 0.5.1: [build, 33 cenários de navegador e teste contextual da IA aprovados](VALIDACAO_ANOTACOES_0_5_1.md).
+
+Validação da 0.5.2: [136 testes de backend, 36 cenários de navegador e builds aprovados](VALIDACAO_IA_ANOTACAO_0_5_2.md).

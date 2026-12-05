@@ -20,6 +20,14 @@ usada pela IA continua retornando apenas conteúdos revisados compatíveis com o
 sistema, versão e cliente informados. Importar texto não o aprova para essa consulta.
 Os botões de salvar ficam no rodapé visível durante a rolagem do formulário.
 
+Desde o patch 0.5.2, abrir uma anotação fornece essa leitura à próxima pergunta
+da IA. O painel identifica título, revisão e estado; a referência é atualizada
+ao salvar, trocar ou limpar a seleção e removida ao navegar para outra tela.
+O backend carrega o texto completo por ID/revisão. Isso permite ler o rascunho
+aberto sem promovê-lo a revisado; a base geral contextual mantém a regra de
+conteúdos revisados. As fontes da resposta registram a revisão realmente fornecida.
+
+
 O patch 0.5.1 coloca **Excluir anotação** ao lado de **Nova anotação +**,
 operando somente sobre a nota selecionada e já carregada. O histórico aparece
 como ícone de relógio ao lado do título, com identificação ao passar o mouse e

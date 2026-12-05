@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { listarClientes } from './api';
 import type { Cliente } from './types';
 import { ConfirmarExclusao } from './ConfirmarExclusao';
-import { ErroSuporteApi, erroDa, suporteApi, type ConfigIA, type ContextoIA, type ConversaIA, type ProvedorIA } from './suporte-api';
+import { ErroSuporteApi, erroDa, suporteApi, type ConfigIA, type LeituraAnotacaoIA, type ContextoIA, type ConversaIA, type ProvedorIA } from './suporte-api';
 
 const nomesTelas: Record<string, string> = { painel: 'Painel', excel: 'Excel', anotacoes: 'Anotações', acessos: 'Acessos remotos', xml: 'Download XML', ideias: 'Ideias' };
-export function AssistenteIA({ aberto, contexto, aoFechar }: { aberto: boolean; contexto: ContextoIA; aoFechar: () => void }) {
+export function AssistenteIA({ aberto, contexto, aoFechar, leitura }: { leitura: LeituraAnotacaoIA; aberto: boolean; contexto: ContextoIA; aoFechar: () => void }) {
   const [config, setConfig] = useState<ConfigIA | null>(null), [conversa, setConversa] = useState<ConversaIA | null>(null);
   const [provedor, setProvedor] = useState<ProvedorIA>(() => {
     const v = localStorage.getItem('controle-notas-ia-provedor'); return v === 'GEMINI' || v === 'CLAUDE' ? v : 'OPENAI';
@@ -44,7 +44,7 @@ export function AssistenteIA({ aberto, contexto, aoFechar }: { aberto: boolean; 
   const configuracaoAtual = config?.provedores.find(p => p.id === provedor);
   const conectado = configuracaoAtual?.configurado;
   async function enviar() {
-    if (enviando.current || conversa?.pendente || !pergunta.trim() || !conectado || atualizandoConfig) return;
+    if (leitura.carregando || enviando.current || conversa?.pendente || !pergunta.trim() || !conectado || atualizandoConfig) return;
     enviando.current = true; setOcupado(true); setErro('');
     try {
       let atual = conversa;
@@ -66,13 +66,14 @@ export function AssistenteIA({ aberto, contexto, aoFechar }: { aberto: boolean; 
     </select></label>
     <div className="assistente-configuracao"><small>Modelo: <span>{configuracaoAtual?.modelo || 'Carregando...'}</span></small><button type="button" className="assistente-icone" aria-label="Atualizar configuração da IA" title="Atualizar modelo do servidor" disabled={atualizandoConfig} onClick={() => void atualizarConfiguracao()}>↻</button></div>
     {erroConfig && <p role="alert" className="alert error assistente-erro-config">{erroConfig}</p>}
+    {leitura.carregando ? <p className="assistente-anotacao" role="status">Carregando a anotação para a próxima pergunta...</p> : leitura.anotacao && <p className="assistente-anotacao" aria-label="Anotação consultada pela IA">Anotação aberta: <strong>{leitura.anotacao.titulo}</strong> · revisão {leitura.anotacao.revisao}{leitura.anotacao.estado === 'RASCUNHO' ? ' · Rascunho' : ' · Revisada'}</p>}
     <div className="assistente-conversa" aria-live="polite" aria-relevant="additions text">
-      {!conversa?.mensagens.length && <div className="assistente-apresentacao"><h2>Ajuda enquanto você trabalha</h2><p>Pergunte sobre o sistema ou consulte orientações revisadas. A conversa acompanha você ao trocar de tela.</p></div>}
+      {!conversa?.mensagens.length && <div className="assistente-apresentacao"><h2>Ajuda enquanto você trabalha</h2><p>Pergunte sobre o sistema ou sobre a anotação aberta. A conversa acompanha você ao trocar de tela.</p></div>}
       {config && !conectado && <p className="assistente-config-aviso">Este provedor ainda não foi conectado. Configure sua chave no servidor para começar a conversar.</p>}
       {conversa?.mensagens.map(m => <article key={m.id} className={`assistente-mensagem mensagem-${m.papel}`}>
         <small>{m.papel === 'usuario' ? 'Você' : m.papel === 'erro' ? 'Solicitação não concluída' : m.provedor === 'OPENAI' ? 'OpenAI' : m.provedor === 'GEMINI' ? 'Gemini' : 'Claude'}</small>
         <p>{m.texto}</p>
-        {m.fontes && m.fontes.length > 0 && <div className="assistente-fontes"><strong>Fontes consultadas</strong>{m.fontes.map(f => <span key={f.id}>#{f.id} · {f.titulo} · revisão {f.revisao}</span>)}</div>}
+        {m.fontes && m.fontes.length > 0 && <div className="assistente-fontes"><strong>Fontes consultadas</strong>{m.fontes.map(f => <span key={f.id}>#{f.id} · {f.titulo} · revisão {f.revisao}{f.estado === 'RASCUNHO' ? ' · Rascunho' : ''}{f.selecionada ? ' · Anotação aberta' : ''}</span>)}</div>}
       </article>)}
       {(ocupado || conversa?.pendente) && <p role="status">Aguardando resposta...</p>}
       {erro && <p role="alert" className="alert error">{erro}</p>}<div ref={fim} />
@@ -85,7 +86,7 @@ export function AssistenteIA({ aberto, contexto, aoFechar }: { aberto: boolean; 
     <form className="assistente-compositor" onSubmit={e => { e.preventDefault(); void enviar(); }}>
       <label className="visualmente-oculto" htmlFor="pergunta-assistente">Pergunta ao assistente</label>
       <textarea id="pergunta-assistente" rows={3} maxLength={6000} value={pergunta} disabled={ocupado || Boolean(conversa?.pendente)} onChange={e => setPergunta(e.target.value)} placeholder="Como posso ajudar nesta tela?" />
-      <button type="submit" className="button primary" disabled={ocupado || Boolean(conversa?.pendente) || !pergunta.trim() || !conectado || atualizandoConfig}>Enviar pergunta ↑</button>
+      <button type="submit" className="button primary" disabled={leitura.carregando || ocupado || Boolean(conversa?.pendente) || !pergunta.trim() || !conectado || atualizandoConfig}>Enviar pergunta ↑</button>
     </form>
     {limpar && conversa && <ConfirmarExclusao descricao="Excluir esta conversa da sua lista e começar outra? O histórico permanece preservado no sistema." aoCancelar={() => setLimpar(false)} aoConfirmar={async () => {
       await suporteApi(`/assistente/conversas/${conversa.id}`, 'DELETE', {}); setConversa(null); setLimpar(false); setErro(''); pedido.current = null; localStorage.removeItem('controle-notas-ia-conversa');

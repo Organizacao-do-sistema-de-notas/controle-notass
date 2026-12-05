@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 0.5.2 — 05/12/2026
+
+- Corrige a ausência da anotação aberta no contexto enviado à IA. O backend busca o conteúdo completo pela referência e revisão da seleção atual.
+- Inclui descrição, etapas, erro e solução sem os cortes antigos na leitura da nota aberta, com tratamento das quebras Excel e identificação de título/revisão/estado.
+- Permite ler o rascunho aberto com identificação explícita, sem promovê-lo nem incluí-lo automaticamente na base geral revisada. A resposta registra a fonte fornecida.
+- Aguarda o carregamento da nova seleção; atualiza a referência após salvar e retira o contexto ativo ao navegar para outra tela. Conversa preservada.
+- Nota indisponível, revisão desatualizada ou contexto técnico conflitante geram aviso antes de chamar o modelo. Instruções orientam a usar o procedimento cadastrado e evitar resposta genérica divergente.
+- Sem migração ou dependências novas; consulta geral por sistema/versão continua restrita aos revisados. Publicação pela autorização de patches.
+
 ## 0.5.1 — 05/12/2026
 
 - Excluir anotação fica ao lado de Nova anotação e só é habilitado para a seleção carregada e atual; mantém a confirmação central e o arquivamento.

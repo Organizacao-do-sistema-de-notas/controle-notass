@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Suporte } from './Suporte';
+import type { LeituraAnotacaoIA } from './suporte-api';
 import { AcessosRemotos } from './AcessosRemotos';
 import { DownloadXml } from './DownloadXml';
 import { Ideias } from './Ideias';
@@ -18,7 +19,7 @@ function IconeFerramenta({ aba }: { aba: AbaSuporte }) {
   };
   return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={caminhos[aba]} /></svg>;
 }
-export function AreaSuporte({ aba, aoAlterarAba, clienteInicial }: { aba: AbaSuporte; aoAlterarAba: (aba: AbaSuporte) => void; clienteInicial: number | null }) {
+export function AreaSuporte({ aba, aoAlterarAba, clienteInicial, aoLeituraIA }: { aba: AbaSuporte; aoAlterarAba: (aba: AbaSuporte) => void; clienteInicial: number | null; aoLeituraIA: (leitura: LeituraAnotacaoIA) => void }) {
   const [visitadas, setVisitadas] = useState<AbaSuporte[]>([aba]);
   const montadas = new Set([...visitadas, aba]);
   function abrir(proxima: AbaSuporte) { setVisitadas(anteriores => [...new Set([...anteriores, aba, proxima])]); aoAlterarAba(proxima); }
@@ -30,7 +31,7 @@ export function AreaSuporte({ aba, aoAlterarAba, clienteInicial }: { aba: AbaSup
         <IconeFerramenta aba={id} />{nome}</button>)}
     </nav>
     <div className="suporte-ferramentas"><header className={aba === 'xml' ? 'suporte-area-titulo visualmente-oculto' : 'suporte-area-titulo'}><h1>Suporte</h1><p>Anotações, acessos e ferramentas para o atendimento.</p></header>
-      <div hidden={aba !== 'anotacoes'} className="suporte-ferramenta">{montadas.has('anotacoes') && <Suporte incorporado />}</div>
+      <div hidden={aba !== 'anotacoes'} className="suporte-ferramenta">{montadas.has('anotacoes') && <Suporte incorporado aoLeituraIA={aoLeituraIA} />}</div>
       <div hidden={aba !== 'acessos'} className="suporte-ferramenta">{montadas.has('acessos') && <AcessosRemotos clienteInicial={clienteInicial} />}</div>
       <div hidden={aba !== 'xml'} className="suporte-ferramenta">{montadas.has('xml') && <DownloadXml />}</div>
       <div hidden={aba !== 'ideias'} className="suporte-ferramenta">{montadas.has('ideias') && <Ideias />}</div>
