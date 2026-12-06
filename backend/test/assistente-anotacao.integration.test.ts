@@ -56,12 +56,12 @@ test('contexto técnico conflitante não mistura sistemas, versões ou clientes'
   }
 });
 
-test('sem anotação aberta, consulta geral continua excluindo rascunhos e requer contexto compatível', async () => {
+test('consulta legada preserva contexto; busca automática sem assunto pede detalhes sem exigir seleção', async () => {
   const sistema = tag + ' produto';
   await criar({ sistema, versaoSistema: '1.0', descricao: 'Rascunho geral não autorizado' });
   const n = await criar({ sistema, versaoSistema: '1.0', estado: 'REVISADO', descricao: 'Orientação geral conferida' });
   await perguntar({ area: 'suporte', tela: 'anotacoes', sistema, versaoSistema: '1.0' }, async (_p, instrucao) => { assert.ok(instrucao.includes(n.descricao)); assert.ok(!instrucao.includes('Rascunho geral não autorizado')); return 'Base revisada.'; });
-  await perguntar({ area: 'suporte', tela: 'anotacoes' }, async (_p, instrucao) => { assert.ok(!instrucao.includes(n.descricao)); assert.match(instrucao, /Nenhuma anotação foi selecionada/); return 'Abra a anotação.'; });
+  await perguntar({ area: 'suporte', tela: 'anotacoes' }, async (_p, instrucao) => { assert.ok(!instrucao.includes(n.descricao)); const base = JSON.parse(instrucao.split('Anotações fornecidas: ')[1]); assert.equal(base.modo, 'SEM_ORIENTACAO_COMPATIVEL'); assert.match(base.aviso, /Peça mais detalhes/); assert.ok(!instrucao.includes('Nenhuma anotação foi selecionada')); return 'Informe o erro ou sintomas.'; });
 });
 
 test('origem Excel é decodificada uma vez; dados e primeiras revisões são preservados', async () => {

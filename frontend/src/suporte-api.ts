@@ -17,7 +17,7 @@ export type Ideia = { id: number; titulo: string; descricao: string; estado: Est
 export type ProvedorIA = 'OPENAI' | 'GEMINI' | 'CLAUDE';
 export type ContextoIA = { area: 'controle' | 'suporte'; tela: string; competencia?: string; sistema?: string; versaoSistema?: string; clienteId?: number; anotacaoId?: number; revisaoAnotacao?: number };
 export type MensagemIA = { id: string; pedido: string; papel: 'usuario' | 'assistente' | 'erro'; texto: string; criadoEm: string; contexto: ContextoIA; provedor: ProvedorIA;
-  fontes?: Array<{ id: number; titulo: string; revisao: number; estado?: 'RASCUNHO' | 'REVISADO'; selecionada?: boolean }> };
+  fontes?: Array<{ id: number; titulo: string; revisao: number; estado?: 'RASCUNHO' | 'REVISADO'; sistema?: string | null; selecionada?: boolean }> };
 export type ConversaIA = { id: string; mensagens: MensagemIA[]; revisao: number; pendente: string | null };
 export type ConfigIA = { principal: ProvedorIA; provedores: Array<{ id: ProvedorIA; nome: string; modelo: string; configurado: boolean }> };
 export type LimiteXml = { utilizadas: number; disponiveis: number; limite: number; bloqueadaAte: string | null };

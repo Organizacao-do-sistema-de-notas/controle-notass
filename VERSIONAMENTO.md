@@ -120,3 +120,13 @@ tag `v0.6.0`. A simplificação do formulário foi publicada antes no patch 0.5.
 Correção do bloqueio indevido por UF ausente no certificado, máscara da senha e
 retirada do seletor Mover para dos cartões. Publicação na distribuição e tag
 `v0.6.1` pela autorização permanente para patches. Sem migração ou dependências.
+
+## Busca automática da IA — patch 0.6.2
+
+Corrige em 06/12/2026 a busca que exigia produto selecionado ou anotação aberta.
+A pergunta passa a consultar a base de qualquer tela, incluindo notas antigas
+sem sistema cadastrado. Produto é filtro opcional e fontes não classificadas
+continuam sem atribuição automática. Validação restrita a anotações e IA,
+conforme instrução do usuário: 38 testes de backend e sete de navegador.
+Sem migração ou dependências novas. Distribuição `teste/controle-basico-linux`,
+tag `v0.6.2`, pela autorização permanente de patches.

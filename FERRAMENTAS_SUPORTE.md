@@ -1,5 +1,9 @@
 # Ferramentas de suporte — minor 0.4.0
 
+**Correção 0.6.2:** a pergunta pesquisa as anotações de qualquer tela sem exigir
+nota aberta ou produto selecionado. Inclui notas antigas sem sistema cadastrado,
+com identificação. Produto é filtro opcional. [Guia atual](CONSULTA_IA_ANOTACOES.md).
+
 **Continuação publicada na minor 0.6.0:** busca por assunto com revisadas prioritárias
 e rascunhos como sugestões a verificar. Publicação autorizada pelo usuário em
 05/12/2026 na distribuição `teste/controle-basico-linux`, tag `v0.6.0`. [Guia da consulta](CONSULTA_IA_ANOTACOES.md).
@@ -38,14 +42,15 @@ genéricas divergentes. Se a revisão mudou, a fonte foi arquivada/excluída ou 
 Contexto técnico contradiz sistema, versão ou cliente, a pergunta não é enviada
 ao modelo e aparece uma orientação para conferir/atualizar a seleção.
 
-Sem anotação aberta, a consulta continua limitada a até cinco notas revisadas
-compatíveis com o sistema, versão e cliente informados no Contexto técnico.
-A busca automática de todas as notas pelo texto da pergunta ainda não existe.
+Desde a 0.6.2, sem anotação aberta, o backend busca pelo assunto da pergunta
+entre as notas elegíveis, incluindo notas sem sistema cadastrado. Não exige
+seleção: produto é filtro opcional. Prioriza revisadas pertinentes e usa
+rascunhos como sugestões a verificar quando falta uma revisada adequada.
 Desde a 0.5.0, a tela permite editar e salvar como revisada, declarando o contexto.
 
 O assistente envia ao provedor a pergunta, as últimas 12 mensagens, o contexto
-estruturado e o texto completo da anotação aberta, ou até cinco orientações
-revisadas quando usa a consulta geral. Não captura a tela nem lê campos
+estruturado e até cinco fontes pertinentes da busca, com os procedimentos
+inteiros. A anotação aberta é uma referência opcional de contexto. Não captura a tela nem lê campos
 de certificado, senha ou FTP. As respostas mostram as fontes fornecidas ao modelo.
 Ele orienta; não altera cadastros nem executa conexões ou ações fiscais.
 

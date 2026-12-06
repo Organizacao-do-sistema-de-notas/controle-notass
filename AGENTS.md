@@ -17,6 +17,9 @@ O sistema está em desenvolvimento. A versão inicial definida pelo usuário é
 - Preservar dados, `.env.docker`, projeto e volume Docker. Continuar usando os
   atualizadores com backup; não adicionar novas etapas de segurança de releases
   sem necessidade da tarefa. Os testes devem usar dados fictícios em banco isolado.
+- Executar somente os testes relacionados à atualização. Para mudanças em
+  anotações e IA, não rodar toda a suíte nem testes de XML, clientes, Excel ou
+  ideias, salvo se a alteração também afetar essas partes.
 
 Essas regras registram instruções do usuário e substituem anotações antigas
 que exigiam autorização para publicar qualquer alteração.

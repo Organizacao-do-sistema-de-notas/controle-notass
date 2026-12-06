@@ -1,5 +1,14 @@
 # Fechamento do controle-notass
 
+**Patch 0.6.2:** pergunta à IA busca automaticamente no banco, mesmo no Controle
+sem anotação aberta ou sistema escolhido. Notas antigas sem classificação são
+consideradas e identificadas. Produto é filtro opcional; revisadas relevantes
+permanecem prioritárias e rascunhos são sugestões a verificar. Somente testes
+relacionados a anotações/IA foram executados: 38 casos no backend e sete no
+navegador, com builds aprovados. Sem migração, dependências ou alteração dos
+dados reais. [Validação](VALIDACAO_BUSCA_AUTOMATICA_IA_0_6_2.md). Distribuição
+`teste/controle-basico-linux`, tag `v0.6.2`, pela autorização para patches.
+
 **Patch 0.6.1:** XML permite nova consulta após trocar para certificado sem UF.
 O campo UF é retirado do formulário e cUFAutor, opcional no esquema nacional,
 pode ser omitido pelo backend. Senha com oito pontos escuros e Ideias sem

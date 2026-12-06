@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.6.2 — 06/12/2026
+
+- Corrige a busca da IA que parava sem produto selecionado: a própria pergunta consulta as anotações de qualquer tela, inclusive Controle, sem abrir uma nota.
+- Inclui notas antigas sem sistema cadastrado, com identificação da classificação ausente. O seletor fica como filtro opcional, preservando a separação entre produtos quando informado.
+- Mantém revisadas relevantes como prioridade e rascunhos como sugestões a verificar. Envia o procedimento completo e identifica título, revisão, estado e sistema da fonte.
+- Retira a orientação incorreta de abrir uma nota como condição para consultar a base. Sem correspondência, solicita detalhes do erro ou sintomas.
+- Validação limitada a anotações e IA, conforme pedido: 38 testes de backend e sete cenários de navegador, além de TypeScript/build. Sem migração ou dependências novas; publicação pela autorização de patches.
+
 ## 0.6.1 — 05/12/2026
 
 - Remove a UF obrigatória do formulário de XML, que impedia consultar após selecionar um certificado sem essa informação. O backend omite cUFAutor quando não há UF e mantém compatibilidade com a UF explícita antiga.

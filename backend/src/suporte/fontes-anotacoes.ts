@@ -29,7 +29,6 @@ export async function fontesAnotacoes(contexto: ContextoAssistente, pergunta = '
   }
   const prioritarias = await buscarOrientacoes(contexto, pergunta);
   if (prioritarias) return prioritarias;
-  if (!contexto.sistema) return { fontes: [], base: 'Nenhuma anotação foi selecionada. Para ler uma orientação cadastrada, peça ao usuário que abra a anotação ou informe sistema, versão e cliente quando necessários no Contexto técnico.' };
   const consulta = await consultar({ sistema: contexto.sistema, ...(contexto.versaoSistema ? { versaoSistema: contexto.versaoSistema } : {}), ...(contexto.clienteId ? { clienteId: String(contexto.clienteId) } : {}), limite: '5' });
   return { fontes: consulta.itens.map(n => ({ id: n.id, titulo: lerTexto(n.titulo, n.origem), revisao: n.revisao })), base: JSON.stringify({ modo: 'BASE_REVISADA', necessitaVersao: consulta.necessitaVersao, versoesDisponiveis: consulta.versoesDisponiveis,
     documentos: consulta.itens.map(n => ({ id: n.id, revisao: n.revisao, titulo: lerTexto(n.titulo, n.origem), descricao: lerTexto(n.descricao.slice(0, 6000), n.origem), etapas: n.etapas.slice(0, 10).map(s => lerTexto(s, n.origem)), erro: n.erro && lerTexto(n.erro.slice(0, 2000), n.origem), solucao: n.solucao && lerTexto(n.solucao.slice(0, 4000), n.origem) })),

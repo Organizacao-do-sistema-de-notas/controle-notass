@@ -1,6 +1,14 @@
 # Controle de Notas
 
-**Versão 0.6.1 · Em desenvolvimento.**
+**Versão 0.6.2 · Em desenvolvimento.**
+
+O patch **0.6.2** corrige a busca automática da IA: descreva o problema em
+qualquer tela e o backend procura nas anotações cadastradas, sem abrir uma nota
+nem selecionar um sistema. A busca inclui as notas antigas sem classificação.
+**Todos os sistemas (busca automática)** é a opção inicial; escolher um produto
+apenas refina a consulta. Fontes mostram estado e sistema; rascunhos continuam
+como sugestões a verificar. [Consulta](CONSULTA_IA_ANOTACOES.md) e
+[validação direcionada](VALIDACAO_BUSCA_AUTOMATICA_IA_0_6_2.md).
 
 O patch **0.6.1** libera a consulta de NF-e após trocar para um certificado que
 não informe UF. O campo UF do cliente foi retirado: o backend usa a UF do
@@ -30,13 +38,12 @@ pergunta identifica a nota e sua revisão, e o backend fornece o procedimento
 completo salvo. O painel mostra a referência e as fontes da resposta. Rascunhos
 abertos podem ser lidos como rascunhos, mantendo seu estado. Trocar, editar ou
 limpar a seleção atualiza o contexto; sair da tela remove a referência ativa.
-A consulta geral por Contexto técnico continua usando apenas notas revisadas.
+Naquela versão, a consulta geral por Contexto técnico usava apenas notas revisadas; o comportamento atual está descrito no guia da 0.6.2.
 
 O patch **0.5.1** reorganiza as ações das anotações: Excluir ao lado de Nova
 anotação, histórico como ícone e Editar à direita. Os dados técnicos ficam
 recolhidos em Informações da anotação. A exclusão acompanha a seleção carregada.
-A busca automática de todas as notas pelo texto da pergunta ainda não está
-implementada; a 0.5.2 acrescenta a referência que faltava à nota já aberta.
+Naquela versão ainda não havia busca pelo texto da pergunta; essa limitação foi corrigida na 0.6.2.
 
 A minor **0.5.0** acrescenta criação e edição de anotações na tela do Suporte,
 com histórico de revisões e importação de textos com prévia. O lote privado de
