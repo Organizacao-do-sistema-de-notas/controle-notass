@@ -1,3 +1,4 @@
+import { useSessao } from "./Sessao";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { ExcluirCliente } from "./ExcluirCliente";
@@ -104,6 +105,7 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas, aoCompetencia
   aoCompetenciaAlterada?: (competencia: string) => void;
   aoAbrirAcessos?: (cliente: { id: number; nome: string }) => void;
 }) {
+  const { usuario: usuarioSessao } = useSessao();
   const [competencia, setCompetencia] = useState(() => competenciaRapida(localStorage.getItem("controle-notas-painel-mes")));
   const [painel, setPainel] = useState<PainelMensal | null>(null);
   const [mostrarIndicadores, setMostrarIndicadores] = useState(false);
@@ -508,7 +510,8 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas, aoCompetencia
         <label className="autor-field">
           <span>Quem está usando</span>
           <input
-            value={autor}
+            value={usuarioSessao?.nome ?? autor}
+            readOnly={Boolean(usuarioSessao)}
             onChange={(event) => setAutor(event.target.value)}
             placeholder="Seu nome"
           />

@@ -1,3 +1,4 @@
+import { fetchComSessao } from "./requisicao-sessao";
 import { API_URL } from "./api";
 
 export const tiposAnotacao = {
@@ -14,7 +15,7 @@ export type Anotacao = ResumoAnotacao & { descricao: string; etapas: string[]; e
 export type CatalogoAnotacoes = { itens: ResumoAnotacao[]; total: number; pagina: number; limite: number };
 
 async function ler<T>(caminho: string, signal: AbortSignal): Promise<T> {
-  const resposta = await fetch(`${API_URL}/conhecimento${caminho}`, { signal, cache: "no-store" });
+  const resposta = await fetchComSessao(`${API_URL}/conhecimento${caminho}`, { signal, cache: "no-store" });
   if (!resposta.ok) {
     const corpo = await resposta.json().catch(() => null) as { erro?: string } | null;
     throw Error(corpo?.erro || "Não foi possível consultar as anotações. Tente novamente.");
@@ -37,7 +38,7 @@ export type PacoteTextos = { versaoFormato: 2; registros: RegistroTexto[] };
 export type ItemPacote = { indice: number; acao: 'CRIAR' | 'ATUALIZAR' | 'PRESERVAR' | 'CONFLITO'; anotacaoId: number | null; revisao: number | null; titulo: string; tituloAnterior: string | null; dados: DadosAnotacao | null; motivo: string | null };
 export type PreviaTextos = { hashPacote: string; itens: ItemPacote[]; resumo: { criar: number; atualizar: number; preservar: number; conflitos: number } };
 export async function requisicaoConhecimento<T>(caminho: string, metodo = 'GET', dados?: unknown, signal?: AbortSignal): Promise<T> {
-  const resposta = await fetch(`${API_URL}/conhecimento${caminho}`, { method: metodo, signal, cache: 'no-store', headers: dados === undefined ? undefined : { 'Content-Type': 'application/json' }, body: dados === undefined ? undefined : JSON.stringify(dados) });
+  const resposta = await fetchComSessao(`${API_URL}/conhecimento${caminho}`, { method: metodo, signal, cache: 'no-store', headers: dados === undefined ? undefined : { 'Content-Type': 'application/json' }, body: dados === undefined ? undefined : JSON.stringify(dados) });
   const corpo = await resposta.json().catch(() => null);
   if (!resposta.ok) throw new ErroConhecimentoApi(resposta.status, corpo?.erro || 'Não foi possível concluir a operação com as anotações.');
   return corpo as T;

@@ -208,3 +208,19 @@ test('conversão entre conta por e-mail e por nome preserva a conta e recusa ide
   await req('/administracao/usuarios', 'POST', { nome: 'Conflitante', login: 'a@example.invalid', email: 'b@example.invalid', senha, perfil: 'SUPORTE' }, a.cookie, 400);
   await req('/autenticacao/login', 'POST', { login: apelido, email: 'b@example.invalid', senha }, undefined, 400);
 });
+test('manter conectado muda persistência do cookie sem prolongar as 12 horas da sessão', async () => {
+  for (const manterConectado of [false, true]) {
+    const r = await req('/autenticacao/login', 'POST', { login: loginAdmin, senha, manterConectado });
+    assert.equal(/Expires=/i.test(r.r.headers.get('set-cookie')!), manterConectado);
+    const s = await prisma.sessaoUsuario.findUniqueOrThrow({ where: { tokenHash: resumir(r.cookie.split('=')[1]) } }); assert.equal(s.persistente, manterConectado); assert.ok(s.expiraEm.getTime() - Date.now() <= 12 * 3600000); assert.ok(s.expiraEm.getTime() - Date.now() > 11.9 * 3600000);
+  }
+});
+test('troca da senha inicial conserva a escolha de persistência; tipo inválido é recusado', async () => {
+  const a = await login();
+  for (const manterConectado of [false, true]) {
+    const chave = 'lembrar.' + randomUUID(); await req('/administracao/usuarios', 'POST', { nome: 'Pessoa fictícia', login: chave, senha, perfil: 'SUPORTE' }, a.cookie, 201);
+    const inicial = await req('/autenticacao/login', 'POST', { login: chave, senha, manterConectado });
+    const r = await req('/autenticacao/senha', 'POST', { senhaAtual: senha, novaSenha }, inicial.cookie); assert.equal(/Expires=/i.test(r.r.headers.get('set-cookie')!), manterConectado);
+  }
+  await req('/autenticacao/login', 'POST', { login: loginAdmin, senha, manterConectado: 'true' }, undefined, 400);
+});

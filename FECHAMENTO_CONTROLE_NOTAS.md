@@ -1,16 +1,17 @@
 # Fechamento do controle-notass
 
-**Minor 0.7.0 preparada em 09/12/2026:** backend de contas, sessões, perfis e
-registro de atividade, sem telas novas. Cadastro restrito ao administrador,
-login por nome ou e-mail opcional, primeiro administrador somente por terminal,
-autoria vinculada à sessão,
-conversas por usuário e verificações nas áreas existentes. Migração aditiva:
-13 migrações e 21 tabelas. Exigência de login desativada no modo de preparação;
-esse modo mantém o acesso legado e não é proteção global. Ativação somente após
-integrar as telas. Ajuste de login validado em banco fictício com 36 casos Node e
-TypeScript; verificações anteriores de auditoria/regressões e metadados preservadas.
-Branch `minor/0-7-0-autenticacao-auditoria`, sem publicação; distribuição
-permanece 0.6.2. [Guia](AUTENTICACAO_AUDITORIA.md).
+**Minor 0.7.0 preparada em 09/12/2026:** contas, sessões, perfis e auditoria de
+atividade, agora com tela de login conforme o modelo enviado. Marca Master
+Suporte, azul/ciano, leão e fundo animado de pontos/conexões à esquerda. Nome ou
+e-mail opcional, troca obrigatória da senha inicial, persistência e logout reais.
+Perfis mantidos; cadastro administrativo e auditoria visual aguardam referência.
+14 migrações aditivas e 21 tabelas. Exigência de login desativada no modo de
+preparação; esse modo mantém acesso legado e não é proteção global. Ativação
+após cadastro do administrador e ajuste da configuração privada. Validação:
+38 testes Node, dez cenários novos de navegador, três regressões de navegação
+e builds. Branch `minor/0-7-0-autenticacao-auditoria`, sem publicação; distribuição
+permanece 0.6.2. [Guia](AUTENTICACAO_AUDITORIA.md) ·
+[Validação visual](VALIDACAO_TELA_LOGIN_0_7_0.md).
 
 **Patch 0.6.2:** pergunta à IA busca automaticamente no banco, mesmo no Controle
 sem anotação aberta ou sistema escolhido. Notas antigas sem classificação são

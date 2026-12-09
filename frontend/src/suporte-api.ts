@@ -1,8 +1,9 @@
+import { fetchComSessao } from "./requisicao-sessao";
 import { API_URL } from './api';
 
 export class ErroSuporteApi extends Error { constructor(public status: number, mensagem: string) { super(mensagem); } }
 export async function suporteApi<T>(caminho: string, metodo = 'GET', dados?: unknown, signal?: AbortSignal): Promise<T> {
-  const resposta = await fetch(`${API_URL}/suporte${caminho}`, { method: metodo, signal, cache: 'no-store',
+  const resposta = await fetchComSessao(`${API_URL}/suporte${caminho}`, { method: metodo, signal, cache: 'no-store',
     headers: dados === undefined ? undefined : { 'Content-Type': 'application/json' }, body: dados === undefined ? undefined : JSON.stringify(dados) });
   const corpo = await resposta.json().catch(() => null);
   if (!resposta.ok) throw new ErroSuporteApi(resposta.status, corpo?.erro || 'Não foi possível concluir a operação. Tente novamente.');

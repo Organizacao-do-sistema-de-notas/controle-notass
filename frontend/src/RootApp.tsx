@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 
+import { useSessao } from "./Sessao";
 import { App } from "./App";
 import { ExcelViewV2 } from "./ExcelViewV2";
 import { Cadastros, type AbaCadastro } from "./Cadastros";
@@ -17,6 +18,8 @@ type ModoTela = "painel" | "excel";
 type AreaSistema = "controle" | "suporte";
 
 export function RootApp() {
+  const { usuario, sair } = useSessao();
+  const [saindo, setSaindo] = useState(false), [erroSaida, setErroSaida] = useState('');
   const [area, setArea] = useState<AreaSistema>(() => localStorage.getItem("controle-notas-area") === "suporte" ? "suporte" : "controle");
   const [abaSuporte, setAbaSuporte] = useState<AbaSuporte>(() => {
     const v = localStorage.getItem('controle-notas-suporte-aba'); return v === 'acessos' || v === 'xml' || v === 'ideias' ? v : 'anotacoes';
@@ -115,11 +118,17 @@ export function RootApp() {
                 Excel
               </button>
             </div>}
+            {!usuario && <a href="/login" className="sessao-entrar" onClick={e => { if (area === 'controle' && !podeSairDoControle()) e.preventDefault(); }}>Entrar</a>}
+            {usuario && <div className="sessao-conta"><span title={usuario.login || usuario.email || usuario.nome}>{usuario.nome}</span><button type="button" disabled={saindo} onClick={() => {
+              if (area === 'controle' && !podeSairDoControle()) return;
+              setSaindo(true); setErroSaida(''); void sair().catch(e => { setErroSaida(e instanceof Error ? e.message : 'Não foi possível sair.'); setSaindo(false); });
+            }}>{saindo ? 'Saindo...' : 'Sair'}</button></div>}
             <MenuCadastros aoAbrir={setCadastroAberto} aoConsultarMeses={() => setConsultaAberta(true)} refBotao={botaoCadastros} />
           </div>
         </div>
       </nav>
 
+      {erroSaida && <p className="alert error" role="alert">{erroSaida}</p>}
       <div hidden={area !== 'suporte'} className="area-suporte-conteudo">{suporteVisitado && <AreaSuporte aba={abaSuporte} aoAlterarAba={trocarAbaSuporte} clienteInicial={clienteParaVincular} aoLeituraIA={setLeituraIA} />}</div>
       {area === 'controle' && (modo === "painel" ? <App revisaoCadastros={revisaoCadastros} aoPendenciasAlteradas={setPendenciasPainel} aoCompetenciaAlterada={setCompetenciaPainel} aoAbrirAcessos={setAcessosCliente} /> : <ExcelViewV2 competencia={competenciaExcel} aoPendenciasAlteradas={setPendenciasExcel} />)}
       {consultaAberta && <ConsultaMeses aoFechar={() => {

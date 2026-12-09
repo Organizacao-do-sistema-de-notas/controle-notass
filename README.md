@@ -2,15 +2,17 @@
 
 **Versão 0.7.0 preparada · Em desenvolvimento. Distribuição publicada: 0.6.2.**
 
-A minor **0.7.0** prepara o backend de contas, sessões, permissões e auditoria.
-Login por nome ou e-mail (opcional), cadastro pelo administrador, perfis Administrador/Suporte/Consulta,
-troca inicial de senha, bloqueio e revogação de sessões, conversas por usuário e
-registro de atividades. A exigência de login fica desativada na preparação até
-integrar as telas que o usuário vai definir; nesse modo as rotas antigas seguem
-anônimas. HTML/CSS e frontend não foram alterados. Implementação em
+A minor **0.7.0** prepara contas, sessões, permissões e auditoria, agora com a
+tela de entrada conforme o exemplo enviado: duas colunas, identidade azul,
+leão e marca **Master Suporte**, com conexões animadas ao fundo à esquerda.
+Login por nome ou e-mail opcional, cadastro pelo administrador, troca obrigatória
+da senha inicial e saída estão conectados ao backend. Perfis atuais mantidos.
+A entrada está em `/login`; o modo de preparação ainda não exige login global,
+para permitir cadastrar o administrador e planejar a ativação. Cadastro de equipe
+e auditoria visual aguardam seus exemplos. Branch
 `minor/0-7-0-autenticacao-auditoria`, ainda sem publicação na distribuição.
 [Contrato e ativação](AUTENTICACAO_AUDITORIA.md) ·
-[Validação direcionada](VALIDACAO_AUTENTICACAO_0_7_0.md).
+[Validação da tela](VALIDACAO_TELA_LOGIN_0_7_0.md).
 
 O patch **0.6.2** corrige a busca automática da IA: descreva o problema em
 qualquer tela e o backend procura nas anotações cadastradas, sem abrir uma nota

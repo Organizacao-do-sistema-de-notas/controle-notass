@@ -1,3 +1,4 @@
+import { fetchComSessao } from "./requisicao-sessao";
 import { API_URL } from "./api";
 export type StatusExcel = "PENDENTE" | "AGUARDANDO" | "EM_ATENDIMENTO" | "OK";
 export type RegistroMensal = { status: StatusExcel; observacao: string };
@@ -34,7 +35,7 @@ export class ErroExcel extends Error {
   constructor(mensagem: string, public status: number, public resposta?: RespostaExcel) { super(mensagem); }
 }
 async function solicitar<T>(caminho: string, opcoes?: RequestInit): Promise<T> {
-  const resposta = await fetch(`${API_URL}/excel/${caminho}`, {
+  const resposta = await fetchComSessao(`${API_URL}/excel/${caminho}`, {
     ...opcoes, cache: "no-store", headers: { "Content-Type": "application/json", ...opcoes?.headers },
   });
   const corpo = await resposta.json();

@@ -5,7 +5,7 @@ import * as contas from './servico.ts';
 import { listarAuditoria } from './auditoria.ts';
 const executar = (acao: RequestHandler): RequestHandler => (req, res, next) => { Promise.resolve().then(() => acao(req, res, next)).catch(next); };
 const cookie = { httpOnly: true, sameSite: 'lax' as const, path: '/' };
-function definirSessao(res: Response, r: { token: string; expiraEm: Date }) { res.cookie(cookieNome, r.token, { ...cookie, secure: cookieSeguro(), expires: r.expiraEm }); }
+function definirSessao(res: Response, r: { token: string; expiraEm: Date; persistente: boolean }) { res.cookie(cookieNome, r.token, { ...cookie, secure: cookieSeguro(), ...(r.persistente ? { expires: r.expiraEm } : {}) }); }
 export const autenticacaoRouter = Router();
 autenticacaoRouter.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 autenticacaoRouter.get('/config', (_req, res) => { res.json({ obrigatoria: autenticacaoObrigatoria(), cadastro: 'ADMINISTRADOR', cookieSeguro: cookieSeguro() }); });

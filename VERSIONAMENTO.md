@@ -144,3 +144,10 @@ e-mail, com e-mail opcional; cadastro somente pelo administrador com senha
 provisória e troca obrigatória no primeiro acesso. Perfis mantidos por enquanto.
 A migração adicional preserva contas por e-mail; total de 13 migrações e
 21 tabelas. O ajuste não representa autorização de publicação.
+
+A mesma preparação da 0.7.0 recebeu a tela de login enviada pelo usuário em
+09/12/2026: Master Suporte, apresentação à esquerda com conexões animadas e
+formulário à direita. Login, senha inicial, persistência, expiração e logout
+conectados. A configuração de preparação false continua preservada; cadastro
+administrativo e auditoria visual aguardam referência. Total de 14 migrações e
+21 tabelas. Sem autorização de publicação inferida do envio das imagens.

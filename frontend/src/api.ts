@@ -11,7 +11,8 @@ import type {
 } from "./types";
 import type { RespostaExcel } from "./excel-compartilhado";
 
-export const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
+import { API_URL, fetchComSessao } from "./requisicao-sessao";
+export { API_URL };
 
 async function requisicao<T>(caminho: string, opcoes?: RequestInit): Promise<T> {
   const headers = new Headers(opcoes?.headers);
@@ -20,7 +21,7 @@ async function requisicao<T>(caminho: string, opcoes?: RequestInit): Promise<T> 
     headers.set("Content-Type", "application/json");
   }
 
-  const resposta = await fetch(`${API_URL}${caminho}`, {
+  const resposta = await fetchComSessao(`${API_URL}${caminho}`, {
     ...opcoes,
     cache: "no-store",
     headers,

@@ -22,7 +22,10 @@ O sistema está em desenvolvimento. A versão inicial definida pelo usuário é
   ideias, salvo se a alteração também afetar essas partes.
 
 - Na etapa de contas/permissões/auditoria, preparar o backend. O usuário irá
-  fornecer os exemplos das telas de login e cadastro; não antecipar esse layout.
+  fornecer os exemplos das telas. A referência de login foi enviada em 09/12/2026
+  e sua implementação está autorizada; o cadastro administrativo ainda aguarda
+  um exemplo próprio. Usar Master Suporte como marca da entrada e fundo de
+  pontos/conexões animados à esquerda.
   O usuário confirmou que fará o cadastro de cada pessoa com senha provisória;
   no primeiro acesso ela escolhe sua senha. Login por nome ou e-mail, com e-mail
   opcional. Os três perfis atuais ficam mantidos por enquanto; o detalhamento

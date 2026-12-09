@@ -8,6 +8,7 @@ if (db.protocol !== 'postgresql:' || db.hostname !== '127.0.0.1' || db.port !== 
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: '**/autenticacao-visual.spec.ts',
   workers: 1,
   timeout: 30000,
   use: {

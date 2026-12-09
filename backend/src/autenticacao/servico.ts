@@ -14,9 +14,9 @@ async function conferirAdministrador(tx: Prisma.TransactionClient) {
   const s = await tx.sessaoUsuario.findUnique({ where: { id: identidade.sessaoId }, include: { usuario: true } });
   exigir(s && !s.revogadaEm && s.expiraEm.getTime() > Date.now() && s.usuario.ativo && s.revisaoUsuario === s.usuario.revisao && s.usuario.perfil === 'ADMINISTRADOR' && !s.usuario.trocaSenhaObrigatoria, 'A conta administradora foi alterada. Faça login novamente.', 403);
 }
-async function novaSessao(tx: Prisma.TransactionClient, usuarioId: number, revisaoUsuario: number) {
+async function novaSessao(tx: Prisma.TransactionClient, usuarioId: number, revisaoUsuario: number, persistente = false) {
   const token = randomBytes(32).toString('base64url'), expiraEm = new Date(Date.now() + 12 * 3600000);
-  await tx.sessaoUsuario.create({ data: { usuarioId, revisaoUsuario, tokenHash: resumir(token), expiraEm } }); return { token, expiraEm };
+  await tx.sessaoUsuario.create({ data: { usuarioId, revisaoUsuario, persistente, tokenHash: resumir(token), expiraEm } }); return { token, expiraEm, persistente };
 }
 export async function identificarSessao(token: string | null): Promise<Identidade | null> {
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
@@ -33,7 +33,8 @@ export async function primeiroAdministrador(entrada: unknown) {
   });
 }
 export async function entrar(entrada: unknown, ip: string) {
-  const c = objeto(entrada, ['login', 'email', 'senha']), identificador = identificadorEntrada(c);
+  const c = objeto(entrada, ['login', 'email', 'senha', 'manterConectado']), identificador = identificadorEntrada(c);
+  exigir(c.manterConectado === undefined || typeof c.manterConectado === 'boolean', 'Manter conectado deve ser true ou false.');
   exigir(typeof c.senha === 'string' && c.senha.length > 0 && c.senha.length <= 128, 'Login ou senha inválidos.', 401);
   const encontrada = await prisma.usuario.findUnique({ where: identificador.where, select: { id: true } });
   // Nome e e-mail da mesma conta compartilham o limite de falhas.
@@ -62,7 +63,7 @@ export async function entrar(entrada: unknown, ip: string) {
       await registrarSeguranca(tx, 'LOGIN_RECUSADO', null, {}, null); return { status: 401, erro: 'Login ou senha inválidos.' };
     }
     await tx.limiteLogin.delete({ where: { id: conta } });
-    const sessao = await novaSessao(tx, u.id, u.revisao);
+    const sessao = await novaSessao(tx, u.id, u.revisao, c.manterConectado === true);
     await registrarSeguranca(tx, 'LOGIN_REALIZADO', u.id, {}, { ...u, sessaoId: '' });
     return { usuario: usuarioPublico(u), ...sessao };
   }, { timeout: 15000 });
@@ -85,7 +86,8 @@ export async function trocarSenha(entrada: unknown) {
     const n = await tx.usuario.updateMany({ where: { id: atual.id, senhaHash: atual.senhaHash, ativo: true }, data: { senhaHash, trocaSenhaObrigatoria: false, revisao: { increment: 1 } } }); exigir(n.count === 1, 'A conta foi alterada. Faça login novamente.', 409);
     await tx.sessaoUsuario.updateMany({ where: { usuarioId: atual.id, revogadaEm: null }, data: { revogadaEm: new Date() } });
     const atualizada = await tx.usuario.findUniqueOrThrow({ where: { id: atual.id } });
-    const sessao = await novaSessao(tx, atual.id, atualizada.revisao); await registrarSeguranca(tx, 'SENHA_ALTERADA', atual.id);
+    const anterior = await tx.sessaoUsuario.findUnique({ where: { id: identidade.sessaoId }, select: { persistente: true } });
+    const sessao = await novaSessao(tx, atual.id, atualizada.revisao, anterior?.persistente ?? false); await registrarSeguranca(tx, 'SENHA_ALTERADA', atual.id);
     return { usuario: usuarioPublico(atualizada), ...sessao };
   });
 }

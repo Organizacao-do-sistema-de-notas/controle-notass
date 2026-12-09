@@ -333,6 +333,7 @@ model Usuario {
 }
 
 model SessaoUsuario {
+  persistente    Boolean   @default(false)
   revisaoUsuario Int
   id             String    @id @default(uuid())
   tokenHash      String    @unique @db.VarChar(64)

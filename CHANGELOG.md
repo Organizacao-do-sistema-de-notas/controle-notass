@@ -2,14 +2,18 @@
 
 ## 0.7.0 — preparada em 09/12/2026, não publicada
 
+- Tela de entrada conforme o exemplo do usuário: leão e marca Master Suporte, apresentação à esquerda e formulário à direita, com azul/ciano e fundo animado de pontos/conexões. Layout adapta ao celular e respeita movimento reduzido.
+- Login real, mostrar senha, persistência da sessão e ajuda para redefinição pelo administrador. Janela obrigatória de escolha da senha inicial, retorno após sessão encerrada, usuário atual e Sair no topo.
+- Credenciais enviadas por todos os clientes da API. A opção de manter conectado preserva o limite de 12 horas; cookie de sessão quando desmarcada, com expiração quando marcada.
+
 - Backend de login por nome ou e-mail opcional, sessão por cookie HttpOnly, logout, troca de senha, cadastro administrativo e bloqueio/alteração de contas.
 - Cadastro feito pelo administrador com senha provisória; a pessoa escolhe sua senha no primeiro acesso. Contas sem e-mail são aceitas e podem usar somente o nome como login. Nome e e-mail da mesma conta compartilham o limite de falhas.
 - Perfis iniciais Administrador, Suporte e Consulta, mantidos por orientação do usuário e conferidos no backend. Inicialização do primeiro administrador somente em terminal local; sem conta ou senha padrão.
 - Senhas scrypt com sal aleatório, tokens armazenados por hash, limite de tentativas persistente e revogação por alteração da conta/senha. Preserva o último administrador mesmo sob concorrência.
 - Registro de atividade da API com usuário, operação, alvo, horário e resultado; autoria de históricos vem da sessão. Conversas da IA vinculadas ao usuário.
 - Migrações aditivas com quatro tabelas, vínculo opcional da conversa, nome de login único e e-mail opcional, preservando as contas por e-mail existentes. Saúde e validação de backups/pacotes adaptadas às contas, preservando versões anteriores.
-- Telas aguardam exemplos do usuário. Modo de preparação mantém login obrigatório desativado; sem proteção global nesse modo. Não publicado na distribuição, conforme fluxo de minor.
-- Validação direcionada do ajuste de login: 36 casos Node, migração sem diferenças para o schema e TypeScript. Auditoria, regressões e metadados já validados na etapa inicial. Sem executar a suíte completa.
+- Cadastro administrativo e auditoria visual aguardam exemplos do usuário. Modo de preparação mantém login obrigatório desativado; sem proteção global nesse modo. Não publicado na distribuição, conforme fluxo de minor.
+- Validação da tela e integração: 38 casos Node, dez cenários novos de navegador e três de compatibilidade, além de TypeScript/build. Sem executar a suíte completa.
 
 ## 0.6.2 — 06/12/2026
 

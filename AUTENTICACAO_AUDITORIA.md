@@ -1,9 +1,11 @@
-# Backend de contas, permissões e auditoria — 0.7.0 preparada
+# Contas, login, permissões e auditoria — 0.7.0 preparada
 
 Branch `minor/0-7-0-autenticacao-auditoria`, baseada na distribuição 0.6.2.
 Implementação de 09/12/2026. Funcionalidade nova, ainda sem publicação na branch
-de distribuição. As telas serão definidas pelo usuário; frontend, HTML e CSS
-não foram alterados nesta entrega.
+de distribuição. A tela de login e a janela de senha inicial foram implementadas
+conforme o exemplo enviado pelo usuário, com marca Master Suporte e fundo de
+pontos/conexões. Cadastro administrativo e auditoria visual ainda aguardam
+suas referências; os respectivos endpoints estão preparados.
 
 ## Decisões iniciais
 
@@ -46,17 +48,20 @@ lock de banco, inclusive em operações concorrentes. A permissão administrativ
 ## Preparação e ativação
 
 `AUTENTICACAO_OBRIGATORIA=false` é a configuração de preparação, compatível com
-a interface atual que ainda não possui login. **Nesse modo, visitantes sem
+a instalação anterior à ativação das contas. **Nesse modo, visitantes sem
 sessão continuam usando as rotas antigas; não existe proteção global de acesso.**
 A auditoria identifica essas operações como `LEGADO_SEM_AUTENTICACAO`, sem
 atribuir uma identidade autenticada ao nome digitado. Rotas administrativas
-sempre exigem uma sessão administradora, mesmo nesse modo.
+sempre exigem uma sessão administradora, mesmo nesse modo. A entrada está
+disponível em `/login` e pelo link Entrar no topo. Com a exigência habilitada,
+a própria abertura do site apresenta o formulário até autenticar.
 
 Para ativar efetivamente o controle de acesso depois de integrar as telas:
 
 1. Aplicar a atualização/migração com o atualizador habitual e backup.
 2. Criar o primeiro administrador no terminal da instalação (comando abaixo).
-3. Integrar login, troca de senha inicial, tratamento de 401/403 e logout.
+3. Conferir entrada, troca da senha inicial, logout e usuários cadastrados.
+   A tela de login, a janela obrigatória e o retorno após 401 já estão integrados.
 4. Habilitar `AUTENTICACAO_OBRIGATORIA=true` na configuração privada e recriar
    o backend. Conferir a entrada, permissões e expiração da sessão pela interface.
 5. Usar HTTPS no endereço definitivo e manter `AUTENTICACAO_COOKIE_SEGURO=true`.
@@ -98,7 +103,10 @@ impede iniciar em vez de desativar a proteção silenciosamente.
 
 Os caminhos abaixo são os do backend; pelo site use o prefixo `/api`.
 As chamadas do navegador usam `credentials: 'include'`. Sessão por cookie
-HttpOnly, host-only, SameSite=Lax, validade de 12 horas e Secure configurável.
+HttpOnly, host-only, SameSite=Lax, validade máxima de 12 horas e Secure configurável.
+Com Manter-me conectado desmarcado, usa cookie de sessão; marcado, define
+expiração no navegador, conservando o mesmo limite de 12 horas no servidor.
+A preferência é preservada na troca da senha inicial.
 O token é aleatório, não fica em localStorage e não é devolvido no JSON.
 No banco fica somente seu SHA-256. Logout revoga a sessão atual; redefinição,
 troca de senha e alteração da conta revogam as sessões existentes.
@@ -106,7 +114,7 @@ troca de senha e alteração da conta revogam as sessões existentes.
 | Método/caminho | Conteúdo/resultado |
 | --- | --- |
 | GET `/autenticacao/config` | Público: obrigatória, política de cadastro e cookie seguro |
-| POST `/autenticacao/login` | `{ login, senha }`, com login por nome ou e-mail → `{ usuario, expiraEm }` + cookie |
+| POST `/autenticacao/login` | `{ login, senha, manterConectado? }`, com login por nome ou e-mail → `{ usuario, expiraEm }` + cookie |
 | GET `/autenticacao/me` | `{ usuario }` com perfil, permissões e trocaSenhaObrigatoria |
 | POST `/autenticacao/senha` | `{ senhaAtual, novaSenha }` → usuário e sessão nova |
 | POST `/autenticacao/logout` | `{}` → revoga sessão e limpa cookie |
@@ -158,8 +166,8 @@ Erros retornam `{ erro }`: 400 campos inválidos, 401 sessão/credenciais invál
 ou último administrador, 429 limite de tentativas, 503 indisponibilidade de
 verificação/auditoria. JSON de autenticação/administração limitado a 16 KB.
 
-Depois de entrar, se `usuario.trocaSenhaObrigatoria` for true, a futura tela deve
-pedir senha atual e nova antes de abrir as áreas. As permissões de `/me` servem
+Depois de entrar, se `usuario.trocaSenhaObrigatoria` for true, a tela abre a
+janela de senha provisória, nova senha e confirmação antes de liberar as áreas. As permissões de `/me` servem
 para apresentar as ações; o backend mantém as verificações independentemente da UI.
 
 ## Conversas da IA
@@ -202,12 +210,13 @@ recursos autorizados ao administrador. A tela de auditoria ainda será construí
 
 Migração aditiva `20261209120000_autenticacao_auditoria`: Usuario, SessaoUsuario,
 LimiteLogin e EventoAuditoria, mais vínculo opcional da conversa. Total de
-13 migrações e 21 tabelas, incluindo `_prisma_migrations`. Não redefine banco,
+14 migrações e 21 tabelas, incluindo `_prisma_migrations`. Não redefine banco,
 clientes, textos ou configuração. A migração seguinte,
 `20261209130000_login_nome_email`, acrescenta o login e torna o e-mail opcional,
 preservando contas, hashes de senha, sessões e conversas já existentes. Não
 reescreve a migração anterior nem atribui automaticamente um login a contas
-antigas por e-mail. O dump completo já inclui todas as tabelas;
+antigas por e-mail. A migração `20261209140000_sessao_persistente` guarda
+a escolha de persistência da sessão. O dump completo já inclui todas as tabelas;
 a verificação e o empacotador agora também reconhecem as quatro tabelas novas,
 sem rejeitar backups anteriores. Senhas/configuração privada permanecem fora do Git.
 
@@ -216,4 +225,25 @@ serão definidas com a política de operação da empresa. Nesta etapa não há
 agendamento de exclusão. Também não há recuperação por e-mail, convites, MFA ou
 integração com diretório externo. A redefinição disponível é a administrativa.
 
-Validação e limites: [VALIDACAO_AUTENTICACAO_0_7_0.md](VALIDACAO_AUTENTICACAO_0_7_0.md).
+## Interface de entrada
+
+- Duas colunas em computador: apresentação e marca à esquerda, entrada à direita.
+- Azul e ciano, leão existente e marca Master Suporte. O produto Master Blue
+  continua selecionável nas anotações de atendimento; o novo nome é da entrada.
+- Fundo de pontos e linhas animadas restrito à área esquerda, com interação
+  suave do ponteiro. Respeita movimento reduzido, pausa em aba oculta e libera
+  os recursos ao sair da tela. Não depende de biblioteca externa.
+- Formulário com nome/e-mail, senha, opção de mostrar a senha e persistência real.
+  Ajuda de senha orienta falar com o administrador, sem simular envio de e-mail.
+- Primeiro acesso abre janela obrigatória com senha provisória, nova senha e
+  confirmação. Não fecha por Escape; permite sair para fazer a troca depois.
+- As chamadas das áreas existentes enviam credenciais. Resposta 401 leva à
+  entrada; não há acesso liberado se falhar a leitura da configuração. Falhas
+  antigas de requisições não encerram uma sessão mais recente.
+- Usuário aparece no topo com Sair. O autor do Painel exibe a identidade atual.
+  Em modo legado, mantém o campo anterior. Conversa da IA continua entre telas.
+- A versão não ativa login obrigatório silenciosamente: a configuração false
+  permanece até o administrador preparar as contas e habilitar a exigência.
+
+Validação anterior do backend: [VALIDACAO_AUTENTICACAO_0_7_0.md](VALIDACAO_AUTENTICACAO_0_7_0.md).
+Interface e integração: [VALIDACAO_TELA_LOGIN_0_7_0.md](VALIDACAO_TELA_LOGIN_0_7_0.md).
