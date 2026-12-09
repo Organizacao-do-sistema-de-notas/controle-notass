@@ -162,8 +162,9 @@ try {
     $apiUrl = 'http://localhost:' + $apiPort
     $frontUrl = 'http://localhost:' + $frontPort
     $null = Invoke-RestMethod -Uri ($apiUrl + '/') -TimeoutSec 20
-    $customers = Invoke-RestMethod -Uri ($apiUrl + '/clientes') -TimeoutSec 20
-    Write-Host ('API validada: ' + @($customers).Count + ' clientes disponiveis.')
+    $health = Invoke-RestMethod -Uri ($apiUrl + '/saude') -TimeoutSec 20
+    if ($health.status -ne 'ok') { throw 'A API nao confirmou a conexao com o banco.' }
+    Write-Host 'API e conexao com o banco validadas.'
     Write-Host ('Sistema pronto: ' + $frontUrl)
     Write-Host 'Abra Excel > Fichas dos Clientes para pesquisar nomes e apelidos.'
     if (!$SemAbrirNavegador) { Start-Process $frontUrl | Out-Null }

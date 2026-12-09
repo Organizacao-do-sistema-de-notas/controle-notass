@@ -14,6 +14,24 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def validar_verificacao(verification):
+    required_tables = {'Cliente', 'Contabilidade', 'ClienteNomeAlternativo', 'ProcedimentoCliente',
+                       'HistoricoContabilidadeCliente', 'Pendencia', 'HistoricoPendencia',
+                       'ClienteConfere', 'ContabilidadeConfere', '_prisma_migrations'}
+    tables = set(verification.get('tabelas', {}))
+    knowledge_tables = {'AnotacaoConhecimento', 'RevisaoAnotacaoConhecimento'}
+    support_tables = {'AcessoRemoto', 'IdeiaSistema', 'ConversaAssistente', 'ConsultaXmlSefaz'}
+    auth_tables = {'Usuario', 'SessaoUsuario', 'LimiteLogin', 'EventoAuditoria'}
+    if (verification.get('banco') != 'controle_notas' or not required_tables <= tables <= required_tables | {'ExcelCompartilhado'} | knowledge_tables | support_tables | auth_tables
+            or (tables & knowledge_tables and not knowledge_tables <= tables)
+            or (tables & support_tables and not support_tables <= tables)
+            or (tables & auth_tables and not auth_tables <= tables)):
+        raise SystemExit('Verificacao deve descrever as tabelas do controle_notas, incluindo os modulos presentes e suas revisoes.')
+    for item in verification['tabelas'].values():
+        if not isinstance(item['quantidade'], int) or item['quantidade'] < 0 or len(item['sha256']) != 64:
+            raise SystemExit('Verificacao invalida.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--backup', required=True, type=Path)
@@ -28,19 +46,7 @@ def main():
     if backup[:5] != b'PGDMP':
         raise SystemExit('O backup deve ser um arquivo PostgreSQL custom validado.')
     verification = json.loads(args.verificacao.read_text(encoding='utf-8-sig'))
-    required_tables = {'Cliente', 'Contabilidade', 'ClienteNomeAlternativo', 'ProcedimentoCliente',
-                       'HistoricoContabilidadeCliente', 'Pendencia', 'HistoricoPendencia',
-                       'ClienteConfere', 'ContabilidadeConfere', '_prisma_migrations'}
-    tables = set(verification.get('tabelas', {}))
-    knowledge_tables = {'AnotacaoConhecimento', 'RevisaoAnotacaoConhecimento'}
-    support_tables = {'AcessoRemoto', 'IdeiaSistema', 'ConversaAssistente', 'ConsultaXmlSefaz'}
-    if (verification.get('banco') != 'controle_notas' or not required_tables <= tables <= required_tables | {'ExcelCompartilhado'} | knowledge_tables | support_tables
-            or (tables & knowledge_tables and not knowledge_tables <= tables)
-            or (tables & support_tables and not support_tables <= tables)):
-        raise SystemExit('Verificacao deve descrever as tabelas do controle_notas, incluindo os modulos presentes e suas revisoes.')
-    for item in verification['tabelas'].values():
-        if not isinstance(item['quantidade'], int) or item['quantidade'] < 0 or len(item['sha256']) != 64:
-            raise SystemExit('Verificacao invalida.')
+    validar_verificacao(verification)
     names = set(subprocess.check_output(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], cwd=root).decode().strip('\0').split('\0'))
     files = {}
     for name in sorted(names):

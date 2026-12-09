@@ -1,6 +1,16 @@
 # Controle de Notas
 
-**Versão 0.6.2 · Em desenvolvimento.**
+**Versão 0.7.0 preparada · Em desenvolvimento. Distribuição publicada: 0.6.2.**
+
+A minor **0.7.0** prepara o backend de contas, sessões, permissões e auditoria.
+Login por e-mail, cadastro pelo administrador, perfis Administrador/Suporte/Consulta,
+troca inicial de senha, bloqueio e revogação de sessões, conversas por usuário e
+registro de atividades. A exigência de login fica desativada na preparação até
+integrar as telas que o usuário vai definir; nesse modo as rotas antigas seguem
+anônimas. HTML/CSS e frontend não foram alterados. Implementação em
+`minor/0-7-0-autenticacao-auditoria`, ainda sem publicação na distribuição.
+[Contrato e ativação](AUTENTICACAO_AUDITORIA.md) ·
+[Validação direcionada](VALIDACAO_AUTENTICACAO_0_7_0.md).
 
 O patch **0.6.2** corrige a busca automática da IA: descreva o problema em
 qualquer tela e o backend procura nas anotações cadastradas, sem abrir uma nota

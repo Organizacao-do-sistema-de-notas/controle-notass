@@ -24,6 +24,9 @@ services:
       DATABASE_URL: postgresql://controle_notas:${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD em .env.docker}@db:5432/controle_notas
       PORT: "3000"
       CONTROLE_NOTAS_AMBIENTE: docker-local
+      AUTENTICACAO_OBRIGATORIA: ${AUTENTICACAO_OBRIGATORIA:-false}
+      AUTENTICACAO_COOKIE_SEGURO: ${AUTENTICACAO_COOKIE_SEGURO:-true}
+      AUTENTICACAO_ORIGENS_PERMITIDAS: ${AUTENTICACAO_ORIGENS_PERMITIDAS:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
@@ -48,7 +51,7 @@ services:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/clientes').then(async r => { if (!r.ok) process.exit(1); await r.arrayBuffer(); }).catch(() => process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/saude').then(async r => { if (!r.ok) process.exit(1); await r.arrayBuffer(); }).catch(() => process.exit(1))"]
       interval: 5s
       timeout: 5s
       retries: 12

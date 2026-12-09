@@ -1,0 +1,24 @@
+import { Router, type RequestHandler, type Response } from 'express';
+import { autenticacaoObrigatoria, cookieNome, cookieSeguro, inteiro, objeto, perfis, permissoesDo } from './base.ts';
+import { conferirOrigem, conferirUsuario, exigirPermissao } from './middleware.ts';
+import * as contas from './servico.ts';
+import { listarAuditoria } from './auditoria.ts';
+const executar = (acao: RequestHandler): RequestHandler => (req, res, next) => { Promise.resolve().then(() => acao(req, res, next)).catch(next); };
+const cookie = { httpOnly: true, sameSite: 'lax' as const, path: '/' };
+function definirSessao(res: Response, r: { token: string; expiraEm: Date }) { res.cookie(cookieNome, r.token, { ...cookie, secure: cookieSeguro(), expires: r.expiraEm }); }
+export const autenticacaoRouter = Router();
+autenticacaoRouter.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+autenticacaoRouter.get('/config', (_req, res) => { res.json({ obrigatoria: autenticacaoObrigatoria(), cadastro: 'ADMINISTRADOR', cookieSeguro: cookieSeguro() }); });
+autenticacaoRouter.use(conferirOrigem);
+autenticacaoRouter.post('/login', executar(async (req, res) => { const r = await contas.entrar(req.body, req.socket.remoteAddress || 'desconhecido'); definirSessao(res, r); res.json({ usuario: r.usuario, expiraEm: r.expiraEm }); }));
+autenticacaoRouter.post('/logout', executar(async (req, res) => { objeto(req.body ?? {}, []); await contas.sair(); res.clearCookie(cookieNome, { ...cookie, secure: cookieSeguro() }); res.json({ encerrada: true }); }));
+autenticacaoRouter.get('/me', executar(async (_req, res) => { conferirUsuario(true); res.json({ usuario: await contas.minhaConta() }); }));
+autenticacaoRouter.post('/senha', executar(async (req, res) => { conferirUsuario(true); const r = await contas.trocarSenha(req.body); definirSessao(res, r); res.json({ usuario: r.usuario, expiraEm: r.expiraEm }); }));
+export const administracaoRouter = Router();
+administracaoRouter.use(conferirOrigem, (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+administracaoRouter.get('/perfis', exigirPermissao('USUARIOS_GERENCIAR'), (_req, res) => { res.json(perfis.map(perfil => ({ perfil, permissoes: permissoesDo(perfil) }))); });
+administracaoRouter.get('/usuarios', exigirPermissao('USUARIOS_GERENCIAR'), executar(async (_req, res) => { res.json(await contas.listarUsuarios()); }));
+administracaoRouter.post('/usuarios', exigirPermissao('USUARIOS_GERENCIAR'), executar(async (req, res) => { res.status(201).json(await contas.criarUsuario(req.body)); }));
+administracaoRouter.patch('/usuarios/:id', exigirPermissao('USUARIOS_GERENCIAR'), executar(async (req, res) => { res.json(await contas.alterarUsuario(inteiro(Number(req.params.id)), req.body)); }));
+administracaoRouter.post('/usuarios/:id/senha', exigirPermissao('USUARIOS_GERENCIAR'), executar(async (req, res) => { res.json(await contas.redefinirSenha(inteiro(Number(req.params.id)), req.body)); }));
+administracaoRouter.get('/auditoria', exigirPermissao('AUDITORIA_LER'), executar(async (req, res) => { res.json(await listarAuditoria(req.query)); }));

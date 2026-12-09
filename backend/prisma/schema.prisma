@@ -279,6 +279,8 @@ model IdeiaSistema {
 }
 
 model ConversaAssistente {
+  usuarioId     Int?
+  usuario       Usuario?     @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
   id            String       @id @default(uuid())
   mensagens     Json         @default("[]")
   revisao       Int          @default(0)
@@ -297,4 +299,76 @@ model ConsultaXmlSefaz {
   criadoEm      DateTime     @default(now())
 
   @@index([cnpj, criadoEm])
+}
+
+// Contas e sessões da equipe. A migração não cria usuários nem senhas padrão.
+enum PerfilUsuario {
+  ADMINISTRADOR
+  SUPORTE
+  CONSULTA
+}
+
+enum EstadoAuditoria {
+  INICIADO
+  CONCLUIDO
+  RECUSADO
+  FALHA
+}
+
+model Usuario {
+  id                    Int                  @id @default(autoincrement())
+  nome                  String               @db.VarChar(150)
+  email                 String               @unique @db.VarChar(254)
+  senhaHash             String               @db.VarChar(300)
+  perfil                PerfilUsuario        @default(CONSULTA)
+  ativo                 Boolean              @default(true)
+  trocaSenhaObrigatoria Boolean              @default(true)
+  revisao               Int                  @default(1)
+  criadoEm              DateTime             @default(now())
+  atualizadoEm          DateTime             @updatedAt
+  sessoes               SessaoUsuario[]
+  conversas             ConversaAssistente[]
+  eventos               EventoAuditoria[]
+}
+
+model SessaoUsuario {
+  revisaoUsuario Int
+  id             String    @id @default(uuid())
+  tokenHash      String    @unique @db.VarChar(64)
+  usuarioId      Int
+  usuario        Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  expiraEm       DateTime
+  revogadaEm     DateTime?
+  criadoEm       DateTime  @default(now())
+
+  @@index([usuarioId, revogadaEm])
+  @@index([expiraEm])
+}
+
+model LimiteLogin {
+  id         String   @id @db.VarChar(64)
+  tentativas Int      @default(0)
+  inicioEm   DateTime @default(now())
+}
+
+// Registro de atividade HTTP. Não armazena corpos, credenciais ou documentos.
+model EventoAuditoria {
+  id          String          @id @default(uuid())
+  usuarioId   Int?
+  usuario     Usuario?        @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  usuarioNome String?         @db.VarChar(150)
+  acao        String          @db.VarChar(80)
+  recurso     String          @db.VarChar(80)
+  alvoId      String?         @db.VarChar(100)
+  metodo      String?         @db.VarChar(10)
+  rota        String?         @db.VarChar(150)
+  estado      EstadoAuditoria @default(INICIADO)
+  httpStatus  Int?
+  detalhes    Json            @default("{}")
+  criadoEm    DateTime        @default(now())
+  concluidoEm DateTime?
+
+  @@index([criadoEm, id])
+  @@index([usuarioId, criadoEm])
+  @@index([recurso, alvoId])
 }

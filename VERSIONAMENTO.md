@@ -130,3 +130,11 @@ continuam sem atribuição automática. Validação restrita a anotações e IA,
 conforme instrução do usuário: 38 testes de backend e sete de navegador.
 Sem migração ou dependências novas. Distribuição `teste/controle-basico-linux`,
 tag `v0.6.2`, pela autorização permanente de patches.
+
+## Contas, permissões e auditoria — minor 0.7.0 preparada
+
+Preparação de 09/12/2026 em `minor/0-7-0-autenticacao-auditoria`, baseada na 0.6.2.
+É funcionalidade nova: não publicar na distribuição sem autorização do usuário.
+As telas serão definidas por ele; esta entrega prepara apenas o backend e a
+compatibilidade de operação/backup. Versão 0.7.0 nos manifests da branch, sem
+tag ou alteração na distribuição publicada. [Guia](AUTENTICACAO_AUDITORIA.md).

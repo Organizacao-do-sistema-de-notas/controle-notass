@@ -33,3 +33,7 @@ backend/importacoes/
 
 # Backups privados do servidor
 /backups/
+
+# Cache dos testes Python
+__pycache__/
+*.pyc

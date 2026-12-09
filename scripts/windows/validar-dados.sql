@@ -38,4 +38,12 @@ SELECT jsonb_build_object('versao', 1, 'banco', current_database(), 'tabelas',
       'IdeiaSistema', pg_temp.resumo_controle_notas('IdeiaSistema', 'id'),
       'ConversaAssistente', pg_temp.resumo_controle_notas('ConversaAssistente', 'id', true),
       'ConsultaXmlSefaz', pg_temp.resumo_controle_notas('ConsultaXmlSefaz', 'id')) END
+  || CASE WHEN to_regclass('public."Usuario"') IS NULL AND to_regclass('public."SessaoUsuario"') IS NULL
+    AND to_regclass('public."LimiteLogin"') IS NULL AND to_regclass('public."EventoAuditoria"') IS NULL THEN '{}'::jsonb ELSE
+    jsonb_build_object(
+      'Usuario', pg_temp.resumo_controle_notas('Usuario', 'id'),
+      'SessaoUsuario', pg_temp.resumo_controle_notas('SessaoUsuario', 'id', true),
+      'LimiteLogin', pg_temp.resumo_controle_notas('LimiteLogin', 'id', true),
+      'EventoAuditoria', pg_temp.resumo_controle_notas('EventoAuditoria', 'id', true)) END
+
 );

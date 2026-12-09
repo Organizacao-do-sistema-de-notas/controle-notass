@@ -1,13 +1,14 @@
 {
   "name": "backend",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "test": "tsx --test --test-concurrency=1 test/*.test.ts",
     "importar:confere": "tsx src/importacao/cli-confere.ts",
-    "importar:anotacoes": "tsx src/conhecimento/cli-importacao.ts"
+    "importar:anotacoes": "tsx src/conhecimento/cli-importacao.ts",
+    "criar:administrador": "tsx src/autenticacao/cli-admin.ts"
   },
   "keywords": [],
   "author": "",

@@ -21,5 +21,9 @@ O sistema está em desenvolvimento. A versão inicial definida pelo usuário é
   anotações e IA, não rodar toda a suíte nem testes de XML, clientes, Excel ou
   ideias, salvo se a alteração também afetar essas partes.
 
+- Na etapa de contas/permissões/auditoria, preparar o backend. O usuário irá
+  fornecer os exemplos das telas de login e cadastro; não antecipar esse layout.
+  Cadastro pelo administrador e três perfis são propostas iniciais da 0.7.0.
+
 Essas regras registram instruções do usuário e substituem anotações antigas
 que exigiam autorização para publicar qualquer alteração.

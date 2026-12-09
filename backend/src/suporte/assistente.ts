@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '../../generated/prisma/client.ts';
+import { usuarioAtual } from '../autenticacao/base.ts';
 import { prisma } from '../lib/prisma.ts';
 import { fontesAnotacoes } from './fontes-anotacoes.ts';
 import { consultarModelo, configuracaoIA, provedoresIA, type ProvedorIA } from './provedores-ia.ts';
@@ -27,13 +28,13 @@ function contextoValido(valor: unknown): ContextoAssistente {
 const mensagensDa = (valor: unknown) => Array.isArray(valor) ? valor as MensagemAssistente[] : [];
 const json = (valor: unknown) => JSON.parse(JSON.stringify(valor)) as Prisma.InputJsonValue;
 const dto = (c: { id: string; mensagens: unknown; pendente: string | null; revisao: number }) => ({ id: c.id, mensagens: mensagensDa(c.mensagens), pendente: c.pendente, revisao: c.revisao });
-export const criarConversa = async () => dto(await prisma.conversaAssistente.create({ data: {} }));
+export const criarConversa = async () => dto(await prisma.conversaAssistente.create({ data: { usuarioId: usuarioAtual()?.id } }));
 export async function obterConversa(id: string) {
   uuid(id);
   return prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM "ConversaAssistente" WHERE id=${id} FOR UPDATE`;
     let c = await tx.conversaAssistente.findUnique({ where: { id } });
-    if (!c || c.arquivadaEm) falhar('Conversa não encontrada.', 404);
+    if (!c || c.arquivadaEm || (usuarioAtual() && c.usuarioId !== usuarioAtual()!.id)) falhar('Conversa não encontrada.', 404);
     if (c.pendente && c.pendenteDesde && Date.now() - c.pendenteDesde.getTime() > 90000) {
       const mensagens = mensagensDa(c.mensagens), pergunta = mensagens.find(m => m.pedido === c!.pendente && m.papel === 'usuario');
       if (pergunta) mensagens.push({ ...pergunta, id: randomUUID(), papel: 'erro', texto: 'A resposta foi interrompida. Você pode enviar a pergunta novamente.', criadoEm: new Date().toISOString() });
@@ -47,7 +48,7 @@ export async function arquivarConversa(id: string) {
   return prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM "ConversaAssistente" WHERE id=${id} FOR UPDATE`;
     const c = await tx.conversaAssistente.findUnique({ where: { id } });
-    if (!c) falhar('Conversa não encontrada.', 404);
+    if (!c || (usuarioAtual() && c.usuarioId !== usuarioAtual()!.id)) falhar('Conversa não encontrada.', 404);
     if (c.pendente) falhar('Aguarde a resposta antes de excluir a conversa.', 409);
     await tx.conversaAssistente.update({ where: { id }, data: { arquivadaEm: new Date() } });
     return { excluida: true };
@@ -63,7 +64,7 @@ export async function enviarMensagem(id: string, entrada: Record<string, unknown
   const preparado = await prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM "ConversaAssistente" WHERE id=${id} FOR UPDATE`;
     const c = await tx.conversaAssistente.findUnique({ where: { id } });
-    if (!c || c.arquivadaEm) falhar('Conversa não encontrada.', 404);
+    if (!c || c.arquivadaEm || (usuarioAtual() && c.usuarioId !== usuarioAtual()!.id)) falhar('Conversa não encontrada.', 404);
     const mensagens = mensagensDa(c.mensagens), existente = mensagens.find(m => m.pedido === pedido && m.papel === 'usuario');
     if (existente && (existente.texto !== pergunta || existente.provedor !== provedor || !isDeepStrictEqual(existente.contexto, contexto))) falhar('Este pedido já foi usado para outra pergunta.', 409);
     if (mensagens.some(m => m.pedido === pedido && m.papel !== 'usuario') || c.pendente === pedido) return { concluido: true, conversa: dto(c) };
