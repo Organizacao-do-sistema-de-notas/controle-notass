@@ -1,4 +1,4 @@
-# Tela de entrada e sessão — preparação 0.7.0
+# Tela de entrada e sessão — 0.7.0
 
 Implementação e verificações em 09/12/2026, conforme as imagens enviadas pelo
 usuário. O vídeo excedeu o limite de transferência de 32 MiB; o layout e a
@@ -69,5 +69,6 @@ integrada para true, mas ativar exige criar o administrador e ajustar a instala�
 Cadastro administrativo e auditoria visual aguardam seus próprios modelos.
 
 Sem dependências novas. Sem execução de Docker/Windows ou implantação em dados
-reais nesta rodada. Minor na branch de preparação, sem tag/publicação na
-distribuição; autorização de publicação ainda necessária conforme AGENTS.md.
+reais nesta rodada. Publicação autorizada pelo usuário em 09/12/2026 na
+distribuição `teste/controle-basico-linux`, tag `v0.7.0`. A configuração
+AUTENTICACAO_OBRIGATORIA=false foi mantida, conforme a autorização recebida.

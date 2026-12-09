@@ -131,23 +131,22 @@ conforme instrução do usuário: 38 testes de backend e sete de navegador.
 Sem migração ou dependências novas. Distribuição `teste/controle-basico-linux`,
 tag `v0.6.2`, pela autorização permanente de patches.
 
-## Contas, permissões e auditoria — minor 0.7.0 preparada
+## Contas, permissões e auditoria — minor 0.7.0
 
-Preparação de 09/12/2026 em `minor/0-7-0-autenticacao-auditoria`, baseada na 0.6.2.
-É funcionalidade nova: não publicar na distribuição sem autorização do usuário.
-As telas serão definidas por ele; esta entrega prepara apenas o backend e a
-compatibilidade de operação/backup. Versão 0.7.0 nos manifests da branch, sem
-tag ou alteração na distribuição publicada. [Guia](AUTENTICACAO_AUDITORIA.md).
+O usuário autorizou em 09/12/2026 publicar a 0.7.0 implementada em
+`minor/0-7-0-autenticacao-auditoria`, baseada na 0.6.2. Distribuição
+`teste/controle-basico-linux`, tag `v0.7.0`.
 
-A preparação da 0.7.0 foi ajustada à definição do usuário: login por nome ou
-e-mail, com e-mail opcional; cadastro somente pelo administrador com senha
-provisória e troca obrigatória no primeiro acesso. Perfis mantidos por enquanto.
-A migração adicional preserva contas por e-mail; total de 13 migrações e
-21 tabelas. O ajuste não representa autorização de publicação.
+Inclui backend de contas, sessões, permissões e auditoria e a tela de login
+conforme o modelo enviado: marca Master Suporte, apresentação com conexões
+animadas à esquerda e formulário à direita. Entrada por nome ou e-mail opcional,
+cadastro administrativo, senha provisória com troca inicial obrigatória,
+persistência da sessão, expiração e logout. Perfis atuais mantidos.
+Cadastro de equipe e auditoria visual aguardam seus próprios modelos.
 
-A mesma preparação da 0.7.0 recebeu a tela de login enviada pelo usuário em
-09/12/2026: Master Suporte, apresentação à esquerda com conexões animadas e
-formulário à direita. Login, senha inicial, persistência, expiração e logout
-conectados. A configuração de preparação false continua preservada; cadastro
-administrativo e auditoria visual aguardam referência. Total de 14 migrações e
-21 tabelas. Sem autorização de publicação inferida do envio das imagens.
+A publicação mantém `AUTENTICACAO_OBRIGATORIA=false`, conforme aprovado:
+a exigência de login será ativada após cadastrar o administrador e configurar
+a instalação. A tela está disponível em `/login` e pelo link Entrar.
+14 migrações aditivas e 21 tabelas, sem redefinir dados ou credenciais existentes.
+Validação do código concluída antes da aprovação: 38 casos Node, dez cenários
+novos de navegador, três de compatibilidade e builds. [Guia](AUTENTICACAO_AUDITORIA.md).

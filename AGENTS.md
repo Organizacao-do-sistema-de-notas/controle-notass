@@ -31,5 +31,8 @@ O sistema está em desenvolvimento. A versão inicial definida pelo usuário é
   opcional. Os três perfis atuais ficam mantidos por enquanto; o detalhamento
   de acesso por área será revisto depois.
 
+- A publicação da minor 0.7.0 foi autorizada em 09/12/2026, mantendo
+  AUTENTICACAO_OBRIGATORIA=false até cadastrar o administrador e ativar o acesso.
+
 Essas regras registram instruções do usuário e substituem anotações antigas
 que exigiam autorização para publicar qualquer alteração.

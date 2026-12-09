@@ -1,6 +1,6 @@
 # Fechamento do controle-notass
 
-**Minor 0.7.0 preparada em 09/12/2026:** contas, sessões, perfis e auditoria de
+**Minor 0.7.0, publicação autorizada em 09/12/2026:** contas, sessões, perfis e auditoria de
 atividade, agora com tela de login conforme o modelo enviado. Marca Master
 Suporte, azul/ciano, leão e fundo animado de pontos/conexões à esquerda. Nome ou
 e-mail opcional, troca obrigatória da senha inicial, persistência e logout reais.
@@ -9,8 +9,8 @@ Perfis mantidos; cadastro administrativo e auditoria visual aguardam referência
 preparação; esse modo mantém acesso legado e não é proteção global. Ativação
 após cadastro do administrador e ajuste da configuração privada. Validação:
 38 testes Node, dez cenários novos de navegador, três regressões de navegação
-e builds. Branch `minor/0-7-0-autenticacao-auditoria`, sem publicação; distribuição
-permanece 0.6.2. [Guia](AUTENTICACAO_AUDITORIA.md) ·
+e builds. Implementada em `minor/0-7-0-autenticacao-auditoria`, publicada na
+distribuição `teste/controle-basico-linux`, tag `v0.7.0`. [Guia](AUTENTICACAO_AUDITORIA.md) ·
 [Validação visual](VALIDACAO_TELA_LOGIN_0_7_0.md).
 
 **Patch 0.6.2:** pergunta à IA busca automaticamente no banco, mesmo no Controle

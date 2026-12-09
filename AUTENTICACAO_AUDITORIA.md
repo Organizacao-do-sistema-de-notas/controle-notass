@@ -1,8 +1,9 @@
-# Contas, login, permissões e auditoria — 0.7.0 preparada
+# Contas, login, permissões e auditoria — 0.7.0
 
 Branch `minor/0-7-0-autenticacao-auditoria`, baseada na distribuição 0.6.2.
-Implementação de 09/12/2026. Funcionalidade nova, ainda sem publicação na branch
-de distribuição. A tela de login e a janela de senha inicial foram implementadas
+Implementação de 09/12/2026. Publicação autorizada pelo usuário nessa data na
+distribuição `teste/controle-basico-linux`, tag `v0.7.0`, mantendo a exigência
+de login desativada até cadastrar o administrador e planejar a ativação. A tela de login e a janela de senha inicial foram implementadas
 conforme o exemplo enviado pelo usuário, com marca Master Suporte e fundo de
 pontos/conexões. Cadastro administrativo e auditoria visual ainda aguardam
 suas referências; os respectivos endpoints estão preparados.

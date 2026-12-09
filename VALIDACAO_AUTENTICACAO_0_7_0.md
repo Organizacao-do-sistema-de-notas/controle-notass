@@ -69,5 +69,6 @@ do negócio nem comparação de todas as linhas. Se a conclusão falhar, o iníc
 permanece registrado como INICIADO. No modo de preparação, visitantes sem sessão
 continuam usando as rotas antigas; esse modo não oferece proteção global.
 
-Minor preparada em `minor/0-7-0-autenticacao-auditoria`, sem tag/publicação na
-distribuição, aguardando autorização específica. [Contrato](AUTENTICACAO_AUDITORIA.md).
+Validação anterior à interface de login, implementada em
+`minor/0-7-0-autenticacao-auditoria`. A publicação final foi autorizada pelo
+usuário em 09/12/2026 na distribuição `teste/controle-basico-linux`, tag `v0.7.0`. [Contrato](AUTENTICACAO_AUDITORIA.md).

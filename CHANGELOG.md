@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## 0.7.0 — preparada em 09/12/2026, não publicada
+## 0.7.0 — 09/12/2026
 
 - Tela de entrada conforme o exemplo do usuário: leão e marca Master Suporte, apresentação à esquerda e formulário à direita, com azul/ciano e fundo animado de pontos/conexões. Layout adapta ao celular e respeita movimento reduzido.
 - Login real, mostrar senha, persistência da sessão e ajuda para redefinição pelo administrador. Janela obrigatória de escolha da senha inicial, retorno após sessão encerrada, usuário atual e Sair no topo.
@@ -12,7 +12,7 @@
 - Senhas scrypt com sal aleatório, tokens armazenados por hash, limite de tentativas persistente e revogação por alteração da conta/senha. Preserva o último administrador mesmo sob concorrência.
 - Registro de atividade da API com usuário, operação, alvo, horário e resultado; autoria de históricos vem da sessão. Conversas da IA vinculadas ao usuário.
 - Migrações aditivas com quatro tabelas, vínculo opcional da conversa, nome de login único e e-mail opcional, preservando as contas por e-mail existentes. Saúde e validação de backups/pacotes adaptadas às contas, preservando versões anteriores.
-- Cadastro administrativo e auditoria visual aguardam exemplos do usuário. Modo de preparação mantém login obrigatório desativado; sem proteção global nesse modo. Não publicado na distribuição, conforme fluxo de minor.
+- Cadastro administrativo e auditoria visual aguardam exemplos do usuário. Modo de preparação mantém login obrigatório desativado; sem proteção global nesse modo. Publicação autorizada pelo usuário em 09/12/2026 na distribuição `teste/controle-basico-linux`, tag `v0.7.0`.
 - Validação da tela e integração: 38 casos Node, dez cenários novos de navegador e três de compatibilidade, além de TypeScript/build. Sem executar a suíte completa.
 
 ## 0.6.2 — 06/12/2026

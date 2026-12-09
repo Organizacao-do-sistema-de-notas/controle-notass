@@ -1,6 +1,6 @@
 # Controle de Notas
 
-**Versão 0.7.0 preparada · Em desenvolvimento. Distribuição publicada: 0.6.2.**
+**Versão 0.7.0 · Em desenvolvimento.**
 
 A minor **0.7.0** prepara contas, sessões, permissões e auditoria, agora com a
 tela de entrada conforme o exemplo enviado: duas colunas, identidade azul,
@@ -9,8 +9,8 @@ Login por nome ou e-mail opcional, cadastro pelo administrador, troca obrigatór
 da senha inicial e saída estão conectados ao backend. Perfis atuais mantidos.
 A entrada está em `/login`; o modo de preparação ainda não exige login global,
 para permitir cadastrar o administrador e planejar a ativação. Cadastro de equipe
-e auditoria visual aguardam seus exemplos. Branch
-`minor/0-7-0-autenticacao-auditoria`, ainda sem publicação na distribuição.
+e auditoria visual aguardam seus exemplos. Publicação autorizada pelo usuário
+em 09/12/2026 na distribuição `teste/controle-basico-linux`, tag `v0.7.0`.
 [Contrato e ativação](AUTENTICACAO_AUDITORIA.md) ·
 [Validação da tela](VALIDACAO_TELA_LOGIN_0_7_0.md).
 
