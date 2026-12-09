@@ -91,7 +91,7 @@ export const atribuirAutor: RequestHandler = (req, _res, next) => {
 export const erroAutenticacao: ErrorRequestHandler = (erro, _req, res, _next) => {
   res.set('Cache-Control', 'no-store');
   if (erro instanceof ErroAutenticacao) { res.status(erro.status).json({ erro: erro.message }); return; }
-  if (erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === 'P2002') { res.status(409).json({ erro: 'Já existe uma conta com esse e-mail.' }); return; }
+  if (erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === 'P2002') { res.status(409).json({ erro: 'Já existe uma conta com esse nome de login ou e-mail.' }); return; }
   if (erro?.type === 'entity.too.large') { res.status(413).json({ erro: 'Solicitação acima do limite permitido.' }); return; }
   if (erro instanceof SyntaxError) { res.status(400).json({ erro: 'JSON inválido.' }); return; }
   console.error('Falha de autenticação ou auditoria:', erro instanceof Error ? erro.name : 'erro desconhecido');

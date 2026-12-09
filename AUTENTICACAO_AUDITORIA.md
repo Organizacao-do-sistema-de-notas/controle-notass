@@ -9,9 +9,12 @@ não foram alterados nesta entrega.
 
 - Cadastro de usuários restrito ao administrador. Não há cadastro público,
   aprovação automática nem primeiro administrador criado pela Internet.
-- Perfis iniciais: Administrador, Suporte e Consulta. Essa é a proposta inicial,
-  ajustável após a definição da política da empresa.
-- E-mail normalizado é o identificador de entrada; nome é exibido na autoria.
+- Perfis iniciais: Administrador, Suporte e Consulta. O usuário decidiu mantê-los
+  por enquanto; o acesso de cada área será revisado com mais cuidado depois.
+- Entrada por nome de login ou e-mail, à escolha do administrador no cadastro.
+  E-mail é opcional. Se for informado apenas o nome, ele passa a ser o login;
+  também é possível definir um login específico diferente do nome exibido.
+  Uma conta pode ter os dois identificadores e entrar por qualquer um deles.
 - Nenhuma conta, senha padrão ou dono de conversa antiga é criado pela migração.
 - Novos usuários recebem senha inicial do administrador e precisam alterá-la
   antes de operar o sistema. Até lá, podem consultar sua conta, trocar senha e sair.
@@ -82,7 +85,8 @@ docker compose --env-file .env.docker exec backend npm run criar:administrador
 
 O comando é o mesmo no Linux. Sem Docker: `npm --prefix backend run criar:administrador`
 com `DATABASE_URL` da instalação já configurada. Exige terminal interativo e pede
-nome, e-mail e senha duas vezes, sem exibir a senha. Recusa instalações que já
+nome, login ou e-mail e senha duas vezes, sem exibir a senha. O login pode ficar
+em branco para usar o nome; o e-mail não é exigido. Recusa instalações que já
 tenham contas. Não existe endpoint HTTP de inicialização ou reset irrestrito.
 
 A API e o Compose verificam `/saude`, que confirma somente conexão ao banco e
@@ -102,23 +106,51 @@ troca de senha e alteração da conta revogam as sessões existentes.
 | Método/caminho | Conteúdo/resultado |
 | --- | --- |
 | GET `/autenticacao/config` | Público: obrigatória, política de cadastro e cookie seguro |
-| POST `/autenticacao/login` | `{ email, senha }` → `{ usuario, expiraEm }` + cookie |
+| POST `/autenticacao/login` | `{ login, senha }`, com login por nome ou e-mail → `{ usuario, expiraEm }` + cookie |
 | GET `/autenticacao/me` | `{ usuario }` com perfil, permissões e trocaSenhaObrigatoria |
 | POST `/autenticacao/senha` | `{ senhaAtual, novaSenha }` → usuário e sessão nova |
 | POST `/autenticacao/logout` | `{}` → revoga sessão e limpa cookie |
 | GET `/administracao/perfis` | Perfis e permissões, para administrador |
 | GET `/administracao/usuarios` | Contas, sem hash ou credenciais |
-| POST `/administracao/usuarios` | `{ nome, email, senha, perfil }` → conta criada, HTTP 201 |
-| PATCH `/administracao/usuarios/:id` | `{ revisaoAnterior, nome?, email?, perfil?, ativo? }` |
+| POST `/administracao/usuarios` | `{ nome, login?, email?, senha, perfil }` → conta criada, HTTP 201 |
+| PATCH `/administracao/usuarios/:id` | `{ revisaoAnterior, nome?, login?, email?, perfil?, ativo? }` |
 | POST `/administracao/usuarios/:id/senha` | `{ revisaoAnterior, senha }` → exige troca no próximo acesso |
 | GET `/administracao/auditoria` | Consulta paginada para administrador |
+
+O campo de entrada da futura tela é **Nome de usuário ou e-mail**. No pedido,
+`login` aceita qualquer um deles. O formato anterior `{ email, senha }` continua
+aceito, mas não se enviam os dois campos na mesma entrada.
+
+No cadastro, `nome` é obrigatório para exibição/autoria. `login` e `email` são
+opcionais: sem os dois, usa o nome como login. Login aceita letras, números,
+espaços, ponto, hífen e sublinhado, sem diferenciar maiúsculas; espaços repetidos
+são unificados e Unicode normalizado. O e-mail também é normalizado. Cada nome
+de login e cada e-mail é único. Um valor com @ no campo login é tratado como
+endereço de e-mail, evitando ambiguidade entre identificadores.
+
+Exemplos de cadastro por administrador, com senha provisória própria:
+
+```json
+{ "nome": "Guilherme", "senha": "SENHA_PROVISORIA_DO_CADASTRO", "perfil": "SUPORTE" }
+```
+
+```json
+{ "nome": "Guilherme", "login": "gui", "email": "gui@empresa.example", "senha": "SENHA_PROVISORIA_DO_CADASTRO", "perfil": "SUPORTE" }
+```
+
+O primeiro cria login guilherme sem exigir e-mail. O segundo aceita gui e o
+endereço de e-mail para a mesma conta. Ambos exigem trocar a senha no primeiro
+acesso, antes de operar as áreas. Não há cadastro público. Ao alterar a conta,
+não é permitido apagar o último identificador disponível. O nome exibido pode
+ser alterado sem mudar automaticamente um login já definido.
 
 `perfil` aceita `ADMINISTRADOR`, `SUPORTE`, `CONSULTA`. Senhas têm de 12 a 128
 caracteres, sem corte ou trim; armazenamento scrypt com sal aleatório, N=32768,
 r=8, p=3. Respostas nunca incluem o hash. Tentativas de login têm mensagem
 genérica para conta inexistente, senha errada ou conta bloqueada. Limites
 persistem no PostgreSQL: cinco falhas por conta em 15 minutos e 30 tentativas por
-origem nesse intervalo. Estouro retorna 429. Contadores usam hashes dos
+origem nesse intervalo. Nome e e-mail da mesma conta compartilham o limite;
+alternar os identificadores não o contorna. Estouro retorna 429. Contadores usam hashes dos
 identificadores; não guardam e-mail ou IP em texto puro.
 
 Erros retornam `{ erro }`: 400 campos inválidos, 401 sessão/credenciais inválidas,
@@ -170,8 +202,12 @@ recursos autorizados ao administrador. A tela de auditoria ainda será construí
 
 Migração aditiva `20261209120000_autenticacao_auditoria`: Usuario, SessaoUsuario,
 LimiteLogin e EventoAuditoria, mais vínculo opcional da conversa. Total de
-12 migrações e 21 tabelas, incluindo `_prisma_migrations`. Não redefine banco,
-clientes, textos ou configuração. O dump completo já inclui todas as tabelas;
+13 migrações e 21 tabelas, incluindo `_prisma_migrations`. Não redefine banco,
+clientes, textos ou configuração. A migração seguinte,
+`20261209130000_login_nome_email`, acrescenta o login e torna o e-mail opcional,
+preservando contas, hashes de senha, sessões e conversas já existentes. Não
+reescreve a migração anterior nem atribui automaticamente um login a contas
+antigas por e-mail. O dump completo já inclui todas as tabelas;
 a verificação e o empacotador agora também reconhecem as quatro tabelas novas,
 sem rejeitar backups anteriores. Senhas/configuração privada permanecem fora do Git.
 

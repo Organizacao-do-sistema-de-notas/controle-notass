@@ -318,7 +318,8 @@ enum EstadoAuditoria {
 model Usuario {
   id                    Int                  @id @default(autoincrement())
   nome                  String               @db.VarChar(150)
-  email                 String               @unique @db.VarChar(254)
+  login                 String?              @unique @db.VarChar(150)
+  email                 String?              @unique @db.VarChar(254)
   senhaHash             String               @db.VarChar(300)
   perfil                PerfilUsuario        @default(CONSULTA)
   ativo                 Boolean              @default(true)

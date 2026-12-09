@@ -25,7 +25,7 @@ export type Permissao = typeof permissoes[number];
 export function permissoesDo(perfil: PerfilUsuario): readonly Permissao[] {
   return perfil === 'ADMINISTRADOR' ? permissoes : perfil === 'SUPORTE' ? permissoes.filter(p => !['USUARIOS_GERENCIAR', 'AUDITORIA_LER'].includes(p)) : ['CADASTROS_LER', 'CONTROLE_LER', 'ANOTACOES_LER', 'IDEIAS_LER'];
 }
-export type Identidade = { id: number; nome: string; email: string; perfil: PerfilUsuario; trocaSenhaObrigatoria: boolean; sessaoId: string };
+export type Identidade = { id: number; nome: string; login: string | null; email: string | null; perfil: PerfilUsuario; trocaSenhaObrigatoria: boolean; sessaoId: string };
 export const contextoAutenticado = new AsyncLocalStorage<Identidade | null>();
 export const usuarioAtual = () => contextoAutenticado.getStore() || null;
 export function autenticacaoObrigatoria(): boolean {

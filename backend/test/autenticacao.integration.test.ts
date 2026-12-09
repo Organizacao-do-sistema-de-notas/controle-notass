@@ -12,12 +12,12 @@ const contas = await import('../src/autenticacao/servico.ts');
 const { resumir } = await import('../src/autenticacao/senhas.ts');
 const pool = new Pool({ connectionString: url.toString() });
 let server: Server, base: string, admin: Awaited<ReturnType<typeof contas.primeiroAdministrador>>;
-const senha = 'Senha-ficticia-inicial-070', novaSenha = 'Nova-senha-ficticia-070', emailAdmin = 'admin070@example.invalid';
+const senha = 'Senha-ficticia-inicial-070', novaSenha = 'Nova-senha-ficticia-070', loginAdmin = 'administrador fictício';
 async function req(path: string, method = 'GET', body?: unknown, cookie?: string, status = 200, headers: Record<string, string> = {}) {
   const r = await fetch(base + path, { method, headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(cookie ? { cookie } : {}), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
   const d = await r.json(); assert.equal(r.status, status, `${method} ${path}: ${JSON.stringify(d)}`); return { r, d, cookie: r.headers.get('set-cookie')?.split(';')[0] || '' };
 }
-const login = async (email = emailAdmin, s = senha) => req('/autenticacao/login', 'POST', { email, senha: s });
+const login = async (identificador = loginAdmin, s = senha) => req('/autenticacao/login', 'POST', { login: identificador, senha: s });
 async function usuario(perfil = 'SUPORTE') {
   const a = await login(), email = randomUUID() + '@example.invalid';
   const { d } = await req('/administracao/usuarios', 'POST', { nome: `Equipe fictícia ${perfil}`, email, senha, perfil }, a.cookie, 201);
@@ -30,7 +30,7 @@ async function evento(id: string) {
 }
 before(async () => {
   await prepararBancoDeTeste(pool); assert.equal(await prisma.usuario.count(), 0); // Migração não cria senha padrão.
-  admin = await contas.primeiroAdministrador({ nome: 'Administrador fictício', email: emailAdmin, senha });
+  admin = await contas.primeiroAdministrador({ nome: 'Administrador fictício', senha });
   server = app.listen(0, '127.0.0.1'); await new Promise<void>(r => server.once('listening', r)); const a = server.address(); assert.ok(a && typeof a !== 'string'); base = `http://127.0.0.1:${a.port}`;
 });
 beforeEach(async () => { await prisma.limiteLogin.deleteMany(); process.env.AUTENTICACAO_OBRIGATORIA = 'true'; });
@@ -81,7 +81,7 @@ test('auditoria distingue sucesso, recusa e requisição inválida sem copiar co
   assert.ok(await prisma.eventoAuditoria.count({ where: { acao: 'ACESSO_RECUSADO', estado: 'RECUSADO' } }) > 0);
 });
 test('login inválido é genérico e limite persiste no banco; novas sessões não contornam bloqueio', async () => {
-  const email = randomUUID() + '@example.invalid'; for (let i = 0; i < 5; i++) { const r = await req('/autenticacao/login', 'POST', { email, senha: 'Errada-ficticia-070' }, undefined, 401); assert.equal(r.d.erro, 'E-mail ou senha inválidos.'); }
+  const email = randomUUID() + '@example.invalid'; for (let i = 0; i < 5; i++) { const r = await req('/autenticacao/login', 'POST', { email, senha: 'Errada-ficticia-070' }, undefined, 401); assert.equal(r.d.erro, 'Login ou senha inválidos.'); }
   await req('/autenticacao/login', 'POST', { email, senha }, undefined, 429);
   const bucket = await prisma.limiteLogin.findUniqueOrThrow({ where: { id: resumir('conta:' + email) } }); assert.equal(bucket.tentativas, 5);
   await prisma.limiteLogin.update({ where: { id: bucket.id }, data: { inicioEm: new Date(Date.now() - 16 * 60000) } }); await req('/autenticacao/login', 'POST', { email, senha }, undefined, 401);
@@ -113,7 +113,7 @@ test('sessão vinculada a uma revisão antiga continua inválida mesmo se gravad
   await prisma.sessaoUsuario.create({ data: { tokenHash: resumir(token), usuarioId: c.id, revisaoUsuario: atual.revisao - 1, expiraEm: new Date(Date.now() + 60000) } }); await req('/clientes', 'GET', undefined, 'controle_notas_sessao=' + token, 401);
 });
 test('origem externa não pode fazer login ou usar cookies para alterar cadastros', async () => {
-  await req('/autenticacao/login', 'POST', { email: emailAdmin, senha }, undefined, 403, { Origin: 'https://externo.example.invalid' }); const a = await login();
+  await req('/autenticacao/login', 'POST', { login: loginAdmin, senha }, undefined, 403, { Origin: 'https://externo.example.invalid' }); const a = await login();
   await req('/clientes', 'POST', { nome: 'Não criar' }, a.cookie, 403, { Origin: 'https://externo.example.invalid' }); await req('/clientes', 'POST', { nome: 'Não criar' }, a.cookie, 403, { 'Sec-Fetch-Site': 'cross-site' });
   const ok = await req('/clientes', 'GET', undefined, a.cookie, 200, { Origin: base }); assert.equal(ok.r.headers.get('access-control-allow-origin'), base); assert.equal(ok.r.headers.get('access-control-allow-credentials'), 'true');
 });
@@ -160,4 +160,51 @@ test('limite por IP impede criar novos contadores de conta depois do bloqueio da
   await prisma.limiteLogin.create({ data: { id: resumir('origem:127.0.0.1'), tentativas: 30 } });
   const email = randomUUID() + '@example.invalid'; await req('/autenticacao/login', 'POST', { email, senha }, undefined, 429);
   assert.equal(await prisma.limiteLogin.findUnique({ where: { id: resumir('conta:' + email) } }), null);
+});
+test('primeiro administrador entra apenas pelo nome, sem e-mail obrigatório', async () => {
+  assert.equal(admin.email, null); assert.equal(admin.login, loginAdmin);
+  const a = await login('  ADMINISTRADOR FICTÍCIO  '); const me = await req('/autenticacao/me', 'GET', undefined, a.cookie); assert.equal(me.d.usuario.id, admin.id); assert.equal(me.d.usuario.email, null);
+});
+test('cadastro apenas com nome usa esse login e exige a troca da senha antes de qualquer outra área', async () => {
+  const a = await login(), nome = 'Pessoa sem email ' + randomUUID();
+  const n = await req('/administracao/usuarios', 'POST', { nome, senha, perfil: 'SUPORTE' }, a.cookie, 201);
+  assert.equal(n.d.login, nome.toLocaleLowerCase('pt-BR')); assert.equal(n.d.email, null); assert.equal(n.d.trocaSenhaObrigatoria, true);
+  const inicial = await login(nome); for (const p of ['/clientes', '/conhecimento/anotacoes', '/suporte/assistente/config', '/suporte/xml/config']) await req(p, 'GET', undefined, inicial.cookie, 403);
+  const alterada = await req('/autenticacao/senha', 'POST', { senhaAtual: senha, novaSenha }, inicial.cookie); assert.equal(alterada.d.usuario.trocaSenhaObrigatoria, false); await req('/clientes', 'GET', undefined, alterada.cookie);
+  await req('/autenticacao/login', 'POST', { login: nome, senha }, undefined, 401); const retorno = await login(nome, novaSenha); await req('/clientes', 'GET', undefined, retorno.cookie);
+});
+test('login específico é independente do nome exibido e não aceita duplicação por maiúsculas ou espaços', async () => {
+  const a = await login(), apelido = 'operador.' + randomUUID(); const n = await req('/administracao/usuarios', 'POST', { nome: 'Nome exibido separado', login: ' ' + apelido.toUpperCase() + ' ', senha, perfil: 'SUPORTE' }, a.cookie, 201);
+  assert.equal(n.d.login, apelido); assert.equal(n.d.nome, 'Nome exibido separado'); assert.equal(n.d.email, null); const b = await login(apelido); assert.equal(b.d.usuario.id, n.d.id);
+  await req('/administracao/usuarios', 'POST', { nome: 'Outra pessoa', login: apelido.toUpperCase(), senha, perfil: 'CONSULTA' }, a.cookie, 409);
+});
+test('conta com nome de login e e-mail pode entrar pelos dois sem trocar de identidade', async () => {
+  const a = await login(), apelido = 'duplo.' + randomUUID(), email = randomUUID() + '@example.invalid';
+  const n = await req('/administracao/usuarios', 'POST', { nome: 'Dois identificadores', login: apelido, email, senha, perfil: 'SUPORTE' }, a.cookie, 201);
+  for (const chave of [apelido, email.toUpperCase()]) { const l = await login(chave); assert.equal(l.d.usuario.id, n.d.id); assert.equal(l.d.usuario.trocaSenhaObrigatoria, true); }
+  const legado = await req('/autenticacao/login', 'POST', { email, senha }); assert.equal(legado.d.usuario.id, n.d.id);
+});
+test('o campo login também aceita cadastrar somente um e-mail', async () => {
+  const a = await login(), email = randomUUID() + '@example.invalid'; const n = await req('/administracao/usuarios', 'POST', { nome: 'Somente email', login: email.toUpperCase(), senha, perfil: 'SUPORTE' }, a.cookie, 201);
+  assert.equal(n.d.login, null); assert.equal(n.d.email, email); assert.equal((await login(email)).d.usuario.id, n.d.id);
+});
+test('falhas alternadas entre nome e e-mail compartilham o limite da mesma conta', async () => {
+  const a = await login(), apelido = 'limite.' + randomUUID(), email = randomUUID() + '@example.invalid'; const n = await req('/administracao/usuarios', 'POST', { nome: 'Limite compartilhado', login: apelido, email, senha, perfil: 'SUPORTE' }, a.cookie, 201);
+  for (const chave of [apelido, email, apelido.toUpperCase(), email.toUpperCase(), apelido]) await req('/autenticacao/login', 'POST', { login: chave, senha: 'Senha-errada-ficticia' }, undefined, 401);
+  for (const chave of [apelido, email]) await req('/autenticacao/login', 'POST', { login: chave, senha }, undefined, 429);
+  const bucket = await prisma.limiteLogin.findUniqueOrThrow({ where: { id: resumir('usuario:' + n.d.id) } }); assert.equal(bucket.tentativas, 5);
+});
+test('alterar login revoga a sessão e impede apagar o único identificador restante', async () => {
+  const a = await login(), inicial = 'antigo.' + randomUUID(), novo = 'novo.' + randomUUID();
+  const n = await req('/administracao/usuarios', 'POST', { nome: 'Pessoa para alterar', login: inicial, senha, perfil: 'SUPORTE' }, a.cookie, 201); const b = await login(inicial); const t = await req('/autenticacao/senha', 'POST', { senhaAtual: senha, novaSenha }, b.cookie);
+  const u = await prisma.usuario.findUniqueOrThrow({ where: { id: n.d.id } }); const mudada = await req(`/administracao/usuarios/${u.id}`, 'PATCH', { login: novo, revisaoAnterior: u.revisao }, a.cookie);
+  await req('/clientes', 'GET', undefined, t.cookie, 401); await req('/autenticacao/login', 'POST', { login: inicial, senha: novaSenha }, undefined, 401); assert.equal((await login(novo, novaSenha)).d.usuario.id, u.id);
+  await req(`/administracao/usuarios/${u.id}`, 'PATCH', { login: null, email: null, revisaoAnterior: mudada.d.revisao }, a.cookie, 400);
+  assert.equal((await prisma.usuario.findUniqueOrThrow({ where: { id: u.id } })).login, novo);
+});
+test('conversão entre conta por e-mail e por nome preserva a conta e recusa identificadores conflitantes', async () => {
+  const a = await login(), email = randomUUID() + '@example.invalid'; const n = await req('/administracao/usuarios', 'POST', { nome: 'Converter conta', email, senha, perfil: 'SUPORTE' }, a.cookie, 201);
+  const apelido = 'convertido.' + randomUUID(); const r = await req(`/administracao/usuarios/${n.d.id}`, 'PATCH', { login: apelido, email: null, revisaoAnterior: n.d.revisao }, a.cookie); assert.equal(r.d.email, null); assert.equal((await login(apelido)).d.usuario.id, n.d.id);
+  await req('/administracao/usuarios', 'POST', { nome: 'Conflitante', login: 'a@example.invalid', email: 'b@example.invalid', senha, perfil: 'SUPORTE' }, a.cookie, 400);
+  await req('/autenticacao/login', 'POST', { login: apelido, email: 'b@example.invalid', senha }, undefined, 400);
 });

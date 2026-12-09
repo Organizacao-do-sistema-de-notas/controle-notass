@@ -18,9 +18,9 @@ async function senhaOculta(rotulo: string): Promise<string> {
 try {
   if (!process.stdin.isTTY) throw new Error('Abra um terminal interativo. Em Docker, use docker compose exec sem -T.');
   const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const nome = await rl.question('Nome do primeiro administrador: '), email = await rl.question('E-mail de acesso: '); rl.close();
+  const nome = await rl.question('Nome do primeiro administrador: '), login = await rl.question('Login ou e-mail (Enter para usar o nome): '); rl.close();
   const senha = await senhaOculta('Senha (12 a 128 caracteres, não será exibida): '), confirmacao = await senhaOculta('Confirme a senha: ');
   if (senha !== confirmacao) throw new Error('As senhas não coincidem.');
-  const u = await primeiroAdministrador({ nome, email, senha }); console.log(`Administrador criado: ${u.nome}.`);
+  const u = await primeiroAdministrador({ nome, login, senha }); console.log(`Administrador criado: ${u.nome}.`);
 } catch (e) { console.error(e instanceof Error && !('code' in e) ? e.message : 'Não foi possível criar o administrador.'); process.exitCode = 1; }
 finally { await prisma.$disconnect(); }

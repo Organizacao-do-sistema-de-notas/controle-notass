@@ -2,12 +2,14 @@
 
 **Minor 0.7.0 preparada em 09/12/2026:** backend de contas, sessões, perfis e
 registro de atividade, sem telas novas. Cadastro restrito ao administrador,
-primeiro administrador somente por terminal, autoria vinculada à sessão,
+login por nome ou e-mail opcional, primeiro administrador somente por terminal,
+autoria vinculada à sessão,
 conversas por usuário e verificações nas áreas existentes. Migração aditiva:
-12 migrações e 21 tabelas. Exigência de login desativada no modo de preparação;
+13 migrações e 21 tabelas. Exigência de login desativada no modo de preparação;
 esse modo mantém o acesso legado e não é proteção global. Ativação somente após
-integrar as telas. Validada em banco fictício com 43 casos Node, três Python e
-TypeScript. Branch `minor/0-7-0-autenticacao-auditoria`, sem publicação; distribuição
+integrar as telas. Ajuste de login validado em banco fictício com 36 casos Node e
+TypeScript; verificações anteriores de auditoria/regressões e metadados preservadas.
+Branch `minor/0-7-0-autenticacao-auditoria`, sem publicação; distribuição
 permanece 0.6.2. [Guia](AUTENTICACAO_AUDITORIA.md).
 
 **Patch 0.6.2:** pergunta à IA busca automaticamente no banco, mesmo no Controle

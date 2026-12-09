@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { randomUUID } from 'node:crypto';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { Pool } from 'pg';
+import { backend, urlDeTeste } from './helpers/banco.ts';
+import { gerarHash, resumir } from '../src/autenticacao/senhas.ts';
+const original = urlDeTeste(), administrador = new Pool({ connectionString: original.toString() });
+const nomeBanco = 'controle_notas_pr1_test_mig_login_' + randomUUID().slice(0, 8);
+const url = new URL(original); url.pathname = '/' + nomeBanco;
+let criada = false, pool: Pool | undefined, prisma: (typeof import('../src/lib/prisma.ts'))['prisma'] | undefined;
+after(async () => {
+  await prisma?.$disconnect(); await pool?.end();
+  if (criada) await administrador.query(`DROP DATABASE "${nomeBanco}"`);
+  await administrador.end(); process.env.DATABASE_URL = original.toString();
+});
+test('migração para login por nome preserva conta por e-mail, senha, sessão e conversa existentes', async () => {
+  // Um banco novo e explicitamente descartável, sem depender da ordem dos outros testes.
+  await administrador.query(`CREATE DATABASE "${nomeBanco}"`); criada = true;
+  process.env.DATABASE_URL = url.toString(); urlDeTeste(); pool = new Pool({ connectionString: url.toString() });
+  assert.equal((await pool.query("SELECT count(*)::int n FROM pg_tables WHERE schemaname='public'")).rows[0].n, 0);
+  const temporario = mkdtempSync(join(tmpdir(), 'controle-notas-login-anterior-')); mkdirSync(join(temporario, 'migrations'));
+  cpSync(join(backend, 'prisma/schema.prisma'), join(temporario, 'schema.prisma'));
+  for (const nome of readdirSync(join(backend, 'prisma/migrations'))) if (nome === 'migration_lock.toml' || nome < '20261209130000_login_nome_email') cpSync(join(backend, 'prisma/migrations', nome), join(temporario, 'migrations', nome), { recursive: true });
+  const config = join(temporario, 'config.ts');
+  writeFileSync(config, `export default {schema:${JSON.stringify(join(temporario, 'schema.prisma'))},migrations:{path:${JSON.stringify(join(temporario, 'migrations'))}},datasource:{url:process.env.DATABASE_URL}};`);
+  const migrar = (arquivo: string) => { const r = spawnSync(process.execPath, [join(backend, 'node_modules/prisma/build/index.js'), 'migrate', 'deploy', '--config', arquivo], { cwd: backend, env: process.env, encoding: 'utf8' }); assert.equal(r.status, 0, r.stdout + r.stderr); };
+  migrar(config);
+  assert.equal((await pool.query("SELECT count(*)::int n FROM information_schema.columns WHERE table_name='Usuario' AND column_name='login'")).rows[0].n, 0);
+  const senha = 'Senha-ficticia-preservada-070', senhaHash = await gerarHash(senha), email = 'legado-login@example.invalid';
+  const u = (await pool.query('INSERT INTO "Usuario" (nome,email,"senhaHash","atualizadoEm") VALUES ($1,$2,$3,NOW()) RETURNING id', ['Legado fictício', email, senhaHash])).rows[0];
+  const token = 'x'.repeat(43), conversaId = randomUUID();
+  await pool.query('INSERT INTO "SessaoUsuario" (id,"usuarioId","tokenHash","revisaoUsuario","expiraEm") VALUES ($1,$2,$3,1,NOW()+INTERVAL \'1 hour\')', [randomUUID(), u.id, resumir(token)]);
+  await pool.query('INSERT INTO "ConversaAssistente" (id,"usuarioId","atualizadoEm") VALUES ($1,$2,NOW())', [conversaId, u.id]);
+  migrar(join(backend, 'prisma7.config.ts'));
+  prisma = (await import('../src/lib/prisma.ts')).prisma;
+  const conta = await prisma.usuario.findUniqueOrThrow({ where: { id: u.id } }); assert.equal(conta.login, null); assert.equal(conta.email, email); assert.equal(conta.senhaHash, senhaHash); assert.equal(conta.revisao, 1);
+  const servico = await import('../src/autenticacao/servico.ts'); assert.equal((await servico.identificarSessao(token))?.id, u.id);
+  assert.equal((await servico.entrar({ login: email, senha }, '127.0.0.1')).usuario.id, u.id);
+  assert.equal((await prisma.conversaAssistente.findUniqueOrThrow({ where: { id: conversaId } })).usuarioId, u.id);
+});

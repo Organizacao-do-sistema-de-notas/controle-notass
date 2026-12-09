@@ -3,7 +3,7 @@
 **Versão 0.7.0 preparada · Em desenvolvimento. Distribuição publicada: 0.6.2.**
 
 A minor **0.7.0** prepara o backend de contas, sessões, permissões e auditoria.
-Login por e-mail, cadastro pelo administrador, perfis Administrador/Suporte/Consulta,
+Login por nome ou e-mail (opcional), cadastro pelo administrador, perfis Administrador/Suporte/Consulta,
 troca inicial de senha, bloqueio e revogação de sessões, conversas por usuário e
 registro de atividades. A exigência de login fica desativada na preparação até
 integrar as telas que o usuário vai definir; nesse modo as rotas antigas seguem

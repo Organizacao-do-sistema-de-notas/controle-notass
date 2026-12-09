@@ -138,3 +138,9 @@ Preparação de 09/12/2026 em `minor/0-7-0-autenticacao-auditoria`, baseada na 0
 As telas serão definidas por ele; esta entrega prepara apenas o backend e a
 compatibilidade de operação/backup. Versão 0.7.0 nos manifests da branch, sem
 tag ou alteração na distribuição publicada. [Guia](AUTENTICACAO_AUDITORIA.md).
+
+A preparação da 0.7.0 foi ajustada à definição do usuário: login por nome ou
+e-mail, com e-mail opcional; cadastro somente pelo administrador com senha
+provisória e troca obrigatória no primeiro acesso. Perfis mantidos por enquanto.
+A migração adicional preserva contas por e-mail; total de 13 migrações e
+21 tabelas. O ajuste não representa autorização de publicação.

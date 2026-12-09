@@ -1,75 +1,73 @@
 # Validação da preparação 0.7.0
 
-Verificações em 09/12/2026, somente nos pontos relacionados à autenticação,
-permissões, auditoria e sua compatibilidade com anotações/IA. Não foi executada
-a suíte completa de funcionalidades antigas.
+Verificações de 09/12/2026. O usuário definiu cadastro pelo administrador, login
+por nome ou e-mail (opcional) e troca da senha provisória no primeiro acesso.
+Permissões atuais mantidas. Testes limitados à parte atualizada; não foi executada
+a suíte completa nem testes de XML, clientes, Excel ou ideias separados.
 
-| Verificação | Resultado |
+| Verificação desta rodada | Resultado |
 | --- | --- |
-| Backend: autenticação, perfis, sessões, auditoria, migração e autoria | 24 casos novos aprovados |
-| Regressões de anotações e referência da IA | 19 casos aprovados |
-| Metadados de backup/pacote com contas e versões anteriores | Três casos Python aprovados |
+| Autenticação, perfis, sessões, autoria e identificação por nome/e-mail | 35 casos Node aprovados |
+| Migração de conta por e-mail para o novo modelo, sem alterar senha/sessão/conversa | Um caso Node aprovado |
 | TypeScript do backend | Aprovado |
 | Comparação schema × banco novo migrado | Sem diferenças, migrate diff vazio |
-| Primeiro administrador por CLI interativa | Criado em banco fictício, senha sem eco |
+| CLI interativa do primeiro administrador | Nome como login e e-mail vazio; senha sem eco |
 
 Arquivos: `autenticacao.test.ts`, `autenticacao.integration.test.ts`,
-`assistente-anotacao.integration.test.ts`, `conhecimento.integration.test.ts` e
-`scripts/testar-metadados-autenticacao.py`. Total de 43 casos distintos no Node,
-mais três no Python, em execuções direcionadas. Casos adicionais de concorrência,
-manifesto e bloqueio por IP foram conferidos separadamente; a suíte nova inteira
-foi repetida depois da última alteração no controle de login.
+`identificadores-login.test.ts` e `login-nome-migracao.integration.test.ts`.
+Total desta rodada: 36 testes. O caso de migração usa seu próprio banco fictício
+novo, podendo rodar sem depender da ordem dos demais arquivos.
 
 ## Comportamentos conferidos
 
-- Migração sem conta/senha padrão e sem destruir o cliente/pendência fictícios
-  anteriores à migração. Quatro tabelas novas e vínculo opcional da conversa.
-- Inicialização local do primeiro administrador, recusa de segunda inicialização,
-  ausência de cadastro público e de criação anônima de contas.
-- Hash scrypt com sal distinto, credenciais fora do contrato e hash inválido.
-- Cookie HttpOnly/SameSite, somente hash do token no banco, ausência de senha/hash
-  nos DTOs e Cache-Control no-store.
-- Saúde/configuração públicas; autenticação nas áreas de negócio e administração,
-  inclusive aliases de maiúsculas/barra final aceitos pelo Express.
-- Consulta pode ler áreas autorizadas, sem gravar, usar IA/XML/remotos ou
-  administrar contas. Suporte opera anotações sem administrar usuários/auditoria.
-- Troca obrigatória da senha inicial, senha atual, rotação de sessão e invalidação
-  de tokens anteriores. Logout, expiração, token forjado e revisão antiga.
-- Alteração de perfil, bloqueio de conta, redefinição administrativa e conflito
-  de revisão. Último administrador preservado, inclusive em requisições concorrentes.
-- Limite de login persistente, renovação da janela e IP bloqueado sem criar novos
-  contadores de contas. Origens externas não podem usar login/cookie para alterações.
-- Nome forjado no formulário não substitui a autoria da sessão. Tentativa,
-  conclusão, recusa e falha de entrada no registro de auditoria; indisponibilidade
-  ao iniciar a auditoria impede gravar o negócio.
-- Eventos e consulta paginada não copiam senha/certificado/corpos de requisição.
-  Datas/limites inválidos são recusados. Dados legados sem autenticação ficam
-  explicitamente identificados como tal.
-- Conversas vinculadas à conta, inacessíveis a outro suporte ou administrador;
-  conversa antiga sem dono preservada sem atribuição silenciosa.
-- Manifesto SQL inclui as quatro tabelas e o empacotador aceita backups novos e
-  anteriores, recusando grupos de contas incompletos.
+- Primeiro administrador e contas da equipe sem e-mail obrigatório. Cadastro
+  apenas com nome, login específico diferente do nome exibido, somente e-mail
+  ou nome de login acompanhado de e-mail para a mesma conta.
+- Entrada por nome ou e-mail no campo login, compatibilidade com o pedido antigo
+  por email, normalização de maiúsculas/espaços/Unicode e unicidade.
+- Recusa de entrada ambígua, identificadores conflitantes e nomes inválidos.
+  Alterar o nome exibido não altera silenciosamente o login definido.
+- Troca da senha inicial antes de acessar qualquer área, escolha de senha nova,
+  invalidação da senha provisória e revogação da sessão antiga. Bloqueio continua
+  no backend, independentemente da futura tela.
+- Nome e e-mail da mesma conta compartilham o limite de tentativas; alterná-los
+  não contorna o bloqueio. IP bloqueado não cria novos contadores de contas.
+- Alteração de login revoga sessões. Não se pode apagar o último identificador
+  disponível. Conversão de conta por e-mail para conta por nome conserva o ID.
+- Migração adicional preserva conta antiga por e-mail, hash da senha, revisão,
+  sessão e conversa; o e-mail antigo continua funcionando.
+- Perfis continuam distinguindo Administrador, Suporte e Consulta. Não há
+  cadastro público ou criação anônima de contas. O último administrador ativo é
+  preservado mesmo sob operações concorrentes.
+- Saúde/configuração públicas e proteção das áreas existentes, inclusive aliases
+  de maiúsculas e barra final. Cookie HttpOnly/SameSite, só hash do token no banco,
+  logout/expiração, redefinição de senha e revisão da conta.
+- Autor vem da sessão, não do formulário. Auditoria de atividades com identificação,
+  resultado, filtragem e recusa de escrita se a tentativa não puder ser registrada.
+  Eventos não copiam senhas, certificados ou corpos de requisição.
+- Conversas da IA vinculadas à conta; outro usuário, inclusive administrador, não
+  pode ler ou arquivar uma conversa por conhecer o UUID.
+- Modo de preparação mantém as rotas antigas anônimas de forma explícita e não
+  libera administração anônima.
 
-Bancos novos `controle_notas_pr1_test_auth070_*`, exclusivamente em
-`127.0.0.1:5433`. Dados, senhas e respostas são fictícios. Não foram usados bancos
-de clientes, certificados ou credenciais reais, nem chamadas aos provedores de IA.
-A CLI foi exercitada em terminal interativo separado, também com banco fictício.
+Na etapa inicial, também passaram 19 regressões de anotações/IA e três casos
+Python dos metadados de backup. Eles não foram repetidos por esta rodada alterar
+somente login/identificadores. A migração continua preservando os dados legados.
 
-## Limites da validação
+Bancos fictícios novos `controle_notas_pr1_test_login070_*` e
+`controle_notas_pr1_test_mig_login_*`, somente em `127.0.0.1:5433`. Não foram usados
+bancos de clientes, credenciais reais, certificados ou chamadas a provedores de IA.
+A verificação de schema resultou em migração vazia. Permanecem 21 tabelas, agora
+com 13 migrações aditivas; a migração anterior de autenticação não foi reescrita.
 
-Não há telas novas nesta entrega; portanto não se afirma validação de navegação
-real de login/cadastro. A integração visual, HTTPS/endereço definitivo e ativação
-na instalação serão conferidos depois dos exemplos do usuário. A implantação
-Docker/Windows não foi executada nesta rodada; a alteração Windows fica limitada
-a usar a rota pública de saúde em vez da lista autenticada de clientes.
+Não há telas novas nesta entrega; o frontend aguarda exemplos do usuário.
+A integração visual, HTTPS/endereço definitivo e ativação na instalação serão
+conferidos depois. Docker/Windows não foram executados nesta rodada.
 
-Auditoria é de atividade da API, com início persistido antes da escrita e
-conclusão registrada após a resposta; não representa uma transação única com a
-alteração do negócio nem comparação de todas as linhas. Se a conclusão falhar,
-o evento continua INICIADO. Históricos de revisões existentes são preservados.
-O modo de preparação false mantém as rotas antigas anônimas; não é proteção de
-uma instalação exposta. Administração permanece protegida nesse modo.
+Auditoria acompanha a atividade da API, não é uma transação única com a alteração
+do negócio nem comparação de todas as linhas. Se a conclusão falhar, o início
+permanece registrado como INICIADO. No modo de preparação, visitantes sem sessão
+continuam usando as rotas antigas; esse modo não oferece proteção global.
 
-Minor preparada em `minor/0-7-0-autenticacao-auditoria`, sem tag ou publicação na
-distribuição. Exige autorização de publicação conforme [AGENTS.md](AGENTS.md).
-[Contrato e ativação](AUTENTICACAO_AUDITORIA.md).
+Minor preparada em `minor/0-7-0-autenticacao-auditoria`, sem tag/publicação na
+distribuição, aguardando autorização específica. [Contrato](AUTENTICACAO_AUDITORIA.md).
