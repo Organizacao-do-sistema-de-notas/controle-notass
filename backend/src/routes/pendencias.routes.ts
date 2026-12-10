@@ -6,6 +6,7 @@ import {
 } from "../controllers/mensagens.controller.ts";
 import {
   atualizarPendencia,
+  retirarClienteDoMes,
   buscarPendenciaPorId,
   criarPendencia,
   listarHistoricoPendencia,
@@ -15,6 +16,7 @@ import {
 export const pendenciasRouter = Router();
 
 pendenciasRouter.get("/", listarPendencias);
+pendenciasRouter.delete("/mes", retirarClienteDoMes);
 pendenciasRouter.get("/:id/historico", listarHistoricoPendencia);
 pendenciasRouter.get("/:id/mensagem", obterMensagemContador);
 pendenciasRouter.put("/:id/mensagem", salvarMensagemContador);

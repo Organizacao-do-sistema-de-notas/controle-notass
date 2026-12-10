@@ -103,6 +103,7 @@ export function ExcelViewV2({ competencia, aoPendenciasAlteradas }: ExcelViewPro
 
   const clientes = clientesExtras;
   function estaNoMes(cliente: string, mes: string) {
+    if (compartilhado.estado.retiradosPorCompetencia?.[mes]?.includes(cliente)) return false;
     return compartilhado.estado.frequenciasClientes?.[cliente] === "MENSAL"
       || Object.hasOwn(compartilhado.estado.registros[mes] ?? {}, cliente)
       || (compartilhado.estado.clientesPorCompetencia?.[mes] ?? []).includes(cliente)
@@ -115,7 +116,7 @@ export function ExcelViewV2({ competencia, aoPendenciasAlteradas }: ExcelViewPro
     const indice = normalizar([String(vinculosClientes[cliente]), nomeExibido(cliente), ...(nomesBusca[cliente] ?? [])].join(" "));
     return normalizar(pesquisaInclusao).split(" ").filter(Boolean).every(termo => indice.includes(termo));
   });
-  const rascunhosForaDoCadastro = Object.entries(observacoes.rascunhos).filter(([, item]) => !clientes.includes(item.cliente));
+  const rascunhosForaDoCadastro = Object.entries(observacoes.rascunhos).filter(([, item]) => !clientes.includes(item.cliente) || compartilhado.estado.retiradosPorCompetencia?.[item.mes]?.includes(item.cliente));
 
   const clientesFiltrados = useMemo(() => {
     const termos = normalizar(pesquisa).split(" ").filter(Boolean);
@@ -328,7 +329,7 @@ export function ExcelViewV2({ competencia, aoPendenciasAlteradas }: ExcelViewPro
 
   return (
     <div className="excel-page excel-page-clean">
-      {exclusaoAberta && <ExcluirCliente aoFechar={() => setExclusaoAberta(false)} aoExcluir={compartilhado.receberExclusao} />}
+      {exclusaoAberta && <ExcluirCliente competencia={competencia} clientesPermitidos={clientesFiltrados.map(chave => vinculosClientes[chave])} aoFechar={() => setExclusaoAberta(false)} aoExcluir={compartilhado.receberExclusao} />}
       {fichasAbertas && <FichasClientes clienteInicialId={fichaInicialId} aoFechar={() => { setFichasAbertas(false); void compartilhado.atualizar(); }} />}
       {informacaoAberta !== null && <InformacoesCliente nome={nomeExibido(informacaoAberta)}
         texto={obterInformacoes(informacaoAberta)} aoFechar={fecharInformacoes} disponivel={disponivel}
@@ -338,8 +339,8 @@ export function ExcelViewV2({ competencia, aoPendenciasAlteradas }: ExcelViewPro
         {compartilhado.erro && <div><p role="alert">{compartilhado.erro}</p><button type="button" className="excel-action-button" onClick={() => void compartilhado.atualizar()}>Tentar conexão novamente</button></div>}
         {compartilhado.erroImportacao && <p role="alert">{compartilhado.erroImportacao}</p>}
         {erroGeral && <p role="alert">{erroGeral}</p>}
-        {rascunhosForaDoCadastro.length > 0 && <div className="excel-importacao" role="region" aria-label="Rascunhos de clientes fora do cadastro">
-          <strong>Há observações pendentes de clientes retirados do cadastro.</strong>
+        {rascunhosForaDoCadastro.length > 0 && <div className="excel-importacao" role="region" aria-label="Rascunhos de clientes fora do cadastro ou do mês">
+          <strong>Há observações pendentes de clientes retirados do cadastro ou do mês.</strong>
           <p>O texto abaixo foi preservado neste navegador. Copie-o antes de descartar o rascunho.</p>
           {rascunhosForaDoCadastro.map(([chave, item]) => <div key={chave}>
             <label className="excel-form-field"><span>{item.cliente.replace(/^cliente:/, "Cadastro #")} — {item.mes}</span>
@@ -376,7 +377,7 @@ export function ExcelViewV2({ competencia, aoPendenciasAlteradas }: ExcelViewPro
               <span>Alterar<br />Cliente</span><strong aria-hidden="true">✎</strong>
             </button>
             <button className="excel-toolbar-button" disabled={!disponivel || ocupado || observacoes.pendente || !clientes.length} onClick={() => setExclusaoAberta(true)}>
-              <span>Excluir<br />Cliente</span><strong aria-hidden="true">×</strong>
+              <span>Retirar do<br />mês</span><strong aria-hidden="true">×</strong>
             </button>
             <button className="excel-toolbar-button" onClick={() => { setFichaInicialId(null); setFichasAbertas(true); }}>
               <span>Fichas dos<br />Clientes</span><strong aria-hidden="true">▣</strong>

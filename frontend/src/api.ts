@@ -72,6 +72,12 @@ export function atualizarCliente(
   });
 }
 
+export function retirarClienteDoMes(clienteId: number, competencia: string, nomeConfirmado: string): Promise<RespostaExcel> {
+  return requisicao('/pendencias/mes', {
+    method: 'DELETE', body: JSON.stringify({ clienteId, competencia, nomeConfirmado }),
+  });
+}
+
 export function excluirCliente(id: number, nomeConfirmado: string): Promise<RespostaExcel & { id: number; excluido: true }> {
   return requisicao(`/clientes/${id}`, {
     method: "DELETE",

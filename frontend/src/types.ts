@@ -9,7 +9,9 @@ export type TipoHistoricoPendencia =
   | "STATUS"
   | "RESPONSAVEL"
   | "OBSERVACAO"
-  | "MENSAGEM_CONTADOR";
+  | "MENSAGEM_CONTADOR"
+  | "RETIRADA"
+  | "REINCLUSAO";
 
 export interface Contabilidade {
   id: number;

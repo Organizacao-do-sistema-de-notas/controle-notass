@@ -11,6 +11,7 @@ export type EstadoExcel = {
   registros: Record<string, Record<string, RegistroMensal>>;
   frequenciasClientes?: Record<string, "NAO_DEFINIDA" | "MENSAL" | "EVENTUAL">;
   clientesPorCompetencia?: Record<string, string[]>;
+  retiradosPorCompetencia?: Record<string, string[]>;
   ordemAvisos?: string[];
   avisosExcluidos?: AvisoExtra[];
   ordemClientesPainel?: number[];

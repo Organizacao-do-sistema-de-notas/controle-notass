@@ -1,5 +1,14 @@
 # Fechamento do controle-notass
 
+**Patch 0.7.1, 10/12/2026:** retirada mensal corrigida no Painel e no Excel,
+preservando cadastro, vínculos e outros meses. Reinclusão conserva a mesma
+pendência com status, mensagem e histórico. Logo sem interação de clique,
+checkbox corrigida e placeholder de senha **Não vale AA**. 15 migrações aditivas,
+21 tabelas. Validação direcionada: 12 casos Node e dez cenários de navegador,
+TypeScript e build. Distribuição `teste/controle-basico-linux`, tag `v0.7.1`, pela
+autorização permanente de patches. [Validação](VALIDACAO_RETIRADA_LOGIN_0_7_1.md).
+Não altera a exigência de login nem restaura cadastros excluídos anteriormente.
+
 **Minor 0.7.0, publicação autorizada em 09/12/2026:** contas, sessões, perfis e auditoria de
 atividade, agora com tela de login conforme o modelo enviado. Marca Master
 Suporte, azul/ciano, leão e fundo animado de pontos/conexões à esquerda. Nome ou

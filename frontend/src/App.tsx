@@ -40,6 +40,8 @@ const rotulosHistorico: Record<TipoHistoricoPendencia, string> = {
   RESPONSAVEL: "Responsável alterado",
   OBSERVACAO: "Observação alterada",
   MENSAGEM_CONTADOR: "Mensagem do contador alterada",
+  RETIRADA: "Cliente retirado do mês",
+  REINCLUSAO: "Cliente incluído novamente no mês",
 };
 
 const statusDisponiveis = Object.keys(rotulosStatus) as StatusPendencia[];
@@ -409,7 +411,6 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas, aoCompetencia
 
   async function aposExcluirCliente(_resposta: unknown, id: number) {
     geracaoPainel.current++;
-    setClientes(atuais => atuais.filter(cliente => cliente.id !== id));
     setPainel(atual => {
       if (!atual) return atual;
       const pendencias = atual.pendencias.filter(item => item.cliente.id !== id);
@@ -422,8 +423,8 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas, aoCompetencia
       } };
     });
     const lista = await carregarCompetencias();
-    if (lista?.includes(competencia)) await carregarPainel(competencia);
-    setAviso("Cliente excluído das visualizações. Histórico preservado.");
+    if (lista) await carregarPainel(competencia);
+    setAviso("Cliente retirado deste mês. Cadastro e outros meses preservados.");
   }
 
   async function abrirNovaPendencia() {
@@ -559,7 +560,7 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas, aoCompetencia
           <div className="toolbar-spacer" />
 
           <button className="button secondary" disabled={aberturaBloqueada} onClick={() => setExclusaoAberta(true)}>
-            Excluir cliente
+            Retirar do mês
           </button>
           <button className="button primary" disabled={aberturaBloqueada} onClick={() => void abrirNovaPendencia()}>
             Incluir cliente +
@@ -688,7 +689,7 @@ export function App({ revisaoCadastros = 0, aoPendenciasAlteradas, aoCompetencia
         </section>
       </main>
 
-      {exclusaoAberta && <ExcluirCliente aoFechar={() => setExclusaoAberta(false)} aoExcluir={aposExcluirCliente} />}
+      {exclusaoAberta && <ExcluirCliente competencia={competencia} clientesPermitidos={pendenciasFiltradas.map(item => item.cliente.id)} aoFechar={() => setExclusaoAberta(false)} aoExcluir={aposExcluirCliente} />}
       {editor && (
         <div className="modal-backdrop" role="presentation" onMouseDown={fecharMensagem}>
           <section

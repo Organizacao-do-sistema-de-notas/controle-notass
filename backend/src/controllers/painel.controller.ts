@@ -12,7 +12,7 @@ export async function listarCompetencias(_req: Request, res: Response): Promise<
   try {
     const cadastro = await acessarCadastro();
     const registros = await prisma.pendencia.findMany({
-      where: { cliente: { excluidoEm: null }, clienteId: { notIn: cadastro.estado.clientesSomenteMercados ?? [] } },
+      where: { retiradaEm: null, cliente: { excluidoEm: null }, clienteId: { notIn: cadastro.estado.clientesSomenteMercados ?? [] } },
       distinct: ["competencia"],
       select: {
         competencia: true,
@@ -46,6 +46,7 @@ export async function obterPainelMensal(req: Request, res: Response): Promise<vo
     const pendencias = await prisma.pendencia.findMany({
       where: {
         competencia,
+        retiradaEm: null,
         clienteId: { notIn: cadastro.estado.clientesSomenteMercados ?? [] },
         cliente: { excluidoEm: null },
       },

@@ -7,7 +7,7 @@ import type { HistoricoPendencia, PainelMensal } from './types';
 import './consulta-meses.css';
 
 const estados = { PENDENTE: 'Pendente', AGUARDANDO_CLIENTE: 'Aguardando cliente', EM_ATENDIMENTO: 'Em atendimento', CONCLUIDO: 'Concluído' };
-const tipos = { CRIACAO: 'Pendência criada', STATUS: 'Estado alterado', RESPONSAVEL: 'Responsável alterado', OBSERVACAO: 'Observação alterada', MENSAGEM_CONTADOR: 'Mensagem alterada' };
+const tipos = { CRIACAO: 'Pendência criada', STATUS: 'Estado alterado', RESPONSAVEL: 'Responsável alterado', OBSERVACAO: 'Observação alterada', MENSAGEM_CONTADOR: 'Mensagem alterada', RETIRADA: 'Cliente retirado do mês', REINCLUSAO: 'Cliente incluído novamente no mês' };
 const valorHistorico = (valor: string | null) => valor && valor in estados ? estados[valor as keyof typeof estados] : valor || '—';
 const normalizar = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
 const erroTexto = (erro: unknown) => erro instanceof Error ? erro.message : 'Não foi possível consultar os registros.';

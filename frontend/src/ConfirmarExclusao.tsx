@@ -2,7 +2,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import "./confirmar-exclusao.css";
 import { bloquearRolagem } from "./bloquear-rolagem";
 
-export function ConfirmarExclusao({ descricao, aoCancelar, aoConfirmar }: {
+export function ConfirmarExclusao({ descricao, aoCancelar, aoConfirmar, titulo = "Confirmar exclusão", rotuloConfirmar = "Excluir", rotuloOcupado = "Excluindo..." }: {
+  titulo?: string; rotuloConfirmar?: string; rotuloOcupado?: string;
   descricao: ReactNode; aoCancelar: () => void; aoConfirmar: () => Promise<void>;
 }) {
   const id = useId();
@@ -40,12 +41,12 @@ export function ConfirmarExclusao({ descricao, aoCancelar, aoConfirmar }: {
   return <dialog ref={dialog} role="alertdialog" className="confirmar-exclusao" aria-labelledby={id} aria-describedby={`${id}-texto`} aria-busy={ocupado}
     onCancel={evento => { evento.preventDefault(); evento.stopPropagation(); if (!gravando.current) aoCancelar(); }}
     onKeyDown={evento => { if (evento.key === "Escape") evento.stopPropagation(); }}>
-    <h2 id={id}>Confirmar exclusão</h2>
+    <h2 id={id}>{titulo}</h2>
     <div id={`${id}-texto`} className="confirmar-exclusao-texto">{descricao}</div>
     {erro && <p role="alert" className="alert error">{erro}</p>}
     <footer>
       <button type="button" ref={cancelar} className="button secondary" disabled={ocupado} onClick={aoCancelar}>Cancelar</button>
-      <button type="button" className="button confirmar-exclusao-vermelho" disabled={ocupado} onClick={() => void confirmar()}>{ocupado ? "Excluindo..." : "Excluir"}</button>
+      <button type="button" className="button confirmar-exclusao-vermelho" disabled={ocupado} onClick={() => void confirmar()}>{ocupado ? rotuloOcupado : rotuloConfirmar}</button>
     </footer>
   </dialog>;
 }

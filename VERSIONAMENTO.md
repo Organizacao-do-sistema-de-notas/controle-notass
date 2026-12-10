@@ -150,3 +150,15 @@ a instalação. A tela está disponível em `/login` e pelo link Entrar.
 14 migrações aditivas e 21 tabelas, sem redefinir dados ou credenciais existentes.
 Validação do código concluída antes da aprovação: 38 casos Node, dez cenários
 novos de navegador, três de compatibilidade e builds. [Guia](AUTENTICACAO_AUDITORIA.md).
+
+
+## Retirada mensal e correções do login — patch 0.7.1
+
+Correções de comportamento existente, implementadas em
+`patch/0-7-1-login-interacoes`, com publicação autorizada pela política de patches.
+Distribuição `teste/controle-basico-linux`, tag `v0.7.1`.
+O botão mensal passa a retirar somente da competência escolhida, preservando
+cadastro e dados anteriores; corrige logo, checkbox e placeholder da entrada.
+Migração aditiva da retirada mensal, sem alterar dados de clientes ou política
+de acesso. Validação limitada às partes afetadas: 12 casos Node e dez de
+navegador, TypeScript e build. [Relatório](VALIDACAO_RETIRADA_LOGIN_0_7_1.md).

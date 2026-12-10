@@ -1,6 +1,14 @@
 # Controle de Notas
 
-**Versão 0.7.0 · Em desenvolvimento.**
+**Versão 0.7.1 · Em desenvolvimento.**
+
+O patch **0.7.1** corrige a retirada mensal: **Retirar do mês**, no Painel e no
+Excel, remove apenas a participação na competência escolhida. Cadastro, vínculos
+e outros meses permanecem disponíveis; incluir novamente recupera os dados do
+registro. Também corrige a checkbox e a interação da logo na entrada e usa a
+senha com placeholder **Não vale AA**.
+[Retirada mensal](EXCLUSAO_CLIENTES.md) · [Validação](VALIDACAO_RETIRADA_LOGIN_0_7_1.md).
+
 
 A minor **0.7.0** prepara contas, sessões, permissões e auditoria, agora com a
 tela de entrada conforme o exemplo enviado: duas colunas, identidade azul,
@@ -177,8 +185,9 @@ executa o comando em seu computador.
   mensal de Pendente/Concluído, separado da lista comum de clientes.
 - **Meses:** seleção rápida com o mês atual, seis anteriores e seis posteriores,
   e botões −1/+1. **⋯ → Consultar meses antigos** permite consultar outros períodos.
-- **Exclusões:** confirmação central com Excluir em vermelho e Cancelar ao lado;
-  dados históricos de clientes são preservados.
+- **Retirada mensal:** Retirar do mês no Painel e no Excel preserva cadastro e
+  outros meses; incluir novamente recupera o registro. Ações destrutivas têm
+  confirmação central com Cancelar ao lado.
 - **Compartilhamento:** os computadores conectados à mesma API recebem atualizações,
   com proteção contra edição concorrente e preservação de rascunhos.
 

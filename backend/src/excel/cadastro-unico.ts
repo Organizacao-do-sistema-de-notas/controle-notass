@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { Prisma } from "../../generated/prisma/client.ts";
 import { prisma } from "../lib/prisma.ts";
+import { usuarioAtual } from "../autenticacao/base.ts";
 import { bloquearCliente } from "../services/historico-contabilidade.service.ts";
 import { bloquearPendencia } from "../services/historico-pendencia.service.ts";
 import { estadoDoExcel, estadoDoPainel, gravarEstadoPendencia } from "../services/estado-pendencia.service.ts";
@@ -61,10 +62,16 @@ function separarMercados(base: Base) {
   }
   base.controleMercadosSeparado = true;
 }
-async function garantirPendencia(tx: Prisma.TransactionClient, id: number, competencia: string, registro: RegistroMensal) {
+async function garantirPendencia(tx: Prisma.TransactionClient, id: number, competencia: string, registro: RegistroMensal, reincluir = false) {
   exigir(await bloquearCliente(tx, id), "Cliente não encontrado. Atualize a lista.");
   const existente = await tx.pendencia.findUnique({ where: { clienteId_competencia: { clienteId: id, competencia } } });
-  if (existente) return existente;
+  if (existente) {
+    if (!reincluir || !existente.retiradaEm) return existente;
+    return tx.pendencia.update({ where: { id: existente.id }, data: {
+      retiradaEm: null,
+      historico: { create: { tipo: 'REINCLUSAO', valorNovo: competencia, autor: usuarioAtual()?.nome ?? null } },
+    } });
+  }
   const status = estadoDoPainel[registro.status];
   return tx.pendencia.create({ data: {
     clienteId: id, competencia, status, observacao: registro.observacao || null,
@@ -93,6 +100,7 @@ async function projetar(tx: Prisma.TransactionClient, base: Base) {
     ordemClientesPainel: [...ordemAnterior.filter(id => idsAtuais.includes(id)), ...idsAtuais.filter(id => !ordemAnterior.includes(id))] };
   estado.frequenciasClientes = {};
   estado.clientesPorCompetencia = {};
+  estado.retiradosPorCompetencia = {};
   for (const cliente of clientes) {
     if (cliente.excluidoEm !== null || exclusivos.includes(cliente.id)) continue;
     const chave = porId.get(cliente.id) ?? `cliente:${cliente.id}`;
@@ -105,7 +113,7 @@ async function projetar(tx: Prisma.TransactionClient, base: Base) {
     estado.informacoesClientes[chave] = cliente.informacoesAdicionais ?? "";
     if (!cliente.ativo) estado.clientesInativos.push(chave);
   }
-  const pendencias = await tx.pendencia.findMany({ where: { cliente: { excluidoEm: null }, clienteId: { notIn: exclusivos } }, select: { clienteId: true, competencia: true, status: true, observacao: true }, orderBy: [{ competencia: "asc" }, { clienteId: "asc" }] });
+  const pendencias = await tx.pendencia.findMany({ where: { cliente: { excluidoEm: null }, clienteId: { notIn: exclusivos } }, select: { clienteId: true, competencia: true, status: true, observacao: true, retiradaEm: true }, orderBy: [{ competencia: "asc" }, { clienteId: "asc" }] });
   const existentes = new Set(pendencias.map(item => `${item.clienteId}:${item.competencia}`));
   const faltantes = Object.entries(estado.registros).flatMap(([mes, registros]) => Object.entries(registros).flatMap(([chave, registro]) => {
     const id = estado.vinculosClientes[chave];
@@ -113,13 +121,17 @@ async function projetar(tx: Prisma.TransactionClient, base: Base) {
   })).sort((a, b) => a.id - b.id || a.mes.localeCompare(b.mes));
   for (const item of faltantes) {
     const criada = await garantirPendencia(tx, item.id, item.mes, item.registro);
-    pendencias.push({ clienteId: item.id, competencia: item.mes, status: criada.status, observacao: criada.observacao });
+    pendencias.push({ clienteId: item.id, competencia: item.mes, status: criada.status, observacao: criada.observacao, retiradaEm: criada.retiradaEm });
   }
   pendencias.sort((a, b) => a.competencia.localeCompare(b.competencia) || a.clienteId - b.clienteId);
   const chavesAtuais = new Map(Object.entries(estado.vinculosClientes).map(([chave, id]) => [id, chave]));
   for (const pendencia of pendencias) {
     const chave = chavesAtuais.get(pendencia.clienteId);
     if (chave) {
+      if (pendencia.retiradaEm) {
+        (estado.retiradosPorCompetencia[pendencia.competencia] ??= []).push(chave);
+        continue;
+      }
       (estado.clientesPorCompetencia[pendencia.competencia] ??= []).push(chave);
       estado.registros[pendencia.competencia] ??= {};
       estado.registros[pendencia.competencia][chave] ??= { status: estadoDoExcel[pendencia.status], observacao: pendencia.observacao ?? '' };
@@ -200,7 +212,7 @@ async function editar(tx: Prisma.TransactionClient, base: Base, alteracoes: Alte
       const chave = Object.keys(base.estado.vinculosClientes).find(chave => base.estado.vinculosClientes[chave] === op.clienteId);
       exigir(chave && await bloquearCliente(tx, op.clienteId), "Cliente não encontrado. Atualize a lista.");
       const atual = base.estado.registros[op.competencia]?.[chave] ?? { status: "PENDENTE" as const, observacao: "" };
-      const pendencia = await garantirPendencia(tx, op.clienteId, op.competencia, atual);
+      const pendencia = await garantirPendencia(tx, op.clienteId, op.competencia, atual, true);
       base.estado.registros[op.competencia] ??= {};
       const status = estadoDoExcel[pendencia.status];
       base.estado.registros[op.competencia][chave] ??= { status, observacao: pendencia.observacao ?? "" };
@@ -242,6 +254,12 @@ async function editar(tx: Prisma.TransactionClient, base: Base, alteracoes: Alte
   for (const id of bloqueios) exigir(await bloquearCliente(tx, id), "Cliente não encontrado. Atualize a lista.");
   await projetar(tx, base);
   const antes = base.estado;
+  for (const op of ops) {
+    if (op.tipo === 'definir' && op.caminho[0] === 'registro'
+      && antes.retiradosPorCompetencia?.[op.caminho[1]]?.includes(op.caminho[2])) {
+      throw new ConflitoExcel([op.caminho], 'Este cliente foi retirado deste mês. Atualize a tela e inclua-o novamente antes de editar.');
+    }
+  }
   const depois = aplicarAlteracoes(antes, ops);
   const gravados = new Set<string>();
   for (const op of estados) {
@@ -307,7 +325,7 @@ async function importar(tx: Prisma.TransactionClient, base: Base, local: EstadoE
   base.estado = resultado.estado;
   return { importados: resultado.importados + criados, totalConflitos: resultado.conflitos.length, conflitos: resultado.conflitos.slice(0, 500) };
 }
-export async function acessarCadastro(opcoes?: { alteracoes?: AlteracaoExcel[]; importar?: EstadoExcel; excluir?: { id: number; nomeConfirmado: string } }) {
+export async function acessarCadastro(opcoes?: { alteracoes?: AlteracaoExcel[]; importar?: EstadoExcel; excluir?: { id: number; nomeConfirmado: string }; retirarDoMes?: { clienteId: number; competencia: string; nomeConfirmado: string; autor: string | null } }) {
   return prisma.$transaction(async tx => {
     const instancia = randomUUID();
     const inicial = JSON.stringify(estadoVazio());
@@ -317,6 +335,18 @@ export async function acessarCadastro(opcoes?: { alteracoes?: AlteracaoExcel[]; 
     const base = await carregar(tx, registro.dados);
     let cadastros = await projetar(tx, base);
     let importacao;
+    if (opcoes?.retirarDoMes) {
+      const { clienteId, competencia, nomeConfirmado, autor } = opcoes.retirarDoMes;
+      const cliente = await bloquearCliente(tx, clienteId);
+      if (!cliente) throw new ExclusaoClienteRecusada(404, 'Cliente não encontrado.');
+      if (cliente.nome !== nomeConfirmado) throw new ExclusaoClienteRecusada(409, 'O nome deste cliente foi alterado. Atualize a lista e confirme novamente.');
+      if (base.estado.clientesSomenteMercados?.includes(clienteId)) throw new ExclusaoClienteRecusada(409, 'Este cadastro pertence ao controle fixo dos mercados.');
+      const pendencia = await tx.pendencia.findUnique({ where: { clienteId_competencia: { clienteId, competencia } } });
+      if (!pendencia && cliente.frequenciaAcesso !== 'MENSAL') throw new ExclusaoClienteRecusada(404, 'Cliente não incluído neste mês.');
+      const historico = { tipo: 'RETIRADA' as const, valorAnterior: competencia, autor };
+      if (!pendencia) await tx.pendencia.create({ data: { clienteId, competencia, retiradaEm: new Date(), historico: { create: historico } } });
+      else if (!pendencia.retiradaEm) await tx.pendencia.update({ where: { id: pendencia.id }, data: { retiradaEm: new Date(), historico: { create: historico } } });
+    }
     if (opcoes?.excluir) {
       const cliente = await bloquearCliente(tx, opcoes.excluir.id, true);
       if (!cliente) throw new ExclusaoClienteRecusada(404, "Cliente não encontrado.");

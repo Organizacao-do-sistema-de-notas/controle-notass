@@ -31,7 +31,7 @@ export function FundoConexoes() {
       atualizarMovimento();
     }
     const observer = new ResizeObserver(dimensionar); observer.observe(pai);
-    function mover(e: PointerEvent) { const r = pai!.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; if (movimento.matches) desenhar(performance.now(), false); }
+    function mover(e: PointerEvent) { if (e.pointerType !== 'mouse' || e.buttons !== 0) return; const r = pai!.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; if (movimento.matches) desenhar(performance.now(), false); }
     function sair() { mouse = null; if (movimento.matches) desenhar(performance.now(), false); }
     pai.addEventListener('pointermove', mover); pai.addEventListener('pointerleave', sair); movimento.addEventListener('change', atualizarMovimento); document.addEventListener('visibilitychange', atualizarMovimento);
     return () => { cancelAnimationFrame(quadro); observer.disconnect(); pai.removeEventListener('pointermove', mover); pai.removeEventListener('pointerleave', sair); movimento.removeEventListener('change', atualizarMovimento); document.removeEventListener('visibilitychange', atualizarMovimento); };

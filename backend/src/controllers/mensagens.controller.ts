@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 
 import { TipoHistoricoPendencia } from "../../generated/prisma/enums.ts";
+import { ExclusaoClienteRecusada } from "../excel/cadastro-unico.ts";
 import { prisma } from "../lib/prisma.ts";
 import { corpoValido, obterId } from "../utils/validacao-cliente.ts";
 import { bloquearPendencia } from "../services/historico-pendencia.service.ts";
@@ -98,6 +99,7 @@ export async function salvarMensagemContador(req: Request, res: Response): Promi
     const existente = await prisma.$transaction(async (tx) => {
       const anterior = await bloquearPendencia(tx, id);
       if (!anterior) return null;
+      if (anterior.retiradaEm) throw new ExclusaoClienteRecusada(409, "Cliente retirado deste mês. Atualize a tela antes de editar.");
       if (anterior.mensagemContador !== mensagemNova) {
         await tx.pendencia.update({
           where: { id },
@@ -134,6 +136,7 @@ export async function salvarMensagemContador(req: Request, res: Response): Promi
       linkWhatsApp: mensagemNova ? gerarLinkWhatsApp(mensagemNova) : null,
     });
   } catch (erro) {
+    if (erro instanceof ExclusaoClienteRecusada) { res.status(erro.status).json({ erro: erro.message }); return; }
     console.error("Erro ao salvar mensagem do contador:", erro);
     res.status(500).json({ erro: "Erro ao salvar mensagem do contador." });
   }

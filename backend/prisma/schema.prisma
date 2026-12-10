@@ -27,6 +27,8 @@ enum TipoHistoricoPendencia {
   RESPONSAVEL
   OBSERVACAO
   MENSAGEM_CONTADOR
+  RETIRADA
+  REINCLUSAO
 }
 
 enum TipoAnotacao {
@@ -141,6 +143,7 @@ model Pendencia {
   responsavel      String?
   observacao       String?
   mensagemContador String?
+  retiradaEm       DateTime?
 
   historico        HistoricoPendencia[]
 

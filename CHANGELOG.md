@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 0.7.1 — 10/12/2026
+
+- Corrige o botão do controle mensal: **Retirar do mês** substitui Excluir cliente no Painel e no Excel, apresenta somente as linhas/cartões exibidos e altera apenas a competência escolhida. Cadastro, ficha, vínculos, outros meses, status, mensagens e históricos são preservados.
+- Reincluir pelo controle recupera a mesma pendência com seus dados anteriores. Retirada é idempotente, respeita as permissões do controle e registra a autoria da sessão. Edições atrasadas não reativam o registro; rascunhos locais continuam disponíveis para cópia.
+- Migração aditiva com data de retirada na pendência e eventos de retirada/reinclusão no histórico. Não restaura automaticamente cadastros excluídos globalmente antes desta correção.
+- Logo da entrada sem seleção, arraste ou interação de clique; fundo mantém o efeito ao passar o mouse. Renderização do leão deixa de misturar camadas com o canvas.
+- Corrige a altura/foco da checkbox e usa o placeholder de senha confirmado: **Não vale AA**. Nome mantém **Quem é a lenda tentando entrar?**.
+- Validação direcionada: 12 casos Node e dez cenários de navegador, TypeScript de backend/frontend e build. Banco isolado com dados fictícios; sem executar a suíte completa. Publicação pela autorização permanente de patches, distribuição `teste/controle-basico-linux`, tag `v0.7.1`.
+
 ## 0.7.0 — 09/12/2026
 
 - Tela de entrada conforme o exemplo do usuário: leão e marca Master Suporte, apresentação à esquerda e formulário à direita, com azul/ciano e fundo animado de pontos/conexões. Layout adapta ao celular e respeita movimento reduzido.

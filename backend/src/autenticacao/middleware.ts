@@ -26,7 +26,7 @@ export function conferirUsuario(permitirTrocaSenha = false) {
   const u = usuarioAtual(); exigir(u, 'Faça login para continuar.', 401);
   exigir(permitirTrocaSenha || !u.trocaSenhaObrigatoria, 'Altere sua senha para continuar.', 403); return u;
 }
-const segmentos = new Set('clientes contabilidades ficha procedimentos painel competencias pendencias historico mensagem excel estado importar conhecimento anotacoes consulta revisoes pacotes-texto previa aplicar suporte acessos ideias assistente config conversas mensagens xml certificados certificado chaves limite baixar administracao usuarios senha perfis auditoria'.split(' '));
+const segmentos = new Set('clientes contabilidades ficha procedimentos painel competencias pendencias mes historico mensagem excel estado importar conhecimento anotacoes consulta revisoes pacotes-texto previa aplicar suporte acessos ideias assistente config conversas mensagens xml certificados certificado chaves limite baixar administracao usuarios senha perfis auditoria'.split(' '));
 function rotaPublica(req: Request): string { return req.path.toLowerCase().split('/').map(v => !v || segmentos.has(v) ? v : /^\d+$/.test(v) || /^[a-f0-9-]{36}$/i.test(v) ? ':id' : ':outro').join('/').slice(0, 150); }
 function alvoDa(req: Request): string | null { return req.path.split('/').filter(v => /^\d{1,10}$/.test(v) || /^[a-f0-9-]{36}$/i.test(v)).at(-1) || null; }
 async function registrarRecusa(req: Request, e: unknown) {

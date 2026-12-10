@@ -14,6 +14,7 @@ export type EstadoExcel = {
   clientesInativos: string[];
   frequenciasClientes?: Record<string, "NAO_DEFINIDA" | "MENSAL" | "EVENTUAL">;
   clientesPorCompetencia?: Record<string, string[]>;
+  retiradosPorCompetencia?: Record<string, string[]>;
   avisosExtras: AvisoExtra[];
   ordemAvisos?: string[];
   avisosExcluidos?: AvisoExtra[];
@@ -36,7 +37,7 @@ export type AlteracaoExcel =
 export type DivergenciaExcel = { caminho: string[]; atual: unknown; local: unknown };
 export class DadosExcelInvalidos extends Error {}
 export class ConflitoExcel extends Error {
-  constructor(public caminhos: string[][]) { super("Outro computador alterou estes dados. Confira o conteúdo salvo antes de tentar novamente."); }
+  constructor(public caminhos: string[][], mensagem = "Outro computador alterou estes dados. Confira o conteúdo salvo antes de tentar novamente.") { super(mensagem); }
 }
 export const estadoVazio = (): EstadoExcel => ({ clientesExtras: [], nomesAlterados: {}, nomesBusca: {}, informacoesClientes: {}, vinculosClientes: {}, clientesInativos: [], avisosExtras: [], registros: {} });
 const proprio = (obj: object, chave: string) => Object.hasOwn(obj, chave);
@@ -66,7 +67,7 @@ function validarAviso(valor: unknown): asserts valor is AvisoExtra {
 export function validarEstado(valor: unknown): EstadoExcel {
   exigir(objeto(valor));
   const raiz = ["clientesExtras", "nomesAlterados", "nomesBusca", "informacoesClientes", "avisosExtras", "registros"];
-  campos(valor, [...raiz, "vinculosClientes", "clientesInativos", "frequenciasClientes", "clientesPorCompetencia", "ordemAvisos", "avisosExcluidos", "ordemClientesPainel", "ordemClientesExcel", "controleMercados", "clientesSomenteMercados"]); exigir(raiz.every(chave => proprio(valor, chave)));
+  campos(valor, [...raiz, "vinculosClientes", "clientesInativos", "frequenciasClientes", "clientesPorCompetencia", "retiradosPorCompetencia", "ordemAvisos", "avisosExcluidos", "ordemClientesPainel", "ordemClientesExcel", "controleMercados", "clientesSomenteMercados"]); exigir(raiz.every(chave => proprio(valor, chave)));
   if (proprio(valor, "clientesSomenteMercados")) exigir(listaDeIds(valor.clientesSomenteMercados));
   if (proprio(valor, "controleMercados")) {
     exigir(objeto(valor.controleMercados));
@@ -86,9 +87,10 @@ export function validarEstado(valor: unknown): EstadoExcel {
     exigir(objeto(valor.frequenciasClientes));
     for (const [chave, frequencia] of Object.entries(valor.frequenciasClientes)) exigir(chaveValida(chave) && ["NAO_DEFINIDA", "MENSAL", "EVENTUAL"].includes(frequencia as string));
   }
-  if (proprio(valor, "clientesPorCompetencia")) {
-    exigir(objeto(valor.clientesPorCompetencia));
-    for (const [mes, clientes] of Object.entries(valor.clientesPorCompetencia)) exigir(mesValido(mes) && Array.isArray(clientes) && clientes.every(chaveValida));
+  for (const campo of ["clientesPorCompetencia", "retiradosPorCompetencia"]) {
+    if (!proprio(valor, campo)) continue;
+    exigir(objeto(valor[campo]));
+    for (const [mes, clientes] of Object.entries(valor[campo])) exigir(mesValido(mes) && Array.isArray(clientes) && clientes.every(chaveValida));
   }
   const inativos = proprio(valor, "clientesInativos") ? valor.clientesInativos : [];
   exigir(Array.isArray(inativos) && inativos.every(chaveValida));

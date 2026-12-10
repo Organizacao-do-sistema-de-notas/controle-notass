@@ -4,6 +4,8 @@ import {
   StatusPendencia,
   TipoHistoricoPendencia,
 } from "../../generated/prisma/enums.ts";
+import { acessarCadastro, ExclusaoClienteRecusada } from "../excel/cadastro-unico.ts";
+import { usuarioAtual } from "../autenticacao/base.ts";
 import { prisma } from "../lib/prisma.ts";
 import { corpoValido, idValido, obterId } from "../utils/validacao-cliente.ts";
 import { bloquearPendencia, relacoesPendencia } from "../services/historico-pendencia.service.ts";
@@ -70,6 +72,7 @@ export async function listarPendencias(req: Request, res: Response): Promise<voi
         competencia: competencia as string | undefined,
         status: status as StatusPendencia | undefined,
         clienteId: clienteIdNumero,
+        retiradaEm: null,
         cliente: { excluidoEm: null },
       },
       include: {
@@ -210,6 +213,11 @@ export async function criarPendencia(req: Request, res: Response): Promise<void>
       },
     });
 
+    if (existente?.retiradaEm) {
+      await acessarCadastro({ alteracoes: [{ tipo: 'incluirClienteMes', clienteId, competencia }] });
+      res.status(201).json(await prisma.pendencia.findUniqueOrThrow({ where: { id: existente.id }, include: relacoesPendencia }));
+      return;
+    }
     if (existente) {
       res.status(409).json({
         erro: "Já existe uma pendência para este cliente nesta competência.",
@@ -327,6 +335,7 @@ export async function atualizarPendencia(req: Request, res: Response): Promise<v
     const pendencia = await prisma.$transaction(async (tx) => {
       const existente = await bloquearPendencia(tx, id);
       if (!existente) return null;
+      if (existente.retiradaEm) throw new ExclusaoClienteRecusada(409, 'Cliente retirado deste mês. Atualize a tela antes de editar.');
       const responsavelNovo = responsavel !== undefined ? textoOpcional(responsavel) : existente.responsavel;
       const observacaoNova = observacao !== undefined ? textoOpcional(observacao) : existente.observacao;
       const autorHistorico = textoOpcional(autor);
@@ -357,7 +366,27 @@ export async function atualizarPendencia(req: Request, res: Response): Promise<v
     if (!pendencia) { res.status(404).json({ erro: "Pendência não encontrada." }); return; }
     res.json(pendencia);
   } catch (erro) {
+    if (erro instanceof ExclusaoClienteRecusada) { res.status(erro.status).json({ erro: erro.message }); return; }
     console.error("Erro ao atualizar pendência:", erro);
     res.status(500).json({ erro: "Erro ao atualizar pendência." });
+  }
+}
+
+// Retira somente a participação mensal. Nunca altera Cliente.excluidoEm.
+export async function retirarClienteDoMes(req: Request, res: Response): Promise<void> {
+  if (!corpoValido(req.body) || Object.keys(req.body).some(c => !['clienteId', 'competencia', 'nomeConfirmado', 'autor'].includes(c))) {
+    res.status(400).json({ erro: 'Dados inválidos.' }); return;
+  }
+  const { clienteId, competencia, nomeConfirmado, autor } = req.body;
+  if (!idValido(clienteId) || !competenciaValida(competencia) || typeof nomeConfirmado !== 'string' || !nomeConfirmado.trim() || nomeConfirmado.length > 200 || !autorValido(autor)) {
+    res.status(400).json({ erro: 'Informe cliente, competência e nome confirmado válidos.' }); return;
+  }
+  try {
+    const resposta = await acessarCadastro({ retirarDoMes: { clienteId, competencia, nomeConfirmado, autor: usuarioAtual()?.nome ?? textoOpcional(autor) } });
+    res.json({ ...resposta, id: clienteId, clienteId, competencia, retirado: true });
+  } catch (erro) {
+    if (erro instanceof ExclusaoClienteRecusada) { res.status(erro.status).json({ erro: erro.message }); return; }
+    console.error('Erro ao retirar cliente do mês:', erro);
+    res.status(500).json({ erro: 'Não foi possível retirar o cliente deste mês.' });
   }
 }

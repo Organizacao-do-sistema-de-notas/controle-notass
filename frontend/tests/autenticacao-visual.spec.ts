@@ -62,3 +62,35 @@ test('janela de senha inicial cabe no celular e permite sair sem liberar acesso'
   const modal = page.getByRole('dialog', { name: 'Agora, uma senha só sua.', exact: true }); await expect(modal).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); await page.screenshot({ path: info.outputPath('troca-senha-mobile.png'), fullPage: true });
   await modal.getByRole('button', { name: 'Sair e fazer isso depois', exact: true }).click(); await expect(modal).toHaveCount(0); await expect(page.getByRole('heading', { name: 'Entrar no Suporte do Suporte', exact: true })).toBeVisible();
 });
+
+test('checkbox tem tamanho correto, alterna pelo rótulo e pelo teclado e usa os placeholders escolhidos', async ({ page }) => {
+  await page.goto('/login');
+  await expect(page.getByLabel('Nome ou e-mail', { exact: true })).toHaveAttribute('placeholder', 'Quem é a lenda tentando entrar?');
+  await expect(page.getByLabel('Senha', { exact: true })).toHaveAttribute('placeholder', 'Não vale AA');
+  const check = page.getByRole('checkbox', { name: 'Manter-me conectado' });
+  await expect(check).toBeVisible();
+  const box = await check.boundingBox(); expect(box?.width).toBe(16); expect(box?.height).toBe(16);
+  await page.locator('.login-lembrar').click(); await expect(check).toBeChecked();
+  await check.focus(); await page.keyboard.press('Space'); await expect(check).not.toBeChecked();
+  await page.keyboard.press('Space'); await expect(check).toBeChecked();
+});
+
+test('logo continua pintada depois de cliques e arraste; fundo reage somente ao passar o mouse', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width: 1440, height: 1000 }); await page.goto('/login');
+  const logo = page.getByRole('img', { name: 'Leão, símbolo da empresa', exact: true }); await expect(logo).toBeVisible();
+  // Fundo sólido somente neste recorte de teste: elimina a animação detrás do desenho na comparação de pixels.
+  await logo.evaluate(el => { (el as SVGElement).style.backgroundColor = '#0d1e3a'; });
+  const antes = await logo.screenshot();
+  const box = (await logo.boundingBox())!; const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  for (let i = 0; i < 6; i++) await page.mouse.click(x, y);
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 25, y + 25, { steps: 5 }); await page.mouse.up();
+  expect((await logo.screenshot()).equals(antes)).toBe(true); expect(page.url()).toContain('/login');
+  expect(await page.evaluate(() => getSelection()?.toString() || '')).toBe('');
+  await logo.evaluate(el => { (el as SVGElement).style.backgroundColor = ''; });
+  const fundo = page.locator('canvas.login-conexoes');
+  const pintura = () => fundo.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+  await page.mouse.move(1400, 900); const semHover = await pintura();
+  await page.mouse.move(400, 450); const comHover = await pintura(); expect(comHover === semHover).toBe(false);
+  await page.mouse.click(400, 450); expect((await pintura()) === comHover).toBe(true);
+  await page.screenshot({ path: info.outputPath('login-sem-clique.png'), fullPage: true });
+});
